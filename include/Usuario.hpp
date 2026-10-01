@@ -17,20 +17,20 @@
 class Usuario {
     private:
         struct Node_Livros_usuario{
-            Livro::Livro livro;
+            Livro::Livro* livro;
             NodeLivros_usuario* next;
-        }
+        };
         struct ListaDeLivros_usuario{
-            Node_Livros_usuario* head = nullptr;
-            Node_Livros_usuario* tail = nullptr;
-        }
-        
-        int id;                 ///< Identificador do usuário.
-        int login;              ///< Forma de acesso do usuário.
-        int quantidade_livros   ///< Quantidade de livros que o usuário possui.
-        std::string senha;      ///< Senha do usuário.
-        std::string nome;       ///< Nome do usuário.
-        bool penalizado;        ///< Indica se o usuário possui multa/foi penalizado.
+            NodeLivros_usuario* head = nullptr;
+            NodeLivros_usuario* tail = nullptr;
+        };
+        ListaDeLivros_usuario lista;    ///< Lista de livros do usuário.
+        int id;                         ///< Identificador do usuário.
+        int login;                      ///< Forma de acesso do usuário.
+        int quantidade_livros;          ///< Quantidade de livros que o usuário possui.
+        std::string senha;              ///< Senha do usuário.
+        std::string nome;               ///< Nome do usuário.
+        bool penalizado;                ///< Indica se o usuário possui multa/foi penalizado.
 
     public:
         /**
