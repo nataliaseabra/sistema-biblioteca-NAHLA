@@ -100,6 +100,6 @@ class Emprestimo{
      * @param usuario O usuario com atraso na devolução
      */
     void criar_penalizacao(Usuario& usuario);   
-}
+};
 
 #endif
