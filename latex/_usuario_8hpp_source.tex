@@ -1,0 +1,52 @@
+\doxysection{Usuario.\+hpp}
+\hypertarget{_usuario_8hpp_source}{}\label{_usuario_8hpp_source}\index{include/Usuario.hpp@{include/Usuario.hpp}}
+\doxymbox{\hyperlink{_usuario_8hpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ USUARIO\_H}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ USUARIO\_H}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{_livro_8hpp}{Livro.hpp}}"{}}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{_acervo___livro_8hpp}{Acervo\_Livro.hpp}}"{}}}
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00017\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_usuario_a9aa41b98bd622cd491c160e5849e31e4}{Usuario}}\ \{}
+\DoxyCodeLine{00018\ \ \ \ \ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00019\ \ \ \ \ \ \ \ \ \textcolor{keyword}{struct\ }Node\_Livros\_usuario\{}
+\DoxyCodeLine{00020\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_livro_a94fe233b3ece3f3e6745a6967e60be38}{Livro::Livro}}\ livro;}
+\DoxyCodeLine{00021\ \ \ \ \ \ \ \ \ \ \ \ \ NodeLivros\_usuario*\ next;}
+\DoxyCodeLine{00022\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00023\ \ \ \ \ \ \ \ \ \textcolor{keyword}{struct\ }ListaDeLivros\_usuario\{}
+\DoxyCodeLine{00024\ \ \ \ \ \ \ \ \ \ \ \ \ Node\_Livros\_usuario*\ head\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00025\ \ \ \ \ \ \ \ \ \ \ \ \ Node\_Livros\_usuario*\ tail\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00026\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00027\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00028\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ id;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00029\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ login;\ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00030\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ quantidade\_livros\ \ \ }
+\DoxyCodeLine{00031\ \ \ \ \ \ \ \ \ std::string\ senha;\ \ \ \ \ \ }
+\DoxyCodeLine{00032\ \ \ \ \ \ \ \ \ std::string\ nome;\ \ \ \ \ \ \ }
+\DoxyCodeLine{00033\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ penalizado;\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ \ \ \ \ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00043\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_usuario_a9aa41b98bd622cd491c160e5849e31e4}{Usuario}}(\textcolor{keywordtype}{int}\ \textcolor{keywordtype}{id},\ \textcolor{keywordtype}{int}\ login,\ std::string\ senha,\ std::string\ nome);}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_usuario_a6a1ac6c6378eec5a87a914e28fc96c11}{set\_penalizado}}(\textcolor{keywordtype}{bool}\ penalizado);}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_usuario_a2dd48afa9c7e8e87eb5ff1d6f1cbbd8d}{get\_login}}();}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_usuario_a5a92430d27a2c9476ae45ab9783da282}{get\_quantidade\_livros}}();}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_usuario_aa3328a883a9afa83ae5ef7cd5436e25b}{is\_penalizado}}();}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_usuario_acedf02877e509957cdd968d8493f6581}{inserir\_livro}}(\doxymbox{\hyperlink{class_livro_a94fe233b3ece3f3e6745a6967e60be38}{Livro::Livro}}*\ livro);}
+\DoxyCodeLine{00075\ }
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_usuario_a04fb6e8b4c2bfc2382263285f59f56c0}{remover\_livro}}(\doxymbox{\hyperlink{class_livro_a94fe233b3ece3f3e6745a6967e60be38}{Livro::Livro}}*\ livro);}
+\DoxyCodeLine{00081\ }
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_usuario_a9a5b45cd49ae2cd749a247c340c005b2}{imprimir\_livros}}();}
+\DoxyCodeLine{00086\ \};}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00088\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

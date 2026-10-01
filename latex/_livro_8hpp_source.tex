@@ -1,0 +1,75 @@
+\doxysection{Livro.\+hpp}
+\hypertarget{_livro_8hpp_source}{}\label{_livro_8hpp_source}\index{include/Livro.hpp@{include/Livro.hpp}}
+\doxymbox{\hyperlink{_livro_8hpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifndef\ LIVRO\_H}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#define\ LIVRO\_H}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00013\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_livro_a94fe233b3ece3f3e6745a6967e60be38}{Livro}}\{}
+\DoxyCodeLine{00014\ \ \ \ \ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00015\ \ \ \ \ \ \ \ \ std::string\ titulo;\ }
+\DoxyCodeLine{00016\ \ \ \ \ \ \ \ \ std::string\ autor;\ }
+\DoxyCodeLine{00017\ \ \ \ \ \ \ \ \ std::string\ pais;\ }
+\DoxyCodeLine{00018\ \ \ \ \ \ \ \ \ std::string\ editora;\ }
+\DoxyCodeLine{00019\ \ \ \ \ \ \ \ \ std::string\ CDD;\ }
+\DoxyCodeLine{00020\ \ \ \ \ \ \ \ \ std::string\ ISBN;\ }
+\DoxyCodeLine{00021\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ ano;\ }
+\DoxyCodeLine{00022\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ quantidade\_exemplares\_total;\ }
+\DoxyCodeLine{00023\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ quantidade\_disponivel;\ }
+\DoxyCodeLine{00024\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00025\ \ \ \ \ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00039\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_livro_a94fe233b3ece3f3e6745a6967e60be38}{Livro}}(std::string\ titulo,\ std::string\ autor,\ std::string\ pais,\ std::string\ editora,\ \textcolor{keywordtype}{int}\ ano,\ std::string\ CDD,\ std::string\ ISBN,\ \textcolor{keywordtype}{int}\ quantidade\_exemplares\_total);}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ std::string\ \doxymbox{\hyperlink{class_livro_a2cc0e263124a220895716f7810ee2768}{get\_titulo}}();}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ std::string\ \doxymbox{\hyperlink{class_livro_ad99110d210cdd486bc6562daaf59d410}{get\_autor}}();}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ std::string\ \doxymbox{\hyperlink{class_livro_a28da3bb5d075afe6ecd1a30129a59504}{get\_pais}}();}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ std::string\ \doxymbox{\hyperlink{class_livro_a1151755d7a57d0395308c013e80c2ce0}{get\_editora}}();}
+\DoxyCodeLine{00064\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_livro_a589990c1938b29e986b0d267135ae235}{get\_ano}}();}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ std::string\ \doxymbox{\hyperlink{class_livro_a9382c95055fc8fc325a38d3133fc79a0}{get\_CDD}}();}
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ std::string\ \doxymbox{\hyperlink{class_livro_ac8ea181a3e4c9875306de2321d9380cd}{get\_ISBN}}();}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_livro_aa8d6f9fd27b066d450857123dbf4b6ed}{get\_quantidade\_exemplares\_total}}();}
+\DoxyCodeLine{00080\ }
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_livro_a69435019310f3978106af8fc13e135fe}{get\_quantidade\_disponivel}}();}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_livro_aa95ac7ae79b0160f43c9f02fde286d10}{set\_quantidade\_disponivel}}(\textcolor{keywordtype}{int}\ nova\_qtd);}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_livro_a285b66cc8ed9652892c0787463778b2e}{exibir\_livro}}();}
+\DoxyCodeLine{00097\ \};}
+\DoxyCodeLine{00098\ }
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ }
+\DoxyCodeLine{00101\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00102\ }
+\DoxyCodeLine{00103\ \textcolor{comment}{//no\ CPP\ do\ livro\ colocar\ a\ qtd\ disponivel\ inicialmente\ igual\ a\ qtd\ exemplares\ total}}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00105\ \textcolor{comment}{//\ \ struct\ Node\_Livro\{}}
+\DoxyCodeLine{00106\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ Livro\ dados;}}
+\DoxyCodeLine{00107\ \textcolor{comment}{//\ \ \ \ \ \ \ \ \ Node\_Livro*\ next\ =\ nullptr;}}
+\DoxyCodeLine{00108\ \textcolor{comment}{//\ \ \ \ \ \};}}
+\DoxyCodeLine{00109\ }
+\DoxyCodeLine{00110\ \textcolor{comment}{//<\ CDD\ livro\ indica\ p\ ler\ o\ q\ esta\ a\ esquerda\ na\ msm\ linha}}
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ }
+\DoxyCodeLine{00114\ \textcolor{comment}{//linha\ file\ e\ brief(explicacao\ do\ q\ faz),\ colocar\ o\ autor\ tbm,\ param\ seria\ p\ nomes\ dos\ atributos}}
+\DoxyCodeLine{00115\ \textcolor{comment}{//tem\ 13\ digitos,\ so\ int\ tem\ risco\ d\ overflow}}
+\DoxyCodeLine{00116\ }
+\DoxyCodeLine{00117\ \textcolor{comment}{//como\ fzr\ p\ colocar\ a\ qtd\ exemplares\ total??\ e\ a\ qtd\ disponivel??}}
+\DoxyCodeLine{00118\ \textcolor{comment}{//acho\ q\ tem\ q\ verificar\ se\ algm\ livro\ ja\ tem\ na\ lista,\ se\ tiver,\ tem\ q\ aumentar\ a\ qtd\ dele,\ se\ n\ tiver\ tem\ q\ criar\ esse\ livro}}
+\DoxyCodeLine{00119\ \textcolor{comment}{//\ bool\ disponivel;\ ///<\ Informar\ se\ o\ exemplar\ esta\ disponível\ ou\ se\ já\ está\ emprestado}}
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00121\ }
+\DoxyCodeLine{00122\ \ \textcolor{comment}{//\ /**}}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ *\ @brief\ Identifica\ se\ aquele\ exemplar\ está\ disponível}}
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ *\ @return\ retorna\ se\ aquele\ exemplar\ está\ disponível\ ou\ não}}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ */}}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ bool\ is\_disponivel();\ }}
+\DoxyCodeLine{00127\ }
+\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ /**}}
+\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ *\ @brief\ Modifica\ o\ status\ de\ disponibilidade\ daquele\ livro}}
+\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ */}}
+\DoxyCodeLine{00131\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ void\ set\_disponivel();}}
+
+\end{DoxyCode}
