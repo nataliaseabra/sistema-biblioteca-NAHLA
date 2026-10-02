@@ -8,7 +8,8 @@
 
 /**
  * @class Livro
- * @brief Definicao da classe Livro
+ * @brief A classe Livro representa um livro, com suas informações usadas para identificação e a quantidade de 
+ * exemplares daquela obra na biblioteca.
  */
 class Livro{
     private:
@@ -21,6 +22,7 @@ class Livro{
         int ano; ///< Ano de publicação do livro
         int quantidade_exemplares_total; ///< Quantidade total daquele exemplar
         int quantidade_disponivel; ///< Quantidade desse exemplar que estão disponíveis
+        double preco_unitario; ///< Preço de um exemplar do livro
         
     public:
         /**
@@ -91,41 +93,22 @@ class Livro{
         void set_quantidade_disponivel(int nova_qtd);
 
         /**
+         * @brief Obtem o preço unitário daquele exemplar
+         * @return retorna o preço do exemplar
+         */
+        double get_preco_unitario();
+
+
+        /**
+         * @brief Altera o preco unitario daquele livro
+         */
+        void set_preco_unitario();
+
+
+        /**
          * @brief Imprime as informacoes do livro
          */
         void exibir_livro();
 };
 
-
-
 #endif
-
-//no CPP do livro colocar a qtd disponivel inicialmente igual a qtd exemplares total
-
-//  struct Node_Livro{
-//         Livro dados;
-//         Node_Livro* next = nullptr;
-//     };
-
-//< CDD livro indica p ler o q esta a esquerda na msm linha
-/** indica p ler o q esta acima */
-
-
-//linha file e brief(explicacao do q faz), colocar o autor tbm, param seria p nomes dos atributos
-//tem 13 digitos, so int tem risco d overflow
-
-//como fzr p colocar a qtd exemplares total?? e a qtd disponivel??
-//acho q tem q verificar se algm livro ja tem na lista, se tiver, tem q aumentar a qtd dele, se n tiver tem q criar esse livro
-// bool disponivel; ///< Informar se o exemplar esta disponível ou se já está emprestado
-
-
- // /**
-        //  * @brief Identifica se aquele exemplar está disponível
-        //  * @return retorna se aquele exemplar está disponível ou não
-        //  */
-        // bool is_disponivel(); 
-
-        // /**
-        //  * @brief Modifica o status de disponibilidade daquele livro
-        //  */
-        // void set_disponivel();
