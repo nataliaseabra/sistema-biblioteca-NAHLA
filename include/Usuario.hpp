@@ -8,6 +8,9 @@
 #include "Livro.hpp"
 #include "Acervo_Livro.hpp"
 
+#include <vector>
+#include <algorithm>
+
 #include <iostream>
 
 /**
@@ -16,21 +19,13 @@
  */
 class Usuario {
     private:
-        struct Node_Livros_usuario{
-            Livro::Livro* livro;
-            NodeLivros_usuario* next;
-        };
-        struct ListaDeLivros_usuario{
-            NodeLivros_usuario* head = nullptr;
-            NodeLivros_usuario* tail = nullptr;
-        };
-        ListaDeLivros_usuario lista;    ///< Lista de livros do usuário.
-        int id;                         ///< Identificador do usuário.
-        int login;                      ///< Forma de acesso do usuário.
-        int quantidade_livros;          ///< Quantidade de livros que o usuário possui.
-        std::string senha;              ///< Senha do usuário.
-        std::string nome;               ///< Nome do usuário.
-        bool penalizado;                ///< Indica se o usuário possui multa/foi penalizado.
+        std::vector<Livro*> Livros_Usuario;     ///< Lista de livros do usuário.
+        int id;                                 ///< Identificador do usuário.
+        int login;                              ///< Forma de acesso do usuário.
+        int quantidade_livros = 0;              ///< Quantidade de livros que o usuário possui.
+        std::string senha;                      ///< Senha do usuário.
+        std::string nome;                       ///< Nome do usuário.
+        bool penalizado = false;                ///< Indica se o usuário possui multa/foi penalizado.
 
     public:
         /**
@@ -71,13 +66,13 @@ class Usuario {
          * @brief Insere um livro na lista de livros do usuario.
          * @param livro o livro que vai ser adicionado
          */
-        void inserir_livro(Livro::Livro* livro);
+        void inserir_livro(Livro* livro);
 
         /**
          * @brief remove um livro na lista de livros do usuario.
          * @param livro o livro que vai ser retirado
          */
-        void remover_livro(Livro::Livro* livro);
+        void remover_livro(Livro* livro);
 
         /**
          * @brief mostra os livros que o usuario possui agora
