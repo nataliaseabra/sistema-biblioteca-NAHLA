@@ -34,7 +34,7 @@ class Bibliotecario: public Funcionario{
          * @param acervo Acervo de todos os livros da biblioteca
          * @param livro Livro que deseja catalogar
          */
-        void catalogar_livro(Acervo& acervo, Livro& livro); 
+        void catalogar_livro(Acervo_Livro& acervo, Livro& livro); 
         
         /**
          * @brief Método que salva o livro adicionado no banco de dados
@@ -55,7 +55,7 @@ class Bibliotecario: public Funcionario{
          * @param usuario Usuario que danificou o livro
          * @param acervo Acervo de livros, caso precise removê-lo por estar inutilizável 
          */
-        void livro_danificado(Livro& livro, Usuario& usuario, Acervo& acervo);
+        void livro_danificado(Livro& livro, Usuario& usuario, Acervo_Livro& acervo);
 };
 
 

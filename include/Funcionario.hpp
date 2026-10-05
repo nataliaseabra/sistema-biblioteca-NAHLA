@@ -5,12 +5,13 @@
 #ifndef FUNCIONARIO_H
 #define FUNCIONARIO_H
 #include <vector>
+#include "Usuario.hpp"
 #include "Acervo_Livro.hpp"
 #include "Livro.hpp"
 
 class Funcionario: public Usuario{
     private: 
-        std::string SIAPE; ///< SIAP do funcionário
+        std::string SIAPE; ///< SIAPE do funcionário
     protected:
         /**
          * @struct SolicitacaoCompra
@@ -28,10 +29,11 @@ class Funcionario: public Usuario{
         int prox_pedido; ///< Salva qual o id do próximo pedido do funcionário(funciona como um índice)
 
         /**
-         * @brief Metodo para obter o SIAP do funcionário
-         * @return retorna o SIAP do funcionário
+         * @brief Metodo para obter o SIAPE do funcionário
+         * @return retorna o SIAPE do funcionário
          */
-        std::string get_siape(); 
+        std::string get_siape();
+        
         /**
          * @brief Metodo para solicitar a compra de livros
          * @param livro Livro que deseja comprar

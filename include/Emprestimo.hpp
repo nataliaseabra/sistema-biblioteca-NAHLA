@@ -2,7 +2,8 @@
 #define EMPRESTIMO_H
 /**
  * @file Emprestimo.hpp
- * @brief No arquivo Empréstimo.hpp idealizamos a Classe Empréstimo e os métodos relacionados o ato de pegar livros em bibliotecas.
+ * @brief No arquivo Empréstimo.hpp idealizamos a Classe Empréstimo e os 
+ * métodos relacionados ao ato de pegar livros em bibliotecas. A Classe Emprestimo herda de Usuario e Livro.
  */
 #include <chrono>
 #include "Usuario.hpp"
@@ -12,11 +13,10 @@
  * @class Empréstimo
  * @brief Classe que estabelece as formas de um usuario pegar/devolver/renovar livros emprestados.
  */
-
 class Emprestimo{
-
     private:
     /**
+     * @struct Data_Devolucao
      * @brief Struct que armazena a data de devolução gerada após o pedido de empréstimo/renovação;
      * @param dia Dia relativo à data de devolução do empréstimo.
      * @param mes Mes relativo à data de devolução do empréstimo.
