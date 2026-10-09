@@ -8,8 +8,8 @@
 
 /**
  * @class Livro
- * @brief A classe Livro representa um livro, com suas informações usadas para identificação e a quantidade de 
- * exemplares daquela obra na biblioteca.
+ * @brief A classe Livro representa um livro do acervo, em que as suas informações são usadas para identificação e administração
+ * da quantidade de exemplares daquela obra na biblioteca.
  */
 class Livro{
     private:
@@ -43,48 +43,55 @@ class Livro{
          * @brief Obtem o titulo do livro
          * @return Retorna o titulo do livro
          */
-        std::string get_titulo();
+        std::string get_titulo() const;
         /**
          * @brief Obtem o autor do livro
          * @return Retorna o autor do livro
          */
-        std::string get_autor();
+        std::string get_autor() const;
         /**
          * @brief Obtem o pais de origem do livro
          * @return retorna o pais do livro
          */
-        std::string get_pais();
+        std::string get_pais() const;
         /**
          * @brief Obtem a editora do livro
          * @return retorna a editora do livro
          */
-        std::string get_editora();
+        std::string get_editora() const;
         /**
          * @brief Obtem o ano de publicacao do livro
          * @return retorna o ano em que o livro foi publicado
          */
-        int get_ano();
+        int get_ano() const;
         /**
          * @brief Obtem o CDD do livro
          * @return retorna o CDD do livro
          */
-        std::string get_CDD();
+        std::string get_CDD() const;
         /** 
          * @brief Obtem o ISBN do livro
          * @return retorna o ISBN do livro
          */
-        std::string get_ISBN();
+        std::string get_ISBN() const;
         /**
          * @brief Obtem a quantidade de exemplares daquele livro
          * @return retorna a quantidade de exemplares
          */
-        int get_quantidade_exemplares_total();
+        int get_quantidade_exemplares_total() const;
+
+        /**
+         * @brief Alterar a quantidade de exemplares total
+         * @param nova_qtd_total Nova quantidade total daquele livro
+         */
+        void set_quantidade_exemplares_total(int nova_qtd_total);
 
         /** 
          * @brief Obtem a quantidade de livros daquele exemplar que estao disponiveis
          * @return retorna a quantidade de exemplares disponiveis
          */
-        int get_quantidade_disponivel();
+
+        int get_quantidade_disponivel() const;
 
         /**
          * @brief Altera a quantidade daquele exemplar que está disponível
@@ -96,13 +103,14 @@ class Livro{
          * @brief Obtem o preço unitário daquele exemplar
          * @return retorna o preço do exemplar
          */
-        double get_preco_unitario();
+        double get_preco_unitario() const;
 
 
         /**
          * @brief Altera o preco unitario daquele livro
+         * @param novo_preco Novo preco unitario do exemplar
          */
-        void set_preco_unitario();
+        void set_preco_unitario(double novo_preco);
 
 
         /**
