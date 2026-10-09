@@ -1,9 +1,10 @@
-#ifndef EMPRESTIMO_H
-#define EMPRESTIMO_H
 /**
  * @file Emprestimo.hpp
  * @brief No arquivo Empréstimo.hpp idealizamos a Classe Empréstimo e os métodos relacionados o ato de pegar livros em bibliotecas.
  */
+#ifndef EMPRESTIMO_H
+#define EMPRESTIMO_H
+
 #include <chrono>
 #include "Usuario.hpp"
 #include "Livro.hpp"
@@ -34,10 +35,9 @@ class Emprestimo{
     /**
      * @brief Checa se o aluno está com penalizações atuais que possam impedir o empréstimo. 
      * @param usuario O usuário que entrou com o pedido de empréstimo/renovação.
-     * @param livro O livro que a ser emprestado.
      * @return A permissão ou a proibição do ato, a depender das penalizações do usuário.
      */
-    bool permitir_emprestimo(Usuario& usuario, Livro& livro);
+    bool permitir_emprestimo(Usuario& usuario);
 
     /**
      * @brief Realiza o processo de empréstimo de um livro.
@@ -72,7 +72,7 @@ class Emprestimo{
      * @param livro O livro cujo estoque é checado.
      * @return O estado do livro, se está em estoque ou não.
      */
-    bool checar_estoque_livro(Livro& livro);///< Checa se o livro está em estoque.
+    bool checar_estoque_livro(Livro& livro);
 
     /**
      * @brief Registra a devolução do livro pelo aluno, mudando a quantidade de exemplares no estoque, e retirando-o da posse do aluno.

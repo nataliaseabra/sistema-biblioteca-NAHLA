@@ -19,7 +19,7 @@ class Aluno : public Usuario {
      * @param senha A senha do aluno
      * @param nome O nome do aluno
      */
-    Aluno(int id, int matricula, std::string senha, std::string nome) : Usuario(id,  matricula, senha, nome) {}
+    Aluno(int id, int matricula, std::string senha, std::string nome);
 
 };
 #endif
