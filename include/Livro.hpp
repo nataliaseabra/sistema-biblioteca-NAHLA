@@ -11,7 +11,7 @@
  * @brief A classe Livro representa um livro do acervo, em que as suas informações são usadas para identificação e administração
  * da quantidade de exemplares daquela obra na biblioteca.
  */
-class Livro{
+class Livro{ 
     private:
         std::string titulo; ///< Título da obra 
         std::string autor; ///< Autor da obra
