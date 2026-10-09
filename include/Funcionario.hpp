@@ -5,6 +5,7 @@
 #ifndef FUNCIONARIO_H
 #define FUNCIONARIO_H
 #include <vector>
+#include "Usuario.hpp"
 #include "Acervo_Livro.hpp"
 #include "Usuario.hpp"
 #include "Livro.hpp"
@@ -45,8 +46,8 @@ class Funcionario: public Usuario{
         Funcionario(int id, int login, std::string senha, std::string nome, std::string siape);        
 
         /**
-         * @brief Metodo para obter o SIAP do funcionário
-         * @return retorna o SIAP do funcionário
+         * @brief Metodo para obter o SIAPE do funcionário
+         * @return retorna o SIAPE do funcionário
          */
         std::string get_siape(); 
 
