@@ -88,19 +88,4 @@ class Funcionario: public Usuario{
 };
 
 #endif
-
-
-/*
----acima do atualizar status pedido
-//talvez se fizer c rand igual tinha falado la desse p ja escolher status aprovacao pedido. add comentarios do doxygen aq!!  
-----apos a solicitacao compra
-//std::string isbn_livro,  ISBN_livro(isbn_livro)
-
-
-
-*/
-
-/*tava no de funcionario esses, no final: 
-//parei na de salvar_catalogo la ;-;
-struct tem q ter construtor dentro do proprio codigo!!(a member inicialization tbm)
-*/ 
+ 
