@@ -8,6 +8,9 @@
 #include "Livro.hpp"
 #include "Acervo_Livro.hpp"
 
+#include <list>
+#include <algorithm>
+
 #include <iostream>
 
 /**
@@ -16,21 +19,12 @@
  */
 class Usuario {
     private:
-        struct Node_Livros_usuario{
-            Livro::Livro* livro;
-            NodeLivros_usuario* next;
-        };
-        struct ListaDeLivros_usuario{
-            NodeLivros_usuario* head = nullptr;
-            NodeLivros_usuario* tail = nullptr;
-        };
-        ListaDeLivros_usuario lista;    ///< Lista de livros do usuário.
-        int id;                         ///< Identificador do usuário.
-        int login;                      ///< Forma de acesso do usuário.
-        int quantidade_livros;          ///< Quantidade de livros que o usuário possui.
-        std::string senha;              ///< Senha do usuário.
-        std::string nome;               ///< Nome do usuário.
-        bool penalizado;                ///< Indica se o usuário possui multa/foi penalizado.
+        std::list<Livro> Livros_Usuario;       ///< Lista de livros do usuário.
+        int id;                                 ///< Identificador do usuário.
+        std::string login;                      ///< Forma de acesso do usuário.
+        std::string senha;                      ///< Senha do usuário.
+        std::string nome;                       ///< Nome do usuário.
+        bool penalizado = false;                ///< Indica se o usuário possui multa/foi penalizado.
 
     public:
         /**
@@ -40,7 +34,7 @@ class Usuario {
          * @param senha Senha do usuário.
          * @param nome Nome do usuário.
          */
-        Usuario(int id, int login, std::string senha, std::string nome);
+        Usuario(int id, std::string login, std::string senha, std::string nome);
 
         /**
          * @brief Modifica o estado de penalização do usuário.
@@ -53,13 +47,34 @@ class Usuario {
          * @brief Obtém o login do usuário.
          * @return Login do usuário.
          */
-        int get_login();
+        std::string get_login();
+
+         /**
+         * @brief Obtém o id de usuário
+         * @return id do usuario.
+         */
+
+        int get_id();
 
         /**
-         * @brief Obtém a quantidade de livros que o usuário possui.
-         * @return Quantidade de livros do usuário.
+         * @brief muda a senha do usuário.
+         * @param senha nova senha do usuário
          */
-        int get_quantidade_livros();
+
+        void set_senha(std::string senha);
+
+        /**
+         * @brief retorna a senha do usuário.
+         * @return senha do usuário
+         */
+
+        std::string get_senha();
+
+        /**
+         * @brief Obtém a a lista de livros do usuário.
+         * @return lista de livros do usuario.
+         */
+        const std::list<Livro>& get_Lista_Livros_Usuario();
 
         /**
          * @brief Verifica se o usuário está penalizado.
@@ -71,18 +86,19 @@ class Usuario {
          * @brief Insere um livro na lista de livros do usuario.
          * @param livro o livro que vai ser adicionado
          */
-        void inserir_livro(Livro::Livro* livro);
+        void inserir_livro(Livro& livro);
 
         /**
          * @brief remove um livro na lista de livros do usuario.
          * @param livro o livro que vai ser retirado
          */
-        void remover_livro(Livro::Livro* livro);
+        void remover_livro(Livro& livro);
 
         /**
          * @brief mostra os livros que o usuario possui agora
          */
-        void imprimir_livros();
+
+
 };
 
 #endif
