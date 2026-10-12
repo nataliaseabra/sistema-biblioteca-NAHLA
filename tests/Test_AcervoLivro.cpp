@@ -77,3 +77,9 @@ TEST_CASE("Teste do método inserir livro")
     CHECK((*it).get_ISBN() == "9788525421050");
     CHECK((*it).get_quantidade_exemplares_total() == 5);
 }
+TEST_CASE("Teste do método buscar livro")
+{
+    Acervo_Livro acervo(livro);
+    auto it = acervo.BuscarLivro("9788535910663");
+    CHECK((*it).get_ISBN() == "9788535910663");
+}
