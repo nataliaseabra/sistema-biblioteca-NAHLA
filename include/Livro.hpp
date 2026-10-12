@@ -5,6 +5,8 @@
 #ifndef LIVRO_H
 #define LIVRO_H
 #include <string>
+#include <vector>
+#include "Usuario.hpp"
 
 /**
  * @class Livro
@@ -23,6 +25,8 @@ class Livro{
         int quantidade_exemplares_total; ///< Quantidade total daquele exemplar
         int quantidade_disponivel; ///< Quantidade desse exemplar que estão disponíveis
         double preco_unitario; ///< Preço de um exemplar do livro
+        std::vector <Usuario*> lista_espera; ///<Lista de espera para aquele livro
+
         
     public:
         /**
@@ -38,7 +42,8 @@ class Livro{
          */
 
          
-        Livro(std::string titulo, std::string autor, std::string pais, std::string editora, int ano, std::string CDD, std::string ISBN, int quantidade_exemplares_total);
+        Livro(std::string titulo, std::string autor, std::string pais, std::string editora, int ano, std::string CDD, 
+            std::string ISBN, int quantidade_exemplares_total);
         /**
          * @brief Obtem o titulo do livro
          * @return Retorna o titulo do livro
@@ -117,6 +122,29 @@ class Livro{
          * @brief Imprime as informacoes do livro
          */
         void exibir_livro();
+
+        /**  
+         * @brief Metodo para obter a lista de espera daquele livro
+         * @return retorna o vetor da lista de espera dos usuarios que desejam reservar esse livro 
+         */
+        const std::vector <Usuario*>& get_lista_espera();
+
+        /** 
+         * @brief Metodo para adicionar um usuario na lista de espera do livro
+         */
+        void adicionar_usuario_lista_espera(Usuario* usuario);
+
+        /**
+         * @brief Metodo para remover usuario da lista de espera 
+         */
+        void remover_usuario_lista_espera(Usuario* usuario);
+        
 };
 
 #endif
+
+
+
+
+// std::vector <Usuario*> lista_espera; aq tem q ser ponteiro pq vai fzr conversao d tipo entre os diferentes usuarios.
+        //o & n daria certo pq precisa conseguir usar o polimorfismo(ponteiros so)

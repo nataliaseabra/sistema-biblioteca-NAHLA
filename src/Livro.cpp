@@ -1,4 +1,6 @@
-#include "../include/Livro.hpp"
+#include "Livro.hpp"
+#include "Usuario.hpp"
+#include <algorithm>
 
 Livro::Livro(std::string titulo, std::string autor, std::string pais, std::string editora, int ano, std::string CDD, 
     std::string ISBN, int quantidade_exemplares_total): titulo(titulo), autor(autor), pais(pais), editora(editora), 
@@ -39,8 +41,10 @@ int Livro::get_quantidade_exemplares_total() const{
 
 void Livro::set_quantidade_exemplares_total(int nova_qtd){
     if(nova_qtd > 0){
-        quantidade_exemplares_total = nova_qtd;
+        quantidade_exemplares_total = nova_qtd; 
     }
+    //se for ==0, no qt acho a podemos informar la e perguntar se deseja remover o livro? ai chamaria a funcao do acervo, acho p 
+    //remover ele, dando opcao de quer remover ou n la c mensagebox
 }
 
 int Livro::get_quantidade_disponivel() const{
@@ -61,17 +65,39 @@ double Livro::get_preco_unitario() const{
 }
 
 void Livro::set_preco_unitario(double novo_preco){
-    if(novo_preco >= 0){
+    if(novo_preco > 0){ //acho q n tem livro d graça, ne? ;-;
         preco_unitario = novo_preco;
     }
-    // else if(novo_preco == preco_unitario){
-    //     //n alterou nada ne ;-;
-    // }
-    // else{
-    //     //indica erro
-    // }
+    else{
+        //teria q indicar erro, como e void n sei como ficaria no qt...
+    }
 }
 
 void Livro::exibir_livro(){
     //n sei como ficaria no qt ainda, mas a ideia e "printar" tds as informacoes do livro
+}
+
+const std::vector<Usuario*>& Livro::get_lista_espera(){
+    return lista_espera;
+}
+
+void Livro::adicionar_usuario_lista_espera(Usuario* usuario){
+    if(usuario!=nullptr){
+        lista_espera.push_back(usuario); //tem q ver se ja n esta na lista tbm
+    }
+    else{
+        //tem q indicar erro, estudar logo sobre excecoes, serao muitas
+    }
+}
+
+//usar iterador p acessar os  elementos do vetor, tem algoritmo d find ja, 
+void Livro::remover_usuario_lista_espera(Usuario* usuario){
+    auto it = std::find(lista_espera.begin(), lista_espera.end(), usuario);
+    if(usuario!=nullptr && (it != lista_espera.end())){ //usuario tem q n ser nulo e tem q estar na lista, se o find n encontrar
+        //ele retorna o ultimo elem dps do ultimo da lista(o end ali)
+        lista_espera.erase(it); 
+    }
+    else{
+        //tem q dar erro tbm ;-;
+    }
 }
