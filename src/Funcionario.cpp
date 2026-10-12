@@ -59,7 +59,7 @@ void Funcionario::atualizar_status_pedido(const int id_pedido, std::string novo_
 //aq so chama se o status do pedido for aprovado, se tiver sido recusado anteriormente ele ja foi finalizado e ate ja
 //adicionou motivo de ter sido recusado nele, se chamar essa aq vai encher a desculpa d
 void Funcionario::concluir_pedido(const int id_pedido, Livro& livro, Acervo_Livro& acervo){
-    Livro *livro_existe = BuscarLivro(livro.get_ISBN()); //ta c erro pq n dei pull ainda
+    const Livro *livro_existe = acervo.BuscarLivro(livro.get_ISBN()); //ta c erro pq n dei pull ainda
     int qtd_pedida = pedidos_realizados[id_pedido-1].quantidade;
       
     if(pedidos_realizados[id_pedido-1].status == "Concluido"){ //se for 
