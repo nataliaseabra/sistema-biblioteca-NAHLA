@@ -41,6 +41,8 @@ private:
     std::set<Livro, CompararLivros> ListaAcervoLivros;
 
 public:
+    /** @brief Função get para acesso da Lista com forma set de AcervoLivros **/
+    /** @return Retorna uma cópia da lista para visualização **/
     const std::set<Livro, CompararLivros> &getListaAcervoLivro() const;
 
     /** @brief Construtor de AcervoLivros para inicialização */
@@ -57,6 +59,7 @@ public:
     void InserirLivroAcervo(Livro &Livro);
     /** @brief Método para buscar um livro dentro do acervo através do seu ISBN */
     /** @param ISBN Parâmetro informado durante a chamada da função */
+    /** @return Retorna o objeto do tipo livro contido na lista correspondente ao ISBN informado */
     const Livro *BuscarLivro(std::string ISBN);
 };
 #endif
