@@ -5,8 +5,13 @@
 #include "Emprestimo.hpp"
 #include "Funcionario.hpp"
 #include "Usuario.hpp"
+#include "Gerenciador_Pedidos.hpp"
 #include <iostream>
 
+/**
+ * @file Validador
+ * @brief Implementacao da classe validador, que contém metodos para validar as informações passadas
+ */
 class Validador{
     public:
         /**
@@ -20,6 +25,16 @@ class Validador{
          * @return retorna se aquele texto e valido ou nao
          */
         static bool is_texto_valido(const std::string& str);
+
+        ////////////////////////////////////////////////////////////////////////////
+        //TESTAR ESSSE AQ!!
+        /**
+         * @brief Metodo para verificar se o id do pedido e valido(esta no vetor do funcionario)
+         * @param id_pedido id do pedido para verificar
+         * @param pedidos_funcionario vetor de pedidos do funcionario
+         * @return retorna se o id e valido ou nao
+         */
+        static bool is_id_pedido_valido(int id_pedido, const std::vector<SolicitacaoCompra>& pedidos_funcionario);
 
         /**  
          * @brief Metodo estático de validação das informações para criação de um objeto livro
@@ -50,11 +65,10 @@ class Validador{
         /** 
          * @brief Metodo estatico que valida os dados da solicitacao compra para funcionario e seus derivados
          * @param livro livro que o funcionario deseja pedir
+         * @param preco_unitario preco unitario do livro 
          * @param quantidade quantidade de exemplares que deseja pedir
-         * @param idpedido id do pedido do funcionario
-         * @param preco_unitario preco total do pedido 
          */
-        static bool validar_dados(Livro& livro, int quantidade, int idpedido, double preco_unitario);
+        static bool validar_dados(Livro& livro, double preco_unitario, int quantidade); //int idpedido, * @param idpedido id do pedido do funcionario
 
 };
 

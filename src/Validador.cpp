@@ -14,7 +14,7 @@ bool Validador::is_texto_valido(const std::string& str){
     return !remover_espacos(str).empty();
 }
 
-//validador dados de livro
+//validador dados livro
 bool Validador::validar_dados(std::string titulo, std::string autor, std::string pais, std::string editora, int ano, 
     std::string CDD, std::string ISBN, int quantidade_exemplares_total){ //n precisa indicar q e static aq, n sabia kk(deu erro)
     if(is_texto_valido(titulo)){
@@ -66,7 +66,7 @@ bool Validador::validar_dados(int id, std::string login, std::string senha, std:
 }
 
 //validadar dados de solicitacao compra
-bool Validador::validar_dados(Livro& livro, int quantidade, int idpedido, double preco_unitario){
+bool Validador::validar_dados(Livro& livro, double preco_unitario, int quantidade){ //, int idpedido(acho q n existe ainda, como valida, genio?)
     std::string titulo = livro.get_titulo();
     std::string autor = livro.get_autor();
     std::string pais = livro.get_pais();
@@ -86,8 +86,25 @@ bool Validador::validar_dados(Livro& livro, int quantidade, int idpedido, double
     else if(quantidade <= 0){ //tem q pedir no minimo um livro ne ;-;
         return false;
     }
-    else if(idpedido < 0){ //@qnd chamar tem q passar pedidos_realizados.size(), n deixar p usuario pq vai errar
-        return false;
-    }
+    // else if(idpedido < 0){ //@qnd chamar tem q passar pedidos_realizados.size(), n deixar p usuario pq vai errar
+    //     return false;
+    // }
     return true; //ai chama p poder criar pedido dps ;)
 }
+
+//passar isso p validador, ne ;)
+bool Validador::is_id_pedido_valido(int id_pedido, const std::vector <SolicitacaoCompra>& pedidos_funcionario){
+    bool pedido_existe = false;
+    if(id_pedido > pedidos_funcionario.back().id_pedido){
+        return false;
+    }
+    else{
+        for(size_t i; i < pedidos_funcionario.size(); i++){
+            if(id_pedido == pedidos_funcionario[i].id_pedido){ //percorre o vetor dos pedidos do funcionario e ve se existe la
+                pedido_existe = true;
+            }
+        }
+    }
+    return pedido_existe;
+}
+

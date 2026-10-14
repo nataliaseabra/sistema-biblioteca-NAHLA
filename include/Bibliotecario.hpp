@@ -31,14 +31,17 @@ class Bibliotecario: public Funcionario{
          * @param nome Nome do usuário
          * @return retorna um ponteiro p usuário, se tiver encontrado, se n tiver deve retornar nullptr 
          */
-        Usuario* buscar_usuario_sistema(int id, int login, std::string nome);
+        Usuario* buscar_usuario_sistema(int id, int login, std::string nome, AcervoPessoas acervo_pessoas);
+
+
+        void concluir_pedido(const int id_pedido, Livro& livro, Acervo_Livro& acervo, std::vector<SolicitacaoCompra>& pedidos_funcionairo);
 
         /**
          * @brief Adicionar livros ao acervo da biblioteca
          * @param acervo Acervo de todos os livros da biblioteca
          * @param livro Livro que deseja catalogar
          */
-        void catalogar_livro(Acervo_Livro& acervo, Livro& livro); 
+        void catalogar_livro(int id_pedido, Acervo_Livro& acervo, Livro& livro, std::vector <SolicitacaoCompra>& pedidos_funcionario); 
         
         /**
          * @brief Método que salva o livro adicionado no banco de dados
@@ -51,7 +54,7 @@ class Bibliotecario: public Funcionario{
          * @param livro Livro que deseja conferir a quantidade em estoque
          * @return retorna a quantidade daquele livro no acervo
          */
-        const int consultar_estoque_livro(Livro& livro); 
+        const int consultar_estoque_livro(Livro& livro, Acervo_Livro& acervo); 
 
         /**
          * @brief O bibliotecario, após uma devolução ser feita, pode conferir o estado do livro após o empréstimo e 
@@ -64,10 +67,23 @@ class Bibliotecario: public Funcionario{
         void livro_danificado(Livro& livro, Usuario& usuario, Acervo_Livro& acervo);
 
         /**
-         * @brief Metodo para validar os dados do bibliotecario
-         * @return retorna se os dados sao validos ou nao
+         * @brief Metodo para devolver emprestimo
+         * @param usuario usuario que devolveu o emprestimo
+         * @param livro livro que ele devolveu
+         * @param acervo acervo de livros(para remover livro, caso necessario)
+         * @param estado_livro estado do livro(molhado, rasgado, amassado, inutilizavel)
+         * @param emprestimo emprestimo em que isto aconteceu
          */
-        static bool validar_dados_bibliotecario(std::string nome, int id, std::string login, std::string senha, std::string siape);
+        void devolver_emprestimo(Usuario& usuario, Livro& livro, Acervo_Livro& acervo, std::string estado_livro, Emprestimo& emprestimo);
+
+        /**
+         * @brief Metodo para indicar se o livro que estava emprestado foi danificado
+         * @param livro livro que foi danificado
+         * @param usuario usuario que danificou o livro
+         * @param acervo acervo de livros(para remover o exemplar emprestado, se estiver inutilizavel)
+         * @param estado_livro estado do livro 
+         */
+        void livro_danificado(Livro& livro, Usuario& usuario, Acervo_Livro& acervo, std::string estado_livro);
 };
 
 
