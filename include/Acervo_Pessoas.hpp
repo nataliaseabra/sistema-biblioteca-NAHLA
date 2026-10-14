@@ -3,19 +3,19 @@
 
 #include <string>
 #include <vector>
-#include "Usuario.hpp" // Inclui a classe Usuario do colega
+#include "Usuario.hpp" 
 
 /**
- * @class AcervoUsuario
- * @brief Gerencia uma coleção de usuários, permitindo inserção, busca, remoção e listagem.
+ * @class Acervo_Pessoas
+ * @brief Gerencia uma coleção de usuários, permitindo inserção, busca por login, remoção e listagem.
  */
-class AcervoUsuario {
+class Acervo_Pessoas {
 private:
     std::vector<Usuario> usuarios; // Armazena a lista de usuários cadastrados
 
 public:
-    void inserirUsuario(int id, const std::string& nome, const std::string& senha);
-    const Usuario* buscarUsuarioPorId(int id) const;
+    void inserirUsuario(int id, const std::string& login, const std::string& senha, const std::string& nome);
+    const Usuario* buscarUsuarioPorLogin(const std::string& login) const;
     bool removerUsuarioPorId(int id);
     void listarUsuario() const;
 };

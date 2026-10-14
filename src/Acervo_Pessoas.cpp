@@ -5,20 +5,17 @@
 /**
  * @brief Insere um novo usuário no acervo.
  */
-void AcervoUsuario::inserirUsuario(int id, const std::string& nome, const std::string& senha) {
-    // Chama o construtor da classe Usuario: (id, login, senha, nome)
-    usuarios.emplace_back(id, nome, senha, nome); 
+void Acervo_Pessoas::inserirUsuario(int id, const std::string& login, const std::string& senha, const std::string& nome) {
+    usuarios.emplace_back(id, login, senha, nome); 
 }
 
 /**
- * @brief Busca um usuário no acervo por meio do seu ID.
+ * @brief Busca um usuário no acervo por meio do seu login.
  */
-const Usuario* AcervoUsuario::buscarUsuarioPorId(int id) const {
+const Usuario* Acervo_Pessoas::buscarUsuarioPorLogin(const std::string& login) const {
     for (const auto& usuario : usuarios) {
-        // Criado uma cópia não-const temporária apenas para chamar o get_id() 
-        
         Usuario temp = usuario;
-        if (temp.get_id() == id) { 
+        if (temp.get_login() == login) { 
             return &usuario;
         }
     }
@@ -28,10 +25,10 @@ const Usuario* AcervoUsuario::buscarUsuarioPorId(int id) const {
 /**
  * @brief Remove um usuário do acervo pelo seu ID.
  */
-bool AcervoUsuario::removerUsuarioPorId(int id) {
+bool Acervo_Pessoas::removerUsuarioPorId(int id) {
     for (auto it = usuarios.begin(); it != usuarios.end(); ++it) {
-       
-        if (it->get_id() == id) {
+        Usuario temp = *it;
+        if (temp.get_id() == id) {
             usuarios.erase(it);
             return true;
         }
@@ -42,7 +39,7 @@ bool AcervoUsuario::removerUsuarioPorId(int id) {
 /**
  * @brief Exibe na saída padrão a lista de todos os usuários cadastrados.
  */
-void AcervoUsuario::listarUsuario() const {
+void Acervo_Pessoas::listarUsuario() const {
     std::cout << "\n--- Registro de Usuários ---" << std::endl;
  
     if (usuarios.empty()) {
@@ -51,9 +48,8 @@ void AcervoUsuario::listarUsuario() const {
     }
 
     for (const auto& usuario : usuarios) {
-        // Usado uma cópia temporária para acessar o get_id() e get_login() de forma segura
         Usuario temp = usuario;
-        std::cout << "ID: " << temp.get_id() 
+        std::cout << "ID (Tipo): " << temp.get_id() 
                   << " | Login: " << temp.get_login() 
                   << std::endl;
     }
