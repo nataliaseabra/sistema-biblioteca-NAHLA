@@ -29,11 +29,19 @@ class Bibliotecario: public Funcionario{
          * @param id Identificador do usuário
          * @param login Login(forma de acesso) do usuário
          * @param nome Nome do usuário
-         * @return retorna um ponteiro p usuário, se tiver encontrado, se n tiver deve retornar nullptr 
+         * @param acervo_pessoas Acervo de pessoas(usuarios do sistema)
+         * @return retorna um ponteiro p usuário, se tiver encontrado, se nao tiver deve retornar nullptr 
          */
-        Usuario* buscar_usuario_sistema(int id, int login, std::string nome, AcervoPessoas acervo_pessoas);
+        const Usuario* buscar_usuario_sistema(int id, const std::string login, std::string nome, Acervo_Pessoas& acervo_pessoas);
 
 
+        /**
+         * @brief Metodo para concluir o pedido de algum usuario(podendo ser so proprio bibliotecario ou de algum outro funcionario)
+         * @param id_pedido id do pedido
+         * @param livro livro que foi pedido
+         * @param acervo acervi de livros
+         * @param pedidos_funcionario o vetor de pedidos do funcionario que fez o pedido
+         */
         void concluir_pedido(const int id_pedido, Livro& livro, Acervo_Livro& acervo, std::vector<SolicitacaoCompra>& pedidos_funcionairo);
 
         /**

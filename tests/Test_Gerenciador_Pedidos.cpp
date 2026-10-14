@@ -136,7 +136,7 @@ TEST_CASE("Testando metodo concluir pedido"){
         CHECK(acervo.getListaAcervoLivro().size() == 2); //deve ter 2 elems la(o q coloquei p criar o acervo e o q pediu p add la)
         
     }
-    SUBCASE("Status pedido foi aprovado mas deu problema e encerraram"){
+    SUBCASE("Status pedido foi aprovado e depois encerraram"){
         funcionarioy.set_pedidos_realizados()[indice_real].status = "Aprovado";
         Gerenciador_Pedidos::atualizar_status_pedido(id_pedido, "Encerrado", funcionarioy.set_pedidos_realizados());
 

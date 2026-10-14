@@ -5,7 +5,7 @@ Bibliotecario::Bibliotecario(int id, std::string login, std::string senha, std::
 Funcionario(id,login,senha,nome,siape){}
 
 void Bibliotecario::concluir_pedido(const int id_pedido, Livro& livro, Acervo_Livro& acervo, std::vector<SolicitacaoCompra>& pedidos_funcionairo){
-    Gerenciador_Pedidos::concluir_pedido(id_pedido, livro, acervo, pedidos_realizados);
+    Gerenciador_Pedidos::concluir_pedido(id_pedido, livro, acervo, pedidos_funcionairo);
 }
 
 
@@ -19,11 +19,12 @@ void Bibliotecario::catalogar_livro(int id_pedido, Acervo_Livro& acervo, Livro& 
     concluir_pedido(id_pedido, livro, acervo, vetor_do_funcionario); //salva as mudancas nele bonitinho, ja altera qtd do acervo e ve se existe ;)
 }
 
-Usuario* Bibliotecario::buscar_usuario_sistema(int id, int login, std::string nome, AcervoPessoas acervo_pessoas){
-    //prof tinha falado d algm mecanismo d busca c log d n, conferir la, acho q e set, tem q ver se troca acervo pessoas p 
-    //melhorar a busca
-    //acervo_pessoas.buscarPessoaPorLogin(std::string login); //ARRUMAR AQ! 
-    //acervo_pessoas.buscarUsuarioPorLogin(login);
+const Usuario* Bibliotecario::buscar_usuario_sistema(int id, const std::string login, std::string nome, Acervo_Pessoas& acervo_pessoas){
+    const Usuario* usuario_existe = acervo_pessoas.buscarUsuarioPorLogin(login);
+    if(usuario_existe == nullptr){
+        return nullptr;
+    }
+    return usuario_existe;
 }
 
 void Bibliotecario::salvar_registro_livro(const Livro& livro){
@@ -99,10 +100,6 @@ void Bibliotecario::livro_danificado(Livro& livro, Usuario& usuario, Acervo_Livr
 
 /*
 ESTOU PRECISANDO P CONSEGUIR FAZER O BIBLIOTECARIO/DUVIDAS :
--precisava q Usuario tivesse um get_nome e alguma forma de identifica-lo no acervo de pessoas, pois ele esta completo sozinho, 
-mas n tem como identificar qual usuario seria no meio de varios? talvez alguma especie de id tbm, talvez um numero_registro? 
-so q seja unico p cada usuario e q seria incrementado qnd chamar o construtor de usuario(acho q tds classes filhas fazem isso, 
-tenho q conferir se contaria p aumentar o "num registro tbm");
 -como ficaria a questao de remover a penalizacao do usuario?? talvez em emprestimo qnd usuario solicitar um emprestimo novo 
 verificar a data d fim da penalizacao d uma vez? e se ja tiver passado da data, despenalizar o usuario, mas teria q ser mais no
 cmc da funcao, antes daquela parte q verifica se usuario ta penalizado p permitir o emprestimo. talvez essa funcao possa retornar
