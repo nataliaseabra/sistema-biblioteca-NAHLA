@@ -1,58 +1,60 @@
 #include "Acervo_Pessoas.hpp"
+#include "Usuario.hpp"
 #include <iostream>
 
 /**
- * @class Acervo_Pessoas.cpp
- * @brief Faz a verificação de cada elemento
+ * @brief Insere um novo usuário no acervo.
  */
-void Pessoa::exibirInformacoes() const { ///Busca
-    std::cout << "ID: " << id << " | Nome: " << nome << " | Senha: " << senha << std::endl;
+void AcervoUsuario::inserirUsuario(int id, const std::string& nome, const std::string& senha) {
+    // Chama o construtor da classe Usuario: (id, login, senha, nome)
+    usuarios.emplace_back(id, nome, senha, nome); 
 }
 
 /**
- * @class Acervo_Pessoas.cpp
- * @brief Gerenciar o cadastro e a consulta de pessoas na lista do acervo
+ * @brief Busca um usuário no acervo por meio do seu ID.
  */
-void AcervoPessoas::inserirPessoa(int id, const std::string& nome, const std::string& senha) { /// identificaçao de cada elemento
-    pessoas.push_back({id, nome, senha}); /// Adiciona uma nova pessoa 
-}
-
-const Pessoa* AcervoPessoas::buscarPessoaPorId(int id) const { /// Buscar pessoa cadastrada
-    for (const auto& pessoa : pessoas) { ///Examinar ou buscar dados sem alterar nenhuma informação
-        if (pessoa.id == id) { /// Compara a pessoa atual com o que estou procurando
-            return &pessoa; // Retorna o endereço da pessoa encontrada
+const Usuario* AcervoUsuario::buscarUsuarioPorId(int id) const {
+    for (const auto& usuario : usuarios) {
+        // Criado uma cópia não-const temporária apenas para chamar o get_id() 
+        
+        Usuario temp = usuario;
+        if (temp.get_id() == id) { 
+            return &usuario;
         }
     }
-    return nullptr; // Retorna nulo caso não encontre
+    return nullptr;
 }
-/**
- * @class AcervoPessoas
- * @brief Procurar e remover uma pessoa do acervo pelo id
- */
 
-bool AcervoPessoas::removerPessoaPorId(int id) { /// 
-    for (auto it = pessoas.begin(); it != pessoas.end(); ++it) { 
-        if (it->id == id) { ///Faz a verificação do id fornecido
-            pessoas.erase(it); // Remove o elemento específico
-            return true;        /// Indica que a pessoa foi encontrada e removida com sucesso
+/**
+ * @brief Remove um usuário do acervo pelo seu ID.
+ */
+bool AcervoUsuario::removerUsuarioPorId(int id) {
+    for (auto it = usuarios.begin(); it != usuarios.end(); ++it) {
+       
+        if (it->get_id() == id) {
+            usuarios.erase(it);
+            return true;
         }
     }
-    return false; /// Retorna falso se o id não for encontrado
+    return false;
 }
 
 /**
- * @class AcervoPessoas
- * @brief  Validar se há pessoa cadastrada 
+ * @brief Exibe na saída padrão a lista de todos os usuários cadastrados.
  */
-void AcervoPessoas::listarPessoas() const {
-    std::cout << "\n--- Registro de Pessoas ---" << std::endl;
+void AcervoUsuario::listarUsuario() const {
+    std::cout << "\n--- Registro de Usuários ---" << std::endl;
  
-    if (pessoas.empty()) { /// Faz a verificação dos dados
-        std::cout << "Nenhuma pessoa cadastrada." << std::endl; ///Não tendo nada, ela retorna. 
+    if (usuarios.empty()) {
+        std::cout << "Nenhum usuario cadastrado." << std::endl;
         return;
     }
 
-    for (const auto& pessoa : pessoas) { /// Itera sobre a lista e exibe as informações de cada uma
-        pessoa.exibirInformacoes(); ///Exibir os dados cadastrados
+    for (const auto& usuario : usuarios) {
+        // Usado uma cópia temporária para acessar o get_id() e get_login() de forma segura
+        Usuario temp = usuario;
+        std::cout << "ID: " << temp.get_id() 
+                  << " | Login: " << temp.get_login() 
+                  << std::endl;
     }
 }

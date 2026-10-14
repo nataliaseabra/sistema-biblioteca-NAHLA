@@ -3,33 +3,21 @@
 
 #include <string>
 #include <vector>
+#include "Usuario.hpp" // Inclui a classe Usuario do colega
 
-//* Representa uma única pessoa no sistema */
-struct Pessoa
-{
-    int id;
-    std::string nome;
-    std::string senha;
-
-    void exibirInformacoes() const;
-};
-//* Gerencia a coleção/acervo de pessoas *//
-class AcervoPessoas
-{
+/**
+ * @class AcervoUsuario
+ * @brief Gerencia uma coleção de usuários, permitindo inserção, busca, remoção e listagem.
+ */
+class AcervoUsuario {
 private:
-    std::vector<Pessoa> pessoas;
+    std::vector<Usuario> usuarios; // Armazena a lista de usuários cadastrados
 
 public:
-    //* Construtor */
-    AcervoPessoas() = default;
-
-    //* Métodos de manipulação do acervo */
-    void inserirPessoa(int id, const std::string &nome, const std::string &senha);
-    bool removerPessoaPorId(int id);
-
-    //* Métodos de busca e listagem */
-    const Pessoa *buscarPessoaPorId(int id) const;
-    void listarPessoas() const;
+    void inserirUsuario(int id, const std::string& nome, const std::string& senha);
+    const Usuario* buscarUsuarioPorId(int id) const;
+    bool removerUsuarioPorId(int id);
+    void listarUsuario() const;
 };
 
 #endif

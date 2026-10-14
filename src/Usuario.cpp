@@ -27,6 +27,10 @@ std::string Usuario::get_senha(){
     return this -> senha;
 }
 
+std::string Usuario::get_nome(){
+    return this -> nome;
+}
+
 const std::list<Livro>& Usuario::get_Lista_Livros_Usuario(){
     return this -> Livros_Usuario;
 }

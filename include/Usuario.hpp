@@ -71,6 +71,11 @@ class Usuario {
         std::string get_senha();
 
         /**
+         * @brief Retorna o nome do usuário.
+         * @return nome do usuário.
+         */
+        std::string get_nome();
+        /**
          * @brief Obtém a a lista de livros do usuário.
          * @return lista de livros do usuario.
          */
@@ -93,10 +98,6 @@ class Usuario {
          * @param livro o livro que vai ser retirado
          */
         void remover_livro(Livro& livro);
-
-        /**
-         * @brief mostra os livros que o usuario possui agora
-         */
 
 
 };
