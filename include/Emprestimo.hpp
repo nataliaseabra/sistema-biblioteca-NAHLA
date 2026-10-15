@@ -6,6 +6,7 @@
 #define EMPRESTIMO_H
 
 #include <chrono>
+#include <map>
 #include "Usuario.hpp"
 #include "Livro.hpp"
 
@@ -15,21 +16,19 @@
  */
 
 class Emprestimo{
+    public: 
+    /**
+     * @brief Tipo usado para representar um instante no tempo (datas de empréstimo e devolução).
+     */
+    using Data = std::chrono::system_clock::time_point;
 
     private:
     /**
-     * @brief Struct que armazena a data de devolução gerada após o pedido de empréstimo/renovação;
-     * @param dia Dia relativo à data de devolução do empréstimo.
-     * @param mes Mes relativo à data de devolução do empréstimo.
-     * @param ano Ano relativo à data de devolução do empréstimo.
+     * @brief Um map que armazena as datas previstas de devolução dos empréstimos ativos.
+     * Consultamos pela chave pair qual empréstimo é (fazemos isso acessando o usuario.get_login() e livro.get_ISBN()), 
+     * e encontramos sua respectiva data de devolução.
      */
-    struct Data_Devolucao{
-        int dia; 
-        int mes; 
-        int ano; 
-        Data_Devolucao(int dia, int mes, int ano);
-    };
-
+    std::map<std::pair<std::string, std::string>, Data> datas_devolucao; 
 
     public:
     /**
@@ -65,7 +64,7 @@ class Emprestimo{
      * @param livro O livro cujo estado de reserva deve ser checado.
      * @return O estado do livro, se está reservado ou não.
      */
-    bool checar_reserva_livro(Livro& livro);
+    bool checar_reserva_livro(Usuario& usuario, Livro& livro);
 
     /**
      * @brief Checa se o livro está em estoque.
@@ -85,9 +84,20 @@ class Emprestimo{
      * @brief Calcula a data de devolução do exemplar a partir do dia em que foi efetuada uma renovação ou empréstimo.
      * @param usuario O usuario efetuando a renovação ou o empréstimo.
      * @param livro O livro que está sendo emprestado.
+     * @param inicio O instante em que o empréstimo se deu.
      */
-    void calcular_data_devolucao(Usuario& usuario, Livro& livro);
+    void calcular_data_devolucao(Usuario& usuario, Livro& livro, Data inicio = std::chrono::system_clock::now());
 
+    /**
+     * @brief Checa se o empréstimo de um livro em posse de algum aluno está atrasado em relação ao prazo correto.
+     * @param usuario O usuario que está com o livro.
+     * @param livro O livro que está emprestado.
+     * @param hoje Usado para representar o momento atual da devolução. 
+     * @return Se está atrasado (true) ou não (false)
+     * */
+    bool checar_atraso(Usuario& usuario, Livro& livro, Data hoje = std::chrono::system_clock::now()){
+    
+}
     /**
      * @brief Retorna o status do empréstimo de um livro em posse de algum aluno.
      * @param usuario O usuario que está com o livro.
