@@ -21,8 +21,8 @@ bool Emprestimo::permitir_emprestimo(Usuario& usuario){ //obs:retirada do parame
         }
     }
 }
-void Emprestimo::pegar_livro_emprestado(Usuario& usuario, Livro& livro){
-    if(this->permitir_emprestimo(usuario) && (checar_estoque_livro(livro))){
+long long int Emprestimo::pegar_livro_emprestado(Usuario& usuario, Livro& livro){
+    if(Emprestimo::permitir_emprestimo(usuario) && (checar_estoque_livro(livro))){
        usuario.inserir_livro(livro);
 
        livro.set_quantidade_disponivel(livro.get_quantidade_disponivel() - 1);
@@ -36,7 +36,7 @@ void Emprestimo::pegar_livro_emprestado(Usuario& usuario, Livro& livro){
 //bool deseja_entrar_lista_espera(Usuario& usuario, Livro& livro){}
 
 void Emprestimo::reservar_livro(Usuario& usuario, Livro& livro){
-    if(this->permitir_emprestimo(usuario) && !(checar_estoque_livro(livro))){
+    if(Emprestimo::permitir_emprestimo(usuario) && !(checar_estoque_livro(livro))){
         livro.adicionar_usuario_lista_espera(&usuario);
 
         std::cout << "Reserva efetuada com sucesso!" << std::endl;
@@ -81,6 +81,7 @@ void Emprestimo::calcular_data_devolucao(Usuario& usuario, Livro& livro, Data in
 bool Emprestimo::checar_atraso(Usuario& usuario, Livro& livro, Data hoje){
 
 }
+
 void Emprestimo::status_emprestimo(Usuario& usuario, Livro& livro){
     /*se o livro estiver na fila do aluno: printar Livro ainda em empréstimo
     se o livro não estiver na fila do aluno: printar Livro devolvido
