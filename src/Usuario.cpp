@@ -43,6 +43,13 @@ void Usuario::inserir_livro(Livro& livro){
     Livros_Usuario.push_back(livro);
 }
 
-void Usuario::remover_livro(Livro& livro){
-     Livros_Usuario.remove(livro);
+void Usuario::remover_livro(std::string ISBN){
+    for (auto it = this->Livros_Usuario.begin(); it != this->Livros_Usuario.end(); it++)
+    {
+        if (it->get_ISBN() == ISBN)
+        {
+            this->Livros_Usuario.erase(it);
+            break;
+        }
+   }
 }

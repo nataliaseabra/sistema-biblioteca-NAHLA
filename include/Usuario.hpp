@@ -19,12 +19,13 @@
  */
 class Usuario {
     private:
-        std::list<Livro> Livros_Usuario;       ///< Lista de livros do usuário.
+        std::list<Livro> Livros_Usuario;        ///< Lista de livros do usuário.
         int id;                                 ///< Identificador do usuário.
         std::string login;                      ///< Forma de acesso do usuário.
         std::string senha;                      ///< Senha do usuário.
         std::string nome;                       ///< Nome do usuário.
         bool penalizado = false;                ///< Indica se o usuário possui multa/foi penalizado.
+        bool conta_ativa = true;                ///< Indica se a conta está ou não ativa
 
     public:
         /**
@@ -94,10 +95,14 @@ class Usuario {
         void inserir_livro(Livro& livro);
 
         /**
-         * @brief remove um livro na lista de livros do usuario.
+         * @brief remove um livro na lista de livros do usuário através do seu ISBN.
          * @param livro o livro que vai ser retirado
          */
-        void remover_livro(Livro& livro);
+        void remover_livro(std::string ISBN);
+
+        bool is_ativo();
+
+        void set_conta_ativa(bool ativo);
 
 
 };

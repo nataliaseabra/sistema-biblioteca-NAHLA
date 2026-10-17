@@ -5,7 +5,7 @@
 
 TEST_CASE("Teste do construtor de usuário"){
     Usuario Usuario_teste(11, "176893214470", "ax45#", "Ana");
-    
+
     CHECK(Usuario_teste.get_id() == 11);
     CHECK(Usuario_teste.get_login() == "176893214470");
     CHECK(Usuario_teste.get_senha() == "ax45#");
@@ -20,7 +20,7 @@ TEST_CASE("Criar livro e remover em seguida"){
 
     CHECK(Usuario_teste.get_Lista_Livros_Usuario().size() == 1);
 
-    Usuario_teste.remover_livro(Livro_teste);
+    Usuario_teste.remover_livro(Livro_teste.get_ISBN());
 
     CHECK(Usuario_teste.get_Lista_Livros_Usuario().size() == 0);
 }
