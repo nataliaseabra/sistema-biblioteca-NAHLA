@@ -2,6 +2,7 @@
 #define ACERVO_LIVRO_H
 #include <set>
 #include <string>
+#include "Emprestimo.hpp"
 /**
  * @file Acervo_Livro.hpp
  * @brief Declaração da classe Livro.
@@ -21,7 +22,7 @@ private:
     {
         using is_transparent = void; // Definição para que o set permita a comparação entre diferentes tipos
 
-        bool operator()(const Livro &l1, const Livro &l2) const
+        bool operator()(const Livro &l1, Livro &l2) const
         {
             return l1.get_ISBN() < l2.get_ISBN();
         }
@@ -60,6 +61,6 @@ public:
     /** @brief Método para buscar um livro dentro do acervo através do seu ISBN */
     /** @param ISBN Parâmetro informado durante a chamada da função */
     /** @return Retorna o objeto do tipo livro contido na lista correspondente ao ISBN informado */
-    const Livro *BuscarLivro(std::string ISBN);
+    const Livro *BuscarLivro(std::string ISBN) const;
 };
 #endif

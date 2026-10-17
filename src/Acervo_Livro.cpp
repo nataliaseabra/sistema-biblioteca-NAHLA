@@ -8,14 +8,8 @@ const std::set<Livro, Acervo_Livro::CompararLivros> &Acervo_Livro::getListaAcerv
 }
 void Acervo_Livro::RemoverLivroAcervo(std::string ISBN)
 {
-    for (auto it = this->ListaAcervoLivros.begin(); it != this->ListaAcervoLivros.end(); it++)
-    {
-        if (it->get_ISBN() == ISBN)
-        {
-            this->ListaAcervoLivros.erase(it);
-            break;
-        }
-    }
+    auto it = this->ListaAcervoLivros.find(ISBN);
+    this->ListaAcervoLivros.erase(it);
 }
 
 void Acervo_Livro::InserirLivroAcervo(Livro &Livro)
@@ -29,13 +23,11 @@ void Acervo_Livro::ExibirListaAcervo()
     // Ainda necessita ser verificado como será implementado com o qt
 }
 
-const Livro *Acervo_Livro::BuscarLivro(std::string ISBN)
+const Livro *Acervo_Livro::BuscarLivro(std::string ISBN) const
 {
     auto it = this->ListaAcervoLivros.find(ISBN);
     if (it != this->ListaAcervoLivros.end())
     {
         return &(*it);
     }
-
-    return nullptr;
 }
