@@ -1,4 +1,8 @@
 #include "Acervo_Pessoas.hpp"
+#include "Usuario.hpp"
+#include "Aluno.hpp"
+#include "Professor.hpp"
+#include "Bibliotecario.hpp"
 #include <iostream>
 
 Acervo_Pessoas::Acervo_Pessoas(Usuario &Usuario) {
