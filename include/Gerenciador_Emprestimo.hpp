@@ -1,6 +1,7 @@
 /**
- * @file Emprestimo.hpp
- * @brief No arquivo Empréstimo.hpp idealizamos a Classe Empréstimo e os métodos relacionados o ato de pegar livros em bibliotecas.
+ * @file Gerenciador_Emprestimo.hpp
+ * @brief No arquivo Gerenciador_Emprestimo.hpp idealizamos a Classe Gerenciador_Empréstimo 
+ * e os métodos relacionados o ato de pegar livros em bibliotecas.
  */
 #ifndef EMPRESTIMO_H
 #define EMPRESTIMO_H
@@ -11,31 +12,33 @@
 #include "Livro.hpp"
 
 /**
- * @class Empréstimo
- * @brief Classe que estabelece as formas de um usuario pegar/devolver/renovar livros emprestados.
+ * @struct Emprestimo
+ * @brief Struct que armazena 
  */
-
-
-struct Emp{
-    long long int id;
-    Usuario* usuario;
-    Livro* livro;
+struct Emprestimo{
+    long long int id_emprestimo;///< O ID do empréstimo (único).
+    Usuario* usuario = nullptr;
+    Livro* livro = nullptr;
+    std::chrono::system_clock::time_point data_Emprestimo; //< Data na qual o livro foi emprestado.
+    std::chrono::system_clock::time_point data_Devolucao; //< É a data na qual o livro deveria para ser devolvido.
+    std::chrono::system_clock::time_point data_Devolucao_Real; ///< É a data em que houve a real devolução do livro.
+    bool ativo = true; ///< Indica se o empréstimo está em andamento ou não.
 };
 
-class Emprestimo{
-    public: 
-    /**
-     * @brief Tipo usado para representar um instante no tempo (datas de empréstimo e devolução).
-     */
-    using Data = std::chrono::system_clock::time_point;
-
+/**
+ * @class Gerenciador_Emprestimo
+ * @brief Classe que estabelece as formas de um usuario pegar/devolver/renovar livros emprestados.
+ */
+class Gerenciador_Emprestimo{
     private:
+    long long int proximo_id_emprestimo; ///< Armazena o ID do próximo empréstimo
+
     /**
-     * @brief Um map que armazena as datas previstas de devolução dos empréstimos ativos.
-     * Consultamos pela chave pair qual empréstimo é (fazemos isso acessando o usuario.get_login() e livro.get_ISBN()), 
-     * e encontramos sua respectiva data de devolução.
+     * @brief Um map que armazena o id dos empréstimos.
+     * Consultamos pelo id de qual empréstimo se trata e encontramos os dados de quem o fez e qual livro foi pego,
+     * alem de sua respectiva data de devolução.
      */
-    std::map<std::pair<std::string, std::string>, Data> datas_devolucao; 
+    std::map<long long int, Emprestimo> emprestimos;
 
     public:
     /**
@@ -49,8 +52,11 @@ class Emprestimo{
      * @brief Realiza o processo de empréstimo de um livro.
      * @param usuario O usuário que entrou com o pedido de empréstimo.
      * @param livro O livro que a ser emprestado.
+     * @return Retorna o ID do novo empréstimo realizado.
      */
     static long long int pegar_livro_emprestado(Usuario& usuario, Livro& livro);
+
+    // static long long int criar função que encontra um empréstimo e retorna o ID!
 
     /**
      * @brief Realiza o processo de renovação do empréstimo de um livro.
@@ -93,16 +99,14 @@ class Emprestimo{
      * @param livro O livro que está sendo emprestado.
      * @param inicio O instante em que o empréstimo se deu.
      */
-    static void calcular_data_devolucao(Usuario& usuario, Livro& livro, Data inicio = std::chrono::system_clock::now());
+    static void calcular_data_devolucao(Usuario& usuario, Livro& livro);
 
     /**
      * @brief Checa se o empréstimo de um livro em posse de algum aluno está atrasado em relação ao prazo correto.
-     * @param usuario O usuario que está com o livro.
-     * @param livro O livro que está emprestado.
-     * @param hoje Usado para representar o momento atual da devolução. 
+     * @param emprestimo Recebe o empréstimo em questão
      * @return Se está atrasado (true) ou não (false)
      * */
-    static bool checar_atraso(Usuario& usuario, Livro& livro, Data hoje = std::chrono::system_clock::now()){
+    static bool checar_atraso(const Emprestimo& emprestimo){
     
 }
     /**
