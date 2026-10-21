@@ -53,3 +53,11 @@ void Usuario::remover_livro(std::string ISBN){
         }
    }
 }
+
+bool Usuario::is_ativo(){
+    return this -> conta_ativa;
+}
+
+void Usuario::set_conta_ativa(bool ativo) {
+    this -> conta_ativa = ativo;
+}

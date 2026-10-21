@@ -104,6 +104,7 @@ class Usuario {
 
         void set_conta_ativa(bool ativo);
 
+        virtual void imprimir_dados() = 0;
 
 };
 
