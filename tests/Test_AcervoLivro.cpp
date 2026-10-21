@@ -20,22 +20,23 @@ TEST_CASE("Teste do construtor de Livro")
     Acervo_Livro acervo(livro);
     auto it = std::next(acervo.getListaAcervoLivro().begin(), 0);
     REQUIRE(it != acervo.getListaAcervoLivro().end()); // verifica se o it nao ta apontando para elemento inválido
-    CHECK((*it).get_titulo() == "Dom Casmurro");
-    CHECK((*it).get_autor() == "Machado de Assis");
-    CHECK((*it).get_pais() == "Brasil");
-    CHECK((*it).get_editora() == "Garnier");
-    CHECK((*it).get_ano() == 1899);
-    CHECK((*it).get_CDD() == "869.93");
-    CHECK((*it).get_ISBN() == "9788535910663");
-    CHECK((*it).get_quantidade_exemplares_total() == 10);
+    CHECK(it->second.get_titulo() == "Dom Casmurro");
+    CHECK(it->second.get_autor() == "Machado de Assis");
+    CHECK(it->second.get_pais() == "Brasil");
+    CHECK(it->second.get_editora() == "Garnier");
+    CHECK(it->second.get_ano() == 1899);
+    CHECK(it->second.get_CDD() == "869.93");
+    CHECK(it->second.get_ISBN() == "9788535910663");
+    CHECK(it->second.get_quantidade_exemplares_total() == 10);
 }
 TEST_CASE("Teste do método RemoverLivro")
 {
 
     Acervo_Livro acervo(livro);
-    auto it = std::next(acervo.getListaAcervoLivro().begin(), 0);
+    std::map<std::string, Livro>::const_iterator it = acervo.getListaAcervoLivro().begin();
+
     REQUIRE(acervo.getListaAcervoLivro().size() == 1);
-    acervo.RemoverLivroAcervo(livro.get_ISBN());
+    acervo.RemoverLivroAcervo(it->second.get_ISBN());
     CHECK(acervo.getListaAcervoLivro().empty());
 }
 TEST_CASE("Teste do método ExibirLista")
@@ -68,18 +69,18 @@ TEST_CASE("Teste do método inserir livro")
     acervo.InserirLivroAcervo(livro2);
     auto it = std::next(acervo.getListaAcervoLivro().begin(), 1);
     REQUIRE(it != acervo.getListaAcervoLivro().end()); // verifica se o it nao ta apontando para elemento inválido
-    CHECK((*it).get_titulo() == "O Alienista");
-    CHECK((*it).get_autor() == "Machado de Assis");
-    CHECK((*it).get_pais() == "Brasil");
-    CHECK((*it).get_editora() == "L&PM");
-    CHECK((*it).get_ano() == 1882);
-    CHECK((*it).get_CDD() == "869.93");
-    CHECK((*it).get_ISBN() == "9788525421050");
-    CHECK((*it).get_quantidade_exemplares_total() == 5);
+    CHECK(it->second.get_titulo() == "O Alienista");
+    CHECK(it->second.get_autor() == "Machado de Assis");
+    CHECK(it->second.get_pais() == "Brasil");
+    CHECK(it->second.get_editora() == "L&PM");
+    CHECK(it->second.get_ano() == 1882);
+    CHECK(it->second.get_CDD() == "869.93");
+    CHECK(it->second.get_ISBN() == "9788525421050");
+    CHECK(it->second.get_quantidade_exemplares_total() == 5);
 }
 TEST_CASE("Teste do método buscar livro")
 {
     Acervo_Livro acervo(livro);
     auto it = acervo.BuscarLivro("9788535910663");
-    CHECK((*it).get_ISBN() == "9788535910663");
+    CHECK(it->get_ISBN() == "9788535910663");
 }

@@ -1,12 +1,9 @@
 #ifndef ACERVO_LIVRO_H
 #define ACERVO_LIVRO_H
-#include <set>
 #include <string>
-#include "Emprestimo.hpp"
-/**
- * @file Acervo_Livro.hpp
- * @brief Declaração da classe Livro.
- */
+#include <iostream>
+#include <map>
+#include "Gerenciador_Emprestimo.hpp"
 #include "Livro.hpp"
 
 /**
@@ -17,34 +14,13 @@
 class Acervo_Livro
 {
 private:
-    /** @brief Definição de como o set deverá comparar os livros, através de livro x livro, livro x isbn, isbn x livro */
-    struct CompararLivros
-    {
-        using is_transparent = void; // Definição para que o set permita a comparação entre diferentes tipos
-
-        bool operator()(const Livro &l1, Livro &l2) const
-        {
-            return l1.get_ISBN() < l2.get_ISBN();
-        }
-
-        bool operator()(const Livro &l1, const std::string &isbn) const
-        {
-            return l1.get_ISBN() < isbn;
-        }
-
-        bool operator()(const std::string &isbn, const Livro &l1) const
-        {
-            return isbn < l1.get_ISBN();
-        }
-    };
-
-    /** @brief Lista com a forma set do tipo livro responsável por armazenar todos os livros do acervo, método de comparação struct CompararLivros */
-    std::set<Livro, CompararLivros> ListaAcervoLivros;
+    /** @brief Lista com a forma map do tipo livro responsável por armazenar todos os livros do acervo*/
+    std::map<std::string, Livro> ListaAcervoLivros;
 
 public:
-    /** @brief Função get para acesso da Lista com forma set de AcervoLivros **/
+    /** @brief Função get para acesso da Lista com forma map de AcervoLivros **/
     /** @return Retorna uma cópia da lista para visualização **/
-    const std::set<Livro, CompararLivros> &getListaAcervoLivro() const;
+    const std::map<std::string, Livro> &getListaAcervoLivro() const;
 
     /** @brief Construtor de AcervoLivros para inicialização */
     /** @param Livro Parâmetro do tipo Livro para inicializar o construtor da classe */
