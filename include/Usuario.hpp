@@ -24,8 +24,8 @@ class Usuario {
         std::string login;                      ///< Forma de acesso do usuário.
         std::string senha;                      ///< Senha do usuário.
         std::string nome;                       ///< Nome do usuário.
-        bool penalizado = false;                ///< Indica se o usuário possui multa/foi penalizado.
-        bool conta_ativa = true;                ///< Indica se a conta está ou não ativa
+        bool penalizado = false;                ///< Indica se o usuário possui multa/foi penalizado, começa em false pois um usuario não pode ser instanciado já com uma penalização.
+        bool conta_ativa = true;                ///< Indica se a conta está ou não ativa, se o usuario foi instanciado então tem que estar ativa em principio.
 
     public:
         /**
@@ -100,11 +100,29 @@ class Usuario {
          */
         void remover_livro(std::string ISBN);
 
+        /**
+         * @brief Verifica se a conta do usuário está ativa.
+         * @return true se a conta está ativa, false caso contrário.
+         */
         bool is_ativo();
 
+        /**
+         * @brief Muda o status ativo da conta.
+         * @param ativo é o novo status
+         */
         void set_conta_ativa(bool ativo);
 
-        virtual void imprimir_dados() = 0;
+        /**
+         * @brief função virtual para definir o limite dias que o usuário pode possuir.
+         * @return o limite de dias em inteiros.
+         */
+        virtual int get_limite_dias() = 0;
+
+        /**
+         * @brief função virtual para definir o limite de livros que o usuário pode possuir.
+         * @return o limite de obras em inteiros.
+         */
+        virtual int get_limite_obras() = 0; //Isso muda a depender de quem é o usuario, por isso coloquei como virtual
 
 };
 

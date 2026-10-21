@@ -37,9 +37,8 @@ class Aluno : public Usuario {
          */
         void set_pos_graduando(bool pos_graduando);
 
-        int Limite_Dias(); //Creio que isso possa ser um método virtual não implementado de Usuário, já que isso é diferente para cada um
+        int get_limite_dias() override; 
 
-        int Limite_Obras(); //Creio que isso possa ser um método virtual não implementado de Usuário, já que isso é diferente para cada um
-
+        int get_limite_obras() override;
 };
 #endif
