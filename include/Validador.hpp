@@ -3,8 +3,8 @@
 #include "Acervo_Livro.hpp"
 #include "Acervo_Pessoas.hpp"
 #include "Gerenciador_Emprestimo.hpp"
-#include "Funcionario.hpp"
-#include "Usuario.hpp"
+// #include "Funcionario.hpp"
+// #include "Usuario.hpp"
 #include "Gerenciador_Pedidos.hpp"
 #include <iostream>
 
@@ -12,8 +12,7 @@
  * @file Validador
  * @brief Implementacao da classe validador, que contém metodos para validar as informações passadas
  */
-class Validador
-{
+class Validador{
 public:
     /**
      * @brief Metodo estatico para remover espacos do comeco e do final de uma string
@@ -50,7 +49,7 @@ public:
      * @return true ou false, dependendo se a validação foi bem sucedida ou não
      */
     static bool validar_dados(std::string titulo, std::string autor, std::string pais, std::string editora, int ano,
-                              std::string CDD, std::string ISBN, int quantidade_exemplares_total);
+        std::string CDD, std::string ISBN, int quantidade_exemplares_total);
 
     /**
      * @brief Metodo estático que valida os dados do funcionario(e das subclasses Bibliotecario e Professor)
@@ -58,10 +57,9 @@ public:
      * @param login Login do funcionário
      * @param senha Senha do funcionário
      * @param nome Nome do funcionário
-     * @param siape SIAPE do funcionário
      * @return retorna se os dados são válidos ou não
      */
-    static bool validar_dados(int id, std::string login, std::string senha, std::string nome, std::string siape);
+    static bool validar_dados(int id, std::string login, std::string senha, std::string nome);
 
     /**
      * @brief Metodo estatico que valida os dados da solicitacao compra para funcionario e seus derivados

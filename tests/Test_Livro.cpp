@@ -3,6 +3,7 @@
 
 #include "Livro.hpp"
 #include "Validador.hpp"
+#include "Funcionario.hpp"
 
 TEST_CASE("Testando criacao Livro dependendo da validacao dos dados"){
     SUBCASE("Dados validos, deve permitir a criacao do livro"){
@@ -39,10 +40,10 @@ TEST_CASE("Testando getters e setters da classe Livro"){
         l.set_quantidade_disponivel(5);
         l.set_quantidade_exemplares_total(12);
         //int id, std::string login, std::string senha, std::string nome
-        Usuario usuario_teste(11, "2026888888", "2026888888", "usuariox");
-        l.adicionar_usuario_lista_espera(&usuario_teste);
+        std::shared_ptr<Usuario> usuario_teste = std::make_shared<Usuario>(11, "2026888888", "2026888888", "usuariox");
+        l.adicionar_usuario_lista_espera(usuario_teste);
         CHECK(l.get_lista_espera().empty() == false); //conferir se adicionou o usuario la direito 
-        l.remover_usuario_lista_espera(&usuario_teste);
+        l.remover_usuario_lista_espera(usuario_teste);
         CHECK(l.get_lista_espera().empty() == true);
 
         CHECK(l.get_preco_unitario() == 50);
@@ -66,4 +67,67 @@ TEST_CASE("Testando getters e setters da classe Livro"){
     }
 }
 
+// void Livro::adicionar_usuario_lista_espera(std::shared_ptr<Usuario> usuario)
+TEST_CASE("Testando metodos de adicionar e remover usuario lista de espera"){
+    SUBCASE("Adicionar usuario e remover ele, estando na lista"){
+        Livro l("titulox", "autorx", "paisx", "editorax", 1900, "625.4", "1234567891234", 10);
+        std::shared_ptr<Usuario> u = std::make_shared<Usuario>(11, "2026888888", "2026888888", "usuariox");
+        CHECK(l.get_lista_espera().size() == 0);
+        l.adicionar_usuario_lista_espera(u);
+        CHECK(l.get_lista_espera().size() == 1);
+        l.remover_usuario_lista_espera(u);
+        CHECK(l.get_lista_espera().size() == 0);
+    }
+    SUBCASE("Tentar remover um usuario sem ele estar na lista"){
+        Livro l("titulox", "autorx", "paisx", "editorax", 1900, "625.4", "1234567891234", 10);
+        std::shared_ptr<Usuario> x = std::make_shared<Usuario>(11, "2026888888", "2026888888", "usuariox");
+        std::shared_ptr<Usuario> y = std::make_shared<Usuario>(12, "2026555555", "2026555555", "usuarioy");
+        std::shared_ptr<Usuario> z = std::make_shared<Usuario>(13, "2026444444", "2026444444", "usuarioz");
+        l.adicionar_usuario_lista_espera(x);
+        l.adicionar_usuario_lista_espera(y);
+        CHECK(l.get_lista_espera().size() == 2);
+        l.remover_usuario_lista_espera(z); 
+        CHECK(l.get_lista_espera().size() == 2); //continua igual a qtd de pessoas 
+    }
+    SUBCASE("Tentar remover um usuario invalido(nullptr)"){
+        Livro l("titulox", "autorx", "paisx", "editorax", 1900, "625.4", "1234567891234", 10);
+        std::shared_ptr<Usuario> x = std::make_shared<Usuario>(11, "2026888888", "2026888888", "usuariox");
+        std::shared_ptr<Usuario> y = std::make_shared<Usuario>(12, "2026555555", "2026555555", "usuarioy");
+        std::shared_ptr<Usuario> usuario_nulo = nullptr;
+        l.adicionar_usuario_lista_espera(x);
+        l.adicionar_usuario_lista_espera(y);
+        CHECK(l.get_lista_espera().size() == 2);
+        l.remover_usuario_lista_espera(usuario_nulo);
+        CHECK(l.get_lista_espera().size() == 2);
+    }
+}
+
+
+TEST_CASE("Testando metodo de atualizar lista de espera"){
+    Livro l("titulox", "autorx", "paisx", "editorax", 1900, "625.4", "1234567891234", 10);
+    std::shared_ptr<Usuario> x = std::make_shared<Usuario>(11, "2026888888", "2026888888", "usuariox");
+    std::shared_ptr<Usuario> y = std::make_shared<Usuario>(11, "2026555555", "2026555555", "usuarioy");
+    std::shared_ptr<Usuario> w = std::make_shared<Usuario>(11, "2026555555", "2026555555", "usuarioy");
+    std::shared_ptr<Usuario> z = std::make_shared<Usuario>(11, "2026555555", "2026555555", "usuarioy");
+    std::shared_ptr<Funcionario> f = std::make_shared<Funcionario>(13, "1234567891234", "1234567891234", "funcionarioy", "1234567891234");
+    std::shared_ptr<Usuario> usuario_nulo = nullptr;
+    l.adicionar_usuario_lista_espera(x);
+    l.adicionar_usuario_lista_espera(y);
+    std::shared_ptr<Usuario> uf = std::static_pointer_cast<Usuario>(f);//converter o funcionario em usuario p colocar na lista la
+    l.adicionar_usuario_lista_espera(uf); 
+    l.adicionar_usuario_lista_espera(w);
+    l.adicionar_usuario_lista_espera(z);
+    l.adicionar_usuario_lista_espera(usuario_nulo);
+    x->set_conta_ativa(false);
+    y->set_conta_ativa(false);
+    w->set_conta_ativa(false);
+    l.atualizar_lista_espera();
+    CHECK(l.get_lista_espera().size() == 2); //e so sobraram 2.. o uf e o z
+}
+
+
 //TEST_CASE("Exibir livro") //falta implementar ainda
+
+//git stash -> ele armazena tds modificacoes do seu codigo e guarda elas p vc conseguir dar o pull(untracked files n, mas so add -u)
+//git pull
+//git stash pop

@@ -5,20 +5,20 @@
 
 TEST_CASE("Testando criacao do Bibliotecario dependendo da validacao de seus dados"){
     SUBCASE("Dados validos, dever permitira criar o bibliotecario"){
-        REQUIRE(Validador::validar_dados(13, "1234567891234", "1234567891234", "bibliotecariox", "1234567891234") == true);
+        REQUIRE(Validador::validar_dados(13, "1234567891234", "1234567891234", "bibliotecariox") == true);
 
-        Bibliotecario bibliotecario_teste(13, "1234567891234", "1234567891234", "bibliotecariox", "1234567891234");
+        Bibliotecario bibliotecario_teste(13, "1234567891234", "1234567891234", "bibliotecariox");
         CHECK(bibliotecario_teste.get_id() == 13);
         // CHECK(funcionario_teste.get_nome() == "funcionariox");  //preciso q usuario tenha um get nome p poder acessar ele
         CHECK(bibliotecario_teste.get_siape() == "1234567891234");
     }
     SUBCASE("Dados invalidos, deve retornar falso e n permitir criar o bibliotecario"){
-        REQUIRE(Validador::validar_dados(5, "1234567891234", "1234567891234", "funcionariox", "1234567891234") == false);
+        REQUIRE(Validador::validar_dados(5, "1234567891234", "1234567891234", "funcionariox") == false);
     }
 }
 
 TEST_CASE("Testando o metodo concluir pedido"){
-    Bibliotecario bibliotecarioy(13, "1234567891234", "1234567891234", "bibliotecarioy", "1234567891234"); 
+    Bibliotecario bibliotecarioy(13, "1234567891234", "1234567891234", "bibliotecarioy"); 
     Livro l1("tituloy", "autory", "paisy", "editoray", 1900, "666.6", "1234567891234", 10);
     Livro iniciar_acervo("livro teste", "autorx", "paisx", "editorax", 1999, "cddx", "1234567891233", 5); //tem q vir antes do outro q quero add
     Acervo_Livro acervo(iniciar_acervo);
@@ -53,7 +53,7 @@ TEST_CASE("Testando o metodo concluir pedido"){
 }
 
 TEST_CASE("Testando o metodo catalogar livro, ela so cataloga se a concluir pedido permitir(ja testada acima)"){
-    Bibliotecario bibliotecarioy(13, "1234567891234", "1234567891234", "bibliotecarioy", "1234567891234"); 
+    Bibliotecario bibliotecarioy(13, "1234567891234", "1234567891234", "bibliotecarioy"); 
     Livro l1("tituloy", "autory", "paisy", "editoray", 1900, "666.6", "1234567891234", 10);
     Livro iniciar_acervo("livro teste", "autorx", "paisx", "editorax", 1999, "111.1", "1234567891233", 5); //tem q vir antes do outro q quero add
     Acervo_Livro acervo(iniciar_acervo);
@@ -68,7 +68,7 @@ TEST_CASE("Testando o metodo catalogar livro, ela so cataloga se a concluir pedi
 TEST_CASE("Teste conferir estoque do livro"){
     Livro iniciar_acervo("tituloy", "autory", "paisy", "editoray", 1900, "342.1", "1234567891234", 10);
     Acervo_Livro acervo(iniciar_acervo);
-    Bibliotecario bibliotecarioy(13, "1234567891234", "1234567891234", "bibliotecarioy", "1234567891234");
+    Bibliotecario bibliotecarioy(13, "1234567891234", "1234567891234", "bibliotecarioy");
     SUBCASE("O livro esta no acervo"){
         int qtd = bibliotecarioy.consultar_estoque_livro(iniciar_acervo, acervo);
         CHECK(qtd == iniciar_acervo.get_quantidade_exemplares_total());
@@ -83,30 +83,30 @@ TEST_CASE("Teste conferir estoque do livro"){
 TEST_CASE("Testando livro danificado"){
     Livro iniciar_acervo("tituloy", "autory", "paisy", "editoray", 1900, "342.1", "1234567891234", 10);
     Acervo_Livro acervo(iniciar_acervo);
-    Usuario usuariox(10, "1234567891234", "1234", "usuariox");
-    Bibliotecario bibliotecarioy(13, "1234567891234", "1234567891234", "bibliotecarioy", "1234567891234");
+    Funcionario funcionariox(10, "1234567891234", "1234", "usuariox");
+    Bibliotecario bibliotecarioy(13, "1234567891234", "1234567891234", "bibliotecarioy");
     SUBCASE("Livro Amassado"){
-        CHECK(usuariox.is_penalizado() == false);
-        bibliotecarioy.livro_danificado(iniciar_acervo, usuariox, acervo, "Amassado");
-        CHECK(usuariox.is_penalizado() == true);
+        CHECK(funcionariox.is_penalizado() == false);
+        bibliotecarioy.livro_danificado(iniciar_acervo, funcionariox, acervo, "Amassado");
+        CHECK(funcionariox.is_penalizado() == true);
     }
     SUBCASE("Livro Molhado"){
-        CHECK(usuariox.is_penalizado() == false);
-        bibliotecarioy.livro_danificado(iniciar_acervo, usuariox, acervo, "Molhado");
-        CHECK(usuariox.is_penalizado() == true);
+        CHECK(funcionariox.is_penalizado() == false);
+        bibliotecarioy.livro_danificado(iniciar_acervo, funcionariox, acervo, "Molhado");
+        CHECK(funcionariox.is_penalizado() == true);
     }
     SUBCASE("Livro Paginas faltando"){
-        CHECK(usuariox.is_penalizado() == false);
-        bibliotecarioy.livro_danificado(iniciar_acervo, usuariox, acervo, "Paginas faltando");
-        CHECK(usuariox.is_penalizado() == true);
+        CHECK(funcionariox.is_penalizado() == false);
+        bibliotecarioy.livro_danificado(iniciar_acervo, funcionariox, acervo, "Paginas faltando");
+        CHECK(funcionariox.is_penalizado() == true);
     }
     SUBCASE("Livro Inutilizavel"){
         CHECK(acervo.getListaAcervoLivro().size() == 1);
-        CHECK(usuariox.is_penalizado() == false);
+        CHECK(funcionariox.is_penalizado() == false);
         CHECK(iniciar_acervo.get_quantidade_exemplares_total() == 10);
         CHECK(iniciar_acervo.get_quantidade_disponivel() == 10);
-        bibliotecarioy.livro_danificado(iniciar_acervo, usuariox, acervo, "Inutilizavel");
-        CHECK(usuariox.is_penalizado() == true);
+        bibliotecarioy.livro_danificado(iniciar_acervo, funcionariox, acervo, "Inutilizavel");
+        CHECK(funcionariox.is_penalizado() == true);
         CHECK(iniciar_acervo.get_quantidade_exemplares_total() == 9);
         CHECK(iniciar_acervo.get_quantidade_disponivel() == 9);
         CHECK(acervo.getListaAcervoLivro().size() == 0); //removeu o livro do acervo

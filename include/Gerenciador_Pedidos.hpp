@@ -6,7 +6,8 @@
  */
 
 #include "Livro.hpp"
-#include "Validador.hpp"
+
+class Funcionario; //forward declaration
 
 /**
  * @struct SolicitacaoCompra

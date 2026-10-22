@@ -46,7 +46,7 @@ bool Validador::validar_dados(std::string titulo, std::string autor, std::string
 }
 
 //validar dados do funcionario
-bool Validador::validar_dados(int id, std::string login, std::string senha, std::string nome, std::string siape){
+bool Validador::validar_dados(int id, std::string login, std::string senha, std::string nome){
     if(id!=12 && id!=13){ //p cada um especifico la acho q tem q conferir na propria classe, ou ent ja fixar o id direto pq
         return false; //vai ter q informar msm p usuario o q e cada um no id, ou ent o id pode contar talvez a qtd de usuarios do
     }                   //sistema, e cada um teria um proprio? ?
@@ -57,9 +57,6 @@ bool Validador::validar_dados(int id, std::string login, std::string senha, std:
         return false;
     }
     else if(is_texto_valido(nome)){
-        return false;
-    }
-    else if(is_texto_valido(siape)){ //tem q verificar no banco d dados se ta la tbm ne ;-; n sei fzr
         return false;
     }
     return true; //pode criar o funcionario
@@ -92,7 +89,6 @@ bool Validador::validar_dados(Livro& livro, double preco_unitario, int quantidad
     return true; //ai chama p poder criar pedido dps ;)
 }
 
-//passar isso p validador, ne ;)
 bool Validador::is_id_pedido_valido(int id_pedido, const std::vector <SolicitacaoCompra>& pedidos_funcionario){
     bool pedido_existe = false;
     if(id_pedido > pedidos_funcionario.back().id_pedido){
