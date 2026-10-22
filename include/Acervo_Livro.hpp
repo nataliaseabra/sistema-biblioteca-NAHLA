@@ -15,12 +15,15 @@ class Acervo_Livro
 {
 private:
     /** @brief Lista com a forma map do tipo livro responsável por armazenar todos os livros do acervo*/
-    std::map<std::string, Livro> ListaAcervoLivros;
+    static std::map<std::string, Livro> ListaAcervoLivros;
+    static int QuantidadeExemplaresAcervo;
 
 public:
     /** @brief Função get para acesso da Lista com forma map de AcervoLivros **/
     /** @return Retorna uma cópia da lista para visualização **/
     const std::map<std::string, Livro> &getListaAcervoLivro() const;
+
+    int getQuantidadeExemplaresAcervo();
 
     /** @brief Construtor de AcervoLivros para inicialização */
     /** @param Livro Parâmetro do tipo Livro para inicializar o construtor da classe */
@@ -38,5 +41,7 @@ public:
     /** @param ISBN Parâmetro informado durante a chamada da função */
     /** @return Retorna o objeto do tipo livro contido na lista correspondente ao ISBN informado */
     const Livro *BuscarLivro(std::string ISBN) const;
+
+    void AtualizarExemplaresAcervo(int qtdAlterada);
 };
 #endif

@@ -84,3 +84,8 @@ TEST_CASE("Teste do método buscar livro")
     auto it = acervo.BuscarLivro("9788535910663");
     CHECK(it->get_ISBN() == "9788535910663");
 }
+TEST_CASE("Teste do método getQuantidadeExemplares")
+{
+    Acervo_Livro acervo(livro);
+    CHECK(acervo.getQuantidadeExemplaresAcervo() == 10);
+}
