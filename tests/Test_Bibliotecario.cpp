@@ -2,6 +2,7 @@
 
 #include "Bibliotecario.hpp"
 #include "Usuario.hpp"
+#include "Validador.hpp"
 
 TEST_CASE("Testando criacao do Bibliotecario dependendo da validacao de seus dados"){
     SUBCASE("Dados validos, dever permitira criar o bibliotecario"){
@@ -83,30 +84,30 @@ TEST_CASE("Teste conferir estoque do livro"){
 TEST_CASE("Testando livro danificado"){
     Livro iniciar_acervo("tituloy", "autory", "paisy", "editoray", 1900, "342.1", "1234567891234", 10);
     Acervo_Livro acervo(iniciar_acervo);
-    Funcionario funcionariox(10, "1234567891234", "1234", "usuariox");
+    Professor professorx(10, "1234567891234", "1234", "professorx");
     Bibliotecario bibliotecarioy(13, "1234567891234", "1234567891234", "bibliotecarioy");
     SUBCASE("Livro Amassado"){
-        CHECK(funcionariox.is_penalizado() == false);
-        bibliotecarioy.livro_danificado(iniciar_acervo, funcionariox, acervo, "Amassado");
-        CHECK(funcionariox.is_penalizado() == true);
+        CHECK(professorx.is_penalizado() == false);
+        bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), professorx, acervo, "Amassado");
+        CHECK(professorx.is_penalizado() == true);
     }
     SUBCASE("Livro Molhado"){
-        CHECK(funcionariox.is_penalizado() == false);
-        bibliotecarioy.livro_danificado(iniciar_acervo, funcionariox, acervo, "Molhado");
-        CHECK(funcionariox.is_penalizado() == true);
+        CHECK(professorx.is_penalizado() == false);
+        bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), professorx, acervo, "Molhado");
+        CHECK(professorx.is_penalizado() == true);
     }
     SUBCASE("Livro Paginas faltando"){
-        CHECK(funcionariox.is_penalizado() == false);
-        bibliotecarioy.livro_danificado(iniciar_acervo, funcionariox, acervo, "Paginas faltando");
-        CHECK(funcionariox.is_penalizado() == true);
+        CHECK(professorx.is_penalizado() == false);
+        bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), professorx, acervo, "Paginas faltando");
+        CHECK(professorx.is_penalizado() == true);
     }
     SUBCASE("Livro Inutilizavel"){
         CHECK(acervo.getListaAcervoLivro().size() == 1);
-        CHECK(funcionariox.is_penalizado() == false);
+        CHECK(professorx.is_penalizado() == false);
         CHECK(iniciar_acervo.get_quantidade_exemplares_total() == 10);
         CHECK(iniciar_acervo.get_quantidade_disponivel() == 10);
-        bibliotecarioy.livro_danificado(iniciar_acervo, funcionariox, acervo, "Inutilizavel");
-        CHECK(funcionariox.is_penalizado() == true);
+        bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), professorx, acervo, "Inutilizavel");
+        CHECK(professorx.is_penalizado() == true);
         CHECK(iniciar_acervo.get_quantidade_exemplares_total() == 9);
         CHECK(iniciar_acervo.get_quantidade_disponivel() == 9);
         CHECK(acervo.getListaAcervoLivro().size() == 0); //removeu o livro do acervo

@@ -4,12 +4,11 @@
 #include "Validador.hpp"
 
 Bibliotecario::Bibliotecario(int id, std::string login, std::string senha, std::string nome): 
-Funcionario(id,login,senha,nome){}
+Funcionario_Premium(id,login,senha,nome){}
 
 void Bibliotecario::concluir_pedido(const int id_pedido, Livro& livro, Acervo_Livro& acervo, std::vector<SolicitacaoCompra>& pedidos_funcionairo){
     Gerenciador_Pedidos::concluir_pedido(id_pedido, livro, acervo, pedidos_funcionairo);
 }
-
 
 void Bibliotecario::catalogar_livro(int id_pedido, Acervo_Livro& acervo, Livro& livro, std::vector<SolicitacaoCompra>& pedidos_funcionario){
     int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, Gerenciador_Pedidos::get_pedidos_globais());
@@ -51,24 +50,18 @@ void Bibliotecario::devolver_emprestimo(Usuario& usuario, Livro& livro, Acervo_L
 //la no devolver emprestimo tem q verificar se o livro esta na lista d livros do usuario ,da p pegar a lista assim: 
 //std::list <Livro> lista_usuario = usuario.get_Lista_Livros_Usuario();
 //colocar as opcoes de estado do livro como amassado, molhado, paginas faltando, inutilizavel, e aplicar penalidade d acordo c gravidade
-void Bibliotecario::livro_danificado(Livro& livro, Usuario& usuario, Acervo_Livro& acervo, std::string estado_livro){ //passsar a lista d livros usuario tbm??
-    std::string titulo = livro.get_titulo();
-    std::string autor = livro.get_autor();
-    std::string pais = livro.get_pais();
-    std::string editora = livro.get_editora();
-    int ano = livro.get_ano();
-    std::string CDD = livro.get_CDD();
-    std::string ISBN = livro.get_ISBN();
-    int quantidade_exemplares_total = livro.get_quantidade_exemplares_total();
-    // double preco_total;
+void Bibliotecario::livro_danificado(std::string isbn, Usuario& usuario, Acervo_Livro& acervo, std::string estado_livro){
     if(Validador::is_texto_valido(estado_livro) ==  false){
         return; //indicar q o estado livro n esta valido
     }
-    else if(Validador::validar_dados(titulo, autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total) == false){
-        return; //tem q indicar q dados livro tao invalidos
-    }
+    // else if(Validador::validar_dados(titulo, autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total) == false){
+    //     return; //tem q indicar q dados livro tao invalidos. tem q verificar antes ent
+    // }
 
     std::list <Livro> lista_usuario = usuario.get_Lista_Livros_Usuario();
+    
+    const Livro* livro_existe = acervo.BuscarLivro(isbn);
+    
     //talvez alguma forma d conferir se acervo ta valido tbm, mas n sei como ja q e instancia unica
 
 
@@ -88,12 +81,20 @@ void Bibliotecario::livro_danificado(Livro& livro, Usuario& usuario, Acervo_Livr
     else if(estado_livro == "Inutilizavel"){
         usuario.set_penalizado(true);
         // const Livro* livro_existe = acervo.BuscarLivro(livro.get_ISBN());
-        acervo.RemoverLivroAcervo(livro.get_ISBN());
+        acervo.DiminuirQtdExemplares(1); //remove um livro do acervo, se puder pegar mais de um livro emprestado teria q ser um por vez ;-;
         livro.set_quantidade_exemplares_total(livro.get_quantidade_exemplares_total()-1);
         livro.set_quantidade_disponivel(livro.get_quantidade_disponivel()-1); 
-        acervo.InserirLivroAcervo(livro);
+        // acervo.InserirLivroAcervo(livro);
         //talvez remover o usuario da biblioteca? ja q ele fez eu remover um livro.. 
     }
+}
+
+int Bibliotecario::get_limite_dias(){
+    return 14;
+}
+
+int Bibliotecario::get_limite_obras(){
+    return 5;
 }
 
 /*
@@ -120,7 +121,7 @@ emprestimo vc poderia acrescentar tbm ao id do emprestimo teria q ser usando id+
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 PERGUNTAR, dia 21/10
--em Acervo_Pessoas tem q adicionar um return nullptr no final do meotodo d buscar usuario la, tava implicando q n retornar nada
+-em Acervo_Pessoas tem q adicionar um return nullptr no final do metodo d buscar usuario la, tava implicando q n retornar nada
 , colocar p retornar por padrao nullptr se o id n for nenhum daqueles informados
 //o devolver emprestimo precisa ter parametro p emprestimo(ver se o livro nele ta como &), estado livro p passar p livro
 // danificado la, acervo(p remover algm livro se estado for inutilizavel, tem q ter livro c estado normal tbm, ne? ou seria
@@ -128,5 +129,8 @@ PERGUNTAR, dia 21/10
 chamar ou n a funcao do bibliotecario de livro danificado informando o estado q o livro ta ali ou n
 
 o q eu fiz p consertar os includes errados la:
--fiz foward declaration no usuario no hpp de livro e em gerenciador pedidos fiz o msm p 
+-fiz foward declaration no usuario no hpp de livro e em gerenciador pedidos fiz o msm p funcionario
+-no devolver livro emprestado acho q tem q verificar se o emprestimo antes tava ativo e se existia, e sobre a parte de 
+livro danificado? tira?
+-o acervo pessoas n deve remover o usuario dele, deve apenas desativar a conta usando o set_conta_ativa(), 
  */

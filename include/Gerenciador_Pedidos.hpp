@@ -7,7 +7,7 @@
 
 #include "Livro.hpp"
 
-class Funcionario; //forward declaration
+class Funcionario_Premium; //forward declaration
 
 /**
  * @struct SolicitacaoCompra
@@ -22,7 +22,7 @@ struct SolicitacaoCompra{
     std::string status; ///< Status do pedido
     std::string motivo_pedido_recusado; ///< Motivo de o pedido ter sido recusado
     std::string motivo_pedido_nao_concluido; ///< Motivo de o pedido nao ter sido concluido
-    Funcionario *dono_pedido = nullptr;
+    Funcionario_Premium *dono_pedido = nullptr;
 
 /**
  * @brief Construtor de solicitacao compra
@@ -52,7 +52,7 @@ class Gerenciador_Pedidos{
          * @param pedidos_funcionario Vetor de pedidos do funcionario que fez a solicitacao
          * @return irá retornar o id do pedido
          */
-        static int solicitar_compra_de_livros(Livro& livro, double preco, int qtd_livros_compra, std::vector <SolicitacaoCompra>& pedidos_funcionario, Funcionario* dono_pedido);
+        static int solicitar_compra_de_livros(Livro& livro, double preco, int qtd_livros_compra, std::vector <SolicitacaoCompra>& pedidos_funcionario, Funcionario_Premium* dono_pedido);
 
         /**
          * @brief Metodo p gerar o status do pedido, simulando uma pessoa externa controlando o status do pedido como aprovado/recusado

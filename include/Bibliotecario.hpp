@@ -4,7 +4,7 @@
  */
 #ifndef BIBLIOTECARIO_H
 #define BIBLIOTECARIO_H
-#include "Funcionario.hpp"
+#include "Funcionario_Premium.hpp"
 #include "Acervo_Livro.hpp"
 #include "Acervo_Pessoas.hpp"
 #include <iostream>
@@ -15,7 +15,7 @@ class Acervo_Pessoas;
  * @class Bibliotecario
  * @brief Representa um bibliotecário do sistema
  */
-class Bibliotecario: public Funcionario{
+class Bibliotecario: public Funcionario_Premium{
     public:
         /**
          * @brief Metodo construtor de bibliotecário
@@ -81,12 +81,24 @@ class Bibliotecario: public Funcionario{
          * feita, pode conferir o estado do livro após o empréstimo e decidir se determinado livro está em condições de ser usado
          * ou não, podendo removê-lo do acervo se estiver inutilizável e aplicar uma penalidade ao usuário, que ficará alguns 
          * dias(ou semanas) sem poder pegar outro livro.
-         * @param livro livro que foi danificado
+         * @param isbn isbn do livro que foi danificado
          * @param usuario usuario que danificou o livro
          * @param acervo acervo de livros(para remover o exemplar emprestado, se estiver inutilizavel)
          * @param estado_livro estado do livro 
          */
-        void livro_danificado(Livro& livro, Usuario& usuario, Acervo_Livro& acervo, std::string estado_livro);
+        void livro_danificado(std::string isbn, Usuario& usuario, Acervo_Livro& acervo, std::string estado_livro);
+
+          /**
+         * @brief Metodo para obter o tempo para devolucao de emprestimo de um funcionario
+         * @return retorna a quantidade de dias para um emprestimo do funcionario
+         */
+        int get_limite_dias() override;
+
+        /**
+         * @brief Metodo para obter a quantidade de livros de cada funcionario
+         * @return retorna a quantidade de dias para um emprestimo do funcionario
+         */
+        int get_limite_obras() override;
 };
 
 

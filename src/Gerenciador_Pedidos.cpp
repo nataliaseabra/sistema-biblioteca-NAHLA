@@ -1,6 +1,6 @@
 #include "Gerenciador_Pedidos.hpp"
 #include "Validador.hpp"
-#include "Funcionario.hpp"
+#include "Funcionario_Premium.hpp"
 
 int Gerenciador_Pedidos::id_atual = 0;
 
@@ -21,7 +21,7 @@ int Gerenciador_Pedidos::obter_indice_pelo_id(int id_pedido, const std::vector <
 
 //verificar se a solicitacaocompra e valida antes c o metodo do validador dela. Se chamar id valido aq vai dar pau pq n existe pedido ainda p comparar id!
 int Gerenciador_Pedidos::solicitar_compra_de_livros(Livro& livro, double preco_unitario, int qtd_livros_compra, 
-    std::vector<SolicitacaoCompra>& pedidos_funcionario, Funcionario* dono_pedido){
+    std::vector<SolicitacaoCompra>& pedidos_funcionario, Funcionario_Premium* dono_pedido){
         if(dono_pedido == nullptr){
             return -1; //dono invalido, n deve criar o pedido e informar q n localizou dono ou algo tipo
         }

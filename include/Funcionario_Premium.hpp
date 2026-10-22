@@ -2,8 +2,8 @@
  * @file Funcionario.hpp
  * @brief Implementacao da classe Funcionario
  */
-#ifndef FUNCIONARIO_H
-#define FUNCIONARIO_H
+#ifndef FUNCIONARIO_PREMIUM_H
+#define FUNCIONARIO_PREMIUM_H
 #include <vector>
 #include "Usuario.hpp"
 #include "Acervo_Livro.hpp"
@@ -14,7 +14,7 @@
  * @class Funcionario
  * @brief representa um funcionairo do sistema
  */
-class Funcionario: public Usuario{
+class Funcionario_Premium: public Usuario{
     private: 
         std::string SIAPE; ///< SIAP do funcionário
         
@@ -27,7 +27,7 @@ class Funcionario: public Usuario{
          * @param senha Senha do funcionário
          * @param nome Nome do funcionário
          */
-        Funcionario(int id, std::string login, std::string senha, std::string nome);        
+        Funcionario_Premium(int id, std::string login, std::string senha, std::string nome);        
 
         /**
          * @brief Metodo para obter o SIAPE do funcionário
@@ -45,7 +45,7 @@ class Funcionario: public Usuario{
          * @brief Metodo para os funcionarios fazerem pedidos para compra de livros
          * @return retorna o id do pedido gerado
          */
-        int solicitar_compra_de_livros(Livro& livro, double preco, int qtd_livros_compra); //-> vai retornar o id do pedido AQ
+        int solicitar_compra_de_livros(Livro& livro, double preco, int qtd_livros_compra, Funcionario_Premium& f_premium); //-> vai retornar o id do pedido AQ
 
         /**
          * @brief Metodo para os funcionarios gerarem o status do pedido(atualizar para aprovado ou recusado)
@@ -68,20 +68,7 @@ class Funcionario: public Usuario{
          * @brief Metodo para alterar o vetor de pedidos realizados do funcionario(adicionar algum pedido)
          */
         std::vector<SolicitacaoCompra>& set_pedidos_realizados(); //so preciso q n deja const p poder mexer nele onde precisa
-
-        /**
-         * @brief Metodo para obter o tempo para devolucao de emprestimo de um funcionario
-         * @return retorna a quantidade de dias para um emprestimo do funcionario
-         */
-        int get_limite_dias() override;
-
-        /**
-         * @brief Metodo para obter a quantidade de livros de cada funcionario
-         * @return retorna a quantidade de dias para um emprestimo do funcionario
-         */
-        int get_limite_obras() override;
         
-
     protected:
         std::vector<SolicitacaoCompra> pedidos_realizados; ///< Vetor que armazena os pedidos realizados pelo funcionário
 };

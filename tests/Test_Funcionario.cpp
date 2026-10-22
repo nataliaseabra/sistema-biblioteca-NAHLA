@@ -1,9 +1,22 @@
 #include "doctest.h"
 
-#include "Funcionario.hpp"
+#include "Funcionario_Premium.hpp"
 #include "Validador.hpp"
 
-Funcionario funcionariow(13, "1234567891234", "1234567891234", "funcionarioy");
+class FP_TESTE : public Funcionario_Premium{
+    public:
+        FP_TESTE(int id, std::string login, std::string senha, std::string nome) : Funcionario_Premium(id, login, senha, nome) {}
+
+        int get_limite_dias() override {
+            return 1;
+        }
+        int get_limite_obras() override{
+            return 4;
+        }
+};
+
+
+FP_TESTE funcionariow(13, "1234567891234", "1234567891234", "funcionarioy");
 Livro l0("titulow", "autorw", "paisw", "editoraw", 2021, "666.6", "9999999999999", 60);
 Acervo_Livro acervo;
 
@@ -11,7 +24,7 @@ TEST_CASE("Testando criacao do Funcionario dependendo da validacao de seus dados
     SUBCASE("Dados validos, dever permitira criar o funcionario"){
         REQUIRE(Validador::validar_dados(13, "1234567891234", "1234567891234", "funcionariox") == true);
 
-        Funcionario funcionario_teste(13, "1234567891234", "1234567891234", "funcionariox");
+        FP_TESTE funcionario_teste(13, "1234567891234", "1234567891234", "funcionariox");
         CHECK(funcionario_teste.get_id() == 13);
         CHECK(funcionario_teste.get_nome() == "funcionariox");  
         CHECK(funcionario_teste.get_siape() == "1234567891234");
@@ -21,8 +34,8 @@ TEST_CASE("Testando criacao do Funcionario dependendo da validacao de seus dados
     }
 }
 
-TEST_CASE("Testando os geters e seters de funcionario"){
-    Funcionario f(13, "1234567891234", "1234567891234", "funcionariox");
+TEST_CASE("Testando os geters e seters de funcionario premium"){
+    FP_TESTE f(13, "1234567891234", "1234567891234", "funcionariox");
     SUBCASE("Testando getters"){
         CHECK(f.get_id() == 13);
         CHECK(f.get_login() == "1234567891234");
@@ -51,7 +64,7 @@ a outra e qtd de livros q ja tem e essa e a q quer comprar */
 
 TEST_CASE("Testando a criacao de uma SolicitacaoCompra apos validacao dos dados"){
     SUBCASE("Dados validos, deve permitir criar a solicitacao"){
-        Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy");
+        FP_TESTE funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy");
         Livro l1("tituloy", "autory", "paisy", "editoray", 1900, "666.6", "1234567891234", 10);
         Validador::validar_dados(l1, 14, 20);
         int id_pedido = Gerenciador_Pedidos::solicitar_compra_de_livros(l1, 14, 20, funcionarioy.set_pedidos_realizados(), &funcionarioy);
@@ -64,7 +77,7 @@ TEST_CASE("Testando a criacao de uma SolicitacaoCompra apos validacao dos dados"
     }
     SUBCASE("Dados invalidos, nao deve permitir criar solicitacao do pedido"){
         Livro l2("tituloy", "autory", "paisy", "editoray", 1900, "666.6", "1234567891234", 10);
-        Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy");
+        FP_TESTE funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy");
         REQUIRE(Validador::validar_dados(l2, 14, 0) == false);
     }
 }
@@ -72,12 +85,12 @@ TEST_CASE("Testando a criacao de uma SolicitacaoCompra apos validacao dos dados"
 
 //int Funcionario::solicitar_compra_de_livros(Livro& livro, double preco_unitario, int qtd_livros_compra)
 TEST_CASE("Testando metodo solicitar_compra_de_livros"){ //isso so sera chamado no programa se passar na verificacao la
-    Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy");
+    FP_TESTE funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy");
     Livro l1("tituloy", "autory", "paisy", "editoray", 1900, "666.6", "1234567891234", 10);
     REQUIRE(Validador::validar_dados(l1, 14, 20) == true);
     //livro, qtd_livros_compra, id_pedido, preco_unitario
     //Livro& livro, double preco_unitario, int qtd_livros_compra
-    int id_pedido = funcionarioy.solicitar_compra_de_livros(l1, 14, 20);
+    int id_pedido = funcionarioy.solicitar_compra_de_livros(l1, 14, 20, funcionarioy);
     int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, funcionarioy.get_pedidos_realizados());
 
     CHECK(funcionarioy.get_pedidos_realizados().size() > 0); //ver se add corretamente o livro na lista do funcionario
@@ -88,7 +101,7 @@ TEST_CASE("Testando metodo solicitar_compra_de_livros"){ //isso so sera chamado 
 
 TEST_CASE("Testando metodo para gerar status pedido"){
     REQUIRE(Validador::validar_dados(l0, 10, 35) == true); //inverter a ordem dois ultimos parametros d td lugar q tiver assim!
-    int id_pedido = funcionariow.solicitar_compra_de_livros(l0, 10, 35);
+    int id_pedido = funcionariow.solicitar_compra_de_livros(l0, 10, 35, funcionariow);
     int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, funcionariow.get_pedidos_realizados());
 
     CHECK(funcionariow.get_pedidos_realizados()[indice_real].status == "Pendente"); //ver se original ta pendente msm
@@ -106,7 +119,7 @@ TEST_CASE("Testando metodo para gerar status pedido"){
 
 TEST_CASE("Testando metodo para atualizar status pedido"){
     REQUIRE(Validador::validar_dados(l0, 20, 10) == true);
-    int id_pedido = funcionariow.solicitar_compra_de_livros(l0, 20, 10);
+    int id_pedido = funcionariow.solicitar_compra_de_livros(l0, 20, 10, funcionariow);
     int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, funcionariow.get_pedidos_realizados());
     funcionariow.gerar_status_pedido(id_pedido);
 
@@ -124,9 +137,9 @@ TEST_CASE("Testando metodo para atualizar status pedido"){
 }
 
 TEST_CASE("Testando metodo consultar status solicitacao do pedido"){
-    Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy");
+    FP_TESTE funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy");
     SUBCASE("Id valido"){
-        int id_pedido = funcionariow.solicitar_compra_de_livros(l0, 20, 10);
+        int id_pedido = funcionariow.solicitar_compra_de_livros(l0, 20, 10, funcionariow);
         int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, funcionariow.get_pedidos_realizados());
 
         

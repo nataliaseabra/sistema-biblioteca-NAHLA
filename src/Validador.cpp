@@ -73,9 +73,7 @@ bool Validador::validar_dados(Livro& livro, double preco_unitario, int quantidad
     std::string ISBN = livro.get_ISBN();
     int quantidade_exemplares_total = livro.get_quantidade_exemplares_total();
     double preco_total;
-    if(quantidade > 0 && preco_unitario > 0){
-        livro.set_preco_unitario(preco_unitario); //vai alterar o preco unitario do livro
-    }
+    
     if(Validador::validar_dados(titulo, autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total) == false){
         return false; //se o livro for falso, n sei se isso realmente precisa, pq p criar o livro la ja vou chamar o conferir 
         //dados livro antes msm
@@ -86,6 +84,9 @@ bool Validador::validar_dados(Livro& livro, double preco_unitario, int quantidad
     // else if(idpedido < 0){ //@qnd chamar tem q passar pedidos_realizados.size(), n deixar p usuario pq vai errar
     //     return false;
     // }
+    else if(quantidade > 0 && preco_unitario > 0){
+        livro.set_preco_unitario(preco_unitario); //vai alterar o preco unitario do livro
+    }
     return true; //ai chama p poder criar pedido dps ;)
 }
 

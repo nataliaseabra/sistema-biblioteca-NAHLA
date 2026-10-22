@@ -3,7 +3,7 @@
 
 #include "Livro.hpp"
 #include "Validador.hpp"
-#include "Funcionario.hpp"
+#include "Funcionario_Premium.hpp"
 
 TEST_CASE("Testando criacao Livro dependendo da validacao dos dados")
 {
@@ -120,11 +120,11 @@ TEST_CASE("Testando metodo de atualizar lista de espera")
     std::shared_ptr<Usuario> y = std::make_shared<Aluno>(11, "2026888888", "2026888888", "usuariox", false);
     std::shared_ptr<Usuario> w = std::make_shared<Aluno>(11, "2026888888", "2026888888", "usuariox", false);
     std::shared_ptr<Usuario> z = std::make_shared<Aluno>(11, "2026888888", "2026888888", "usuariox", false);
-    std::shared_ptr<Funcionario> f = std::make_shared<Funcionario>(13, "1234567891234", "1234567891234", "funcionarioy");
+    std::shared_ptr<Funcionario_Premium> f = std::make_shared<Funcionario_Premium>(13, "1234567891234", "1234567891234", "funcionarioy");
     std::shared_ptr<Usuario> usuario_nulo = nullptr;
     l.adicionar_usuario_lista_espera(x);
     l.adicionar_usuario_lista_espera(y);
-    std::shared_ptr<Usuario> uf = std::static_pointer_cast<Funcionario>(f); // converter o funcionario em usuario p colocar na lista la
+    std::shared_ptr<Usuario> uf = std::static_pointer_cast<Funcionario_Premium>(f); // converter o funcionario em usuario p colocar na lista la
     l.adicionar_usuario_lista_espera(uf);
     l.adicionar_usuario_lista_espera(w);
     l.adicionar_usuario_lista_espera(z);

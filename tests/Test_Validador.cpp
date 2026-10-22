@@ -1,6 +1,18 @@
 #include "doctest.h"
 #include "Validador.hpp"
 
+class FP_TESTE : public Funcionario_Premium{
+    public:
+        FP_TESTE(int id, std::string login, std::string senha, std::string nome) : Funcionario_Premium(id, login, senha, nome) {}
+
+        int get_limite_dias() override {
+            return 2;
+        }
+        int get_limite_obras() override{
+            return 8;
+        }
+};
+
 TEST_CASE("Testando remover espacos"){
     CHECK(Validador::remover_espacos("              abc      ") == "abc"); //so remove os espacos das beiradas
     CHECK(Validador::remover_espacos("  r ec    ") == "r ec"); //pois espaco e um caractere valido
@@ -17,16 +29,16 @@ TEST_CASE("Testando se o texto e valido"){
 //tenho q alterar tds lugares q mexem c size como id pedido
 TEST_CASE("Testando se metodo validacao do id pedido e valido"){
     SUBCASE("Id existe"){
-        Funcionario funcionariox(13, "1234567891234", "1234567891234", "funcionariox", "1234567891234");
+        FP_TESTE funcionariox(13, "1234567891234", "1234567891234", "funcionariox");
         Livro l("titulox", "autorx", "paisx", "editorax", 1900, "625.4", "1234567891234", 10);
         CHECK(Validador::validar_dados(l, 14, 20) == true); 
 
-        int id_pedido = funcionariox.solicitar_compra_de_livros(l, 14, 20);
+        int id_pedido = funcionariox.solicitar_compra_de_livros(l, 14, 20, funcionariox);
         std::vector <SolicitacaoCompra> pedidos_funcionario = funcionariox.get_pedidos_realizados();
         CHECK(Validador::is_id_pedido_valido(id_pedido, pedidos_funcionario) == true);
     }
     SUBCASE("Id nao existe"){
-        Funcionario funcionariob(13, "1234567891234", "1234567891234", "funcionariox", "1234567891234");
+        FP_TESTE funcionariob(13, "1234567891234", "1234567891234", "funcionariox");
         Livro l("titulox", "autorx", "paisx", "editorax", 1900, "625.4", "1234567891234", 10);
         CHECK(Validador::validar_dados(l, 14, 20) == true); 
 
@@ -34,7 +46,7 @@ TEST_CASE("Testando se metodo validacao do id pedido e valido"){
         CHECK(Validador::is_id_pedido_valido(0, funcionariob.get_pedidos_realizados()) == false); 
 
         //se n estiver vazio mas id ainda for invalido
-        int id_pedido = funcionariob.solicitar_compra_de_livros(l, 20, 10);
+        int id_pedido = funcionariob.solicitar_compra_de_livros(l, 20, 10, funcionariob);
         CHECK(Validador::is_id_pedido_valido(5, funcionariob.get_pedidos_realizados()) == false);
     }
 }
@@ -56,24 +68,24 @@ TEST_CASE("Testando validacao do Livro"){
     }
 }
 
-TEST_CASE("Testando validacao do Funcionario"){
+TEST_CASE("Testando validacao do Funcionario Premium"){
     SUBCASE("Dados validos"){ //happy path 
-        CHECK(Validador::validar_dados(13, "1234567891234", "1234567891234", "funcionariox", "1234567891234") == true);
+        CHECK(Validador::validar_dados(13, "1234567891234", "1234567891234", "funcionariox") == true);
     }
     SUBCASE("Dados invalidos"){
         //10 ou 11 e de aluno, funcionario(professor ou bibliotecario n tem esse id, so 12 ou 13
-        CHECK(Validador::validar_dados(10, "1234567891234", "1234567891234", "funcionariox", "1234567891234") == false);
+        CHECK(Validador::validar_dados(10, "1234567891234", "1234567891234", "funcionariox") == false);
         //algm dos outros campos q e string vazios ali
-        CHECK(Validador::validar_dados(10 , "", "1234567891234", "funcionariox", "1234567891234") == false);
-        CHECK(Validador::validar_dados(13, "1234567891234", "", "funcionariox", "1234567891234") == false);
-        CHECK(Validador::validar_dados(13, "1234567891234", "1234567891234", "", "1234567891234") == false);
-        CHECK(Validador::validar_dados(13, "1234567891234", "1234567891234", "funcionariox", "") == false);
+        CHECK(Validador::validar_dados(10 , "", "1234567891234", "funcionariox") == false);
+        CHECK(Validador::validar_dados(13, "1234567891234", "", "funcionariox") == false);
+        CHECK(Validador::validar_dados(13, "1234567891234", "1234567891234", "") == false);
+        // CHECK(Validador::validar_dados(13, "1234567891234", "1234567891234", "funcionariox") == false); so fazia sentido qnd tinha parametro p siape
     }
 }
 
 TEST_CASE("Testando validacao de dados dos pedidos para compra"){
     SUBCASE("Informacoes validas"){
-        Funcionario funcionariox(13, "1234567891234", "1234567891234", "funcionariox", "1234567891234");
+        FP_TESTE funcionariox(13, "1234567891234", "1234567891234", "funcionariox");
         Livro l("titulox", "autorx", "paisx", "editorax", 1900, "625.4", "1234567891234", 10);
         
         //se for manter o id p validar(acho q n tem como, qlqr coisa so chama o validar id dps, mas a classe n vai criar o id errado ao armazenar ele n)
@@ -83,7 +95,7 @@ TEST_CASE("Testando validacao de dados dos pedidos para compra"){
     SUBCASE("Informacoes invalidas"){
         //no caso, esse get_pedidos realizados size tem q ser fixo no 3o parametro, o usuario n poderia mexer, 
         //nem seria uma opcao p ele alterar
-        Funcionario funcionariox(13, "1234567891234", "1234567891234", "funcionariox", "1234567891234");
+        FP_TESTE funcionariox(13, "1234567891234", "1234567891234", "funcionariox");
         Livro l("", "autorx", "paisx", "editorax", 1900, "625.4", "1234567891234", 10);
         // CHECK(Validador::validar_dados(l, 14, funcionariox.get_pedidos_realizados().size()+1, 10) == false);
         CHECK(Validador::validar_dados(l, 14, 10) == false);
