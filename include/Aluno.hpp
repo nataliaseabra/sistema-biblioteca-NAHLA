@@ -37,8 +37,16 @@ class Aluno : public Usuario {
          */
         void set_pos_graduando(bool pos_graduando);
 
+        /**
+         * @brief sobrescrevendo a função virtual de Usuario para definir o limite dias que o Aluno possui.
+         * @return o limite de dias em inteiros.
+         */
         int get_limite_dias() override; 
 
+        /**
+         * @brief sobrescrevendo a função virtual de Usuario para definir o limite de livros que o Aluno possui.
+         * @return o limite de livros em inteiros.
+         */
         int get_limite_obras() override;
 };
 #endif

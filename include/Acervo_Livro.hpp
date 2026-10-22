@@ -42,6 +42,7 @@ public:
     /** @return Retorna o objeto do tipo livro contido na lista correspondente ao ISBN informado */
     const Livro *BuscarLivro(std::string ISBN) const;
 
-    void AtualizarExemplaresAcervo(int qtdAlterada);
+    void AcrescentarQtdExemplares(int qtd);
+    void DiminuirQtdExemplares(int qtd);
 };
 #endif

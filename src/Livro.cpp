@@ -1,6 +1,7 @@
 #include "Livro.hpp"
 #include "Usuario.hpp"
 #include <algorithm>
+#include <memory>
 
 Livro::Livro(std::string titulo, std::string autor, std::string pais, std::string editora, int ano, std::string CDD, 
     std::string ISBN, int quantidade_exemplares_total): titulo(titulo), autor(autor), pais(pais), editora(editora), 
@@ -77,27 +78,49 @@ void Livro::exibir_livro(){
     //n sei como ficaria no qt ainda, mas a ideia e "printar" tds as informacoes do livro
 }
 
-const std::vector<Usuario*>& Livro::get_lista_espera(){
+const std::vector<std::shared_ptr<Usuario>>& Livro::get_lista_espera(){
     return lista_espera;
 }
 
-void Livro::adicionar_usuario_lista_espera(Usuario* usuario){
+void Livro::adicionar_usuario_lista_espera(std::shared_ptr<Usuario>& usuario){
     if(usuario!=nullptr){
-        lista_espera.push_back(usuario); //tem q ver se ja n esta na lista tbm
+        auto it = std::find(lista_espera.begin(), lista_espera.end(), usuario);
+        if(it == lista_espera.end()){
+            lista_espera.push_back(usuario); //n achou na lista, ent adiciona
+        }
     }
     else{
-        //tem q indicar erro, estudar logo sobre excecoes, serao muitas
+        //tem q indicar erro pq o usuario e invalido, 
     }
 }
 
 //usar iterador p acessar os  elementos do vetor, tem algoritmo d find ja, 
-void Livro::remover_usuario_lista_espera(Usuario* usuario){
+void Livro::remover_usuario_lista_espera(std::shared_ptr<Usuario>& usuario){
+    if(usuario == nullptr){
+        //indicar erro de usuario invalido
+        return;
+    }
+
     auto it = std::find(lista_espera.begin(), lista_espera.end(), usuario);
-    if(usuario!=nullptr && (it != lista_espera.end())){ //usuario tem q n ser nulo e tem q estar na lista, se o find n encontrar
+    if(it != lista_espera.end()){ //usuario tem q n ser nulo e tem q estar na lista, se o find n encontrar
         //ele retorna o ultimo elem dps do ultimo da lista(o end ali)
         lista_espera.erase(it); 
     }
     else{
-        //tem q dar erro tbm ;-;
+        //tem q dar erro tbm, q a pessoa n ta na lista de espera ent n vai remover
     }
+}
+
+//pegar as mudancas dps no usuario la e colocar o 
+int Livro::atualizar_lista_espera(){ //(remover os fantasmas c contas desativadas)
+    for(auto it = lista_espera.begin(); it!=lista_espera.end();){
+        if(*it == nullptr || (*it)->is_ativo() == false){ //p verificar se cada usuario da lista ainda esta ativo ou n, se n 
+            //tiverm vai remover da lista de espera
+            it = lista_espera.erase(it); //vai tirar o usuario da lista la se tiver inativo ou for nullptr
+        }  
+        else{
+            ++it;
+        }  
+    }
+    return get_lista_espera().size();
 }

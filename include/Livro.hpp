@@ -6,7 +6,11 @@
 #define LIVRO_H
 #include <string>
 #include <vector>
-#include "Usuario.hpp"
+#include <memory>
+// #include "Usuario.hpp"
+
+class Usuario; //forward declaration, p indicar p compilador q usuario existe e n ter q incluir o hpp aq(tava dando problema de
+//inclusao circular)
 
 /**
  * @class Livro
@@ -25,7 +29,7 @@ class Livro{
         int quantidade_exemplares_total; ///< Quantidade total daquele exemplar
         int quantidade_disponivel; ///< Quantidade desse exemplar que estão disponíveis
         double preco_unitario; ///< Preço de um exemplar do livro
-        std::vector <Usuario*> lista_espera; ///<Lista de espera para aquele livro
+        std::vector <std::shared_ptr<Usuario>> lista_espera; ///<Lista de espera para aquele livro
 
         
     public:
@@ -110,7 +114,6 @@ class Livro{
          */
         double get_preco_unitario() const;
 
-
         /**
          * @brief Altera o preco unitario daquele livro
          * @param novo_preco Novo preco unitario do exemplar
@@ -127,18 +130,23 @@ class Livro{
          * @brief Metodo para obter a lista de espera daquele livro
          * @return retorna o vetor da lista de espera dos usuarios que desejam reservar esse livro 
          */
-        const std::vector <Usuario*>& get_lista_espera();
+        const std::vector<std::shared_ptr<Usuario>>& get_lista_espera();
 
         /** 
          * @brief Metodo para adicionar um usuario na lista de espera do livro
          */
-        void adicionar_usuario_lista_espera(Usuario* usuario);
+        void adicionar_usuario_lista_espera(std::shared_ptr<Usuario>& usuario);
 
         /**
          * @brief Metodo para remover usuario da lista de espera 
          */
-        void remover_usuario_lista_espera(Usuario* usuario);
-        
+        void remover_usuario_lista_espera(std::shared_ptr<Usuario>& usuario);
+
+        /**
+         * @brief Metodo para atualizar a lista de espera daquele livro e remover usuarios que estejam com a conta desativada
+         * @return retorna a nova quantidade de usuarios na lista de espera, apos remocao dos que estavam com a conta desativada
+         */
+        int atualizar_lista_espera();   
 };
 
 #endif

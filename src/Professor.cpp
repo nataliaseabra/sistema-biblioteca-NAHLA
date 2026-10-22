@@ -1,10 +1,8 @@
 #include "Professor.hpp"
 
 // O construtor repassa os parâmetros para a classe base (Funcionario).
-// Como o professor recebe (id, siape, nome, senha), foi mapeado o 'siape' também como login.
-
-Professor::Professor(int id, std::string siape, std::string nome, std::string senha)
-    : Funcionario(id, siape, senha, nome, siape) {
+Professor::Professor(int id, std::string siape, std::string senha, std::string nome)
+    : Funcionario(id, siape, senha, nome) {
 }
 
 int Professor::get_limite_dias() {

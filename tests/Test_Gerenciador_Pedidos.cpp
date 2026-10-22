@@ -23,7 +23,7 @@ TEST_CASE("Testando os getters de Gerenciador de Pedidos"){
 }
 
 TEST_CASE("Testando metodo solicitar_compra_de_livros"){
-    Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy", "1234567891234"); 
+    Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy"); 
     Livro l1("tituloy", "autory", "paisy", "editoray", 1900, "666.6", "1234567891234", 10);
     REQUIRE(Validador::validar_dados(l1, 14, 20) == true);
     int id_pedido = Gerenciador_Pedidos::solicitar_compra_de_livros(l1, 14, 20, funcionarioy.set_pedidos_realizados(), &funcionarioy);
@@ -47,7 +47,7 @@ TEST_CASE("Testando metodo solicitar_compra_de_livros"){
 }
 
 TEST_CASE("Testando metodo gerar status pedido"){
-    Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy", "1234567891234"); 
+    Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy"); 
     Livro l1("tituloy", "autory", "paisy", "editoray", 1900, "666.6", "1234567891234", 10);
     int id_pedido = Gerenciador_Pedidos::solicitar_compra_de_livros(l1, 14, 20, funcionarioy.set_pedidos_realizados(), &funcionarioy);
     int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, funcionarioy.get_pedidos_realizados());
@@ -72,7 +72,7 @@ TEST_CASE("Testando metodo gerar status pedido"){
 }
 
 TEST_CASE("Testando metodo atualizar status pedido"){
-    Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy", "1234567891234"); 
+    Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy"); 
     Livro l1("tituloy", "autory", "paisy", "editoray", 1900, "666.6", "1234567891234", 10);
     int id_pedido = Gerenciador_Pedidos::solicitar_compra_de_livros(l1, 14, 20, funcionarioy.set_pedidos_realizados(), &funcionarioy);
     int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, funcionarioy.get_pedidos_realizados());
@@ -117,7 +117,7 @@ TEST_CASE("Testando metodo atualizar status pedido"){
 }
 
 TEST_CASE("Testando metodo concluir pedido"){
-    Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy", "1234567891234"); 
+    Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy"); 
     Livro l1("tituloy", "autory", "paisy", "editoray", 1900, "666.6", "1234567891234", 10);
     Livro iniciar_acervo("livro teste", "autorx", "paisx", "editorax", 1999, "cddx", "1234567891233", 5); //tem q vir antes do outro q quero add
     Acervo_Livro acervo(iniciar_acervo);

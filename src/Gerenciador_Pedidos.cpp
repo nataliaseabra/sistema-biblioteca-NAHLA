@@ -1,5 +1,6 @@
 #include "Gerenciador_Pedidos.hpp"
-// #include "Validador.hpp"
+#include "Validador.hpp"
+#include "Funcionario.hpp"
 
 int Gerenciador_Pedidos::id_atual = 0;
 
@@ -10,7 +11,7 @@ int Gerenciador_Pedidos::obter_indice_pelo_id(int id_pedido, const std::vector <
         return -1; //tratar la q -1 e pq n existe o id pedido
     }
     
-    for(size_t i; i < pedidos_funcionario.size(); i++){
+    for(size_t i = 0; i < pedidos_funcionario.size(); i++){
         if(pedidos_funcionario[i].id_pedido == id_pedido){
             return static_cast<int>(i);
         }

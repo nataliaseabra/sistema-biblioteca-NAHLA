@@ -22,7 +22,7 @@ Acervo_Pessoas::Acervo_Pessoas(Usuario &Usuario) {
     }
     
 }
-void Acervo_Pessoas::inserirUsuario (Usuario& usuario){
+template <typename T> void Acervo_Pessoas::inserirUsuario (T usuario){
     if (usuario.get_id() == 13) {
         bibliotecarios.emplace_back(usuario);
     } else if (usuario.get_id() == 11) { 
@@ -57,7 +57,7 @@ const Usuario* Acervo_Pessoas::buscarUsuario(std::string& login, int id) {
 }
     }
 }
-
+    return nullptr;
 }
 
 bool Acervo_Pessoas::removerUsuarioPorLogin(std::string login) {

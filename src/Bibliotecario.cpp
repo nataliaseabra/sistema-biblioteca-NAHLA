@@ -1,8 +1,10 @@
 #include "Bibliotecario.hpp"
-#include "Emprestimo.hpp"
+#include "Gerenciador_Emprestimo.hpp"
+#include "Acervo_Pessoas.hpp"
+#include "Validador.hpp"
 
-Bibliotecario::Bibliotecario(int id, std::string login, std::string senha, std::string nome, std::string siape): 
-Funcionario(id,login,senha,nome,siape){}
+Bibliotecario::Bibliotecario(int id, std::string login, std::string senha, std::string nome): 
+Funcionario(id,login,senha,nome){}
 
 void Bibliotecario::concluir_pedido(const int id_pedido, Livro& livro, Acervo_Livro& acervo, std::vector<SolicitacaoCompra>& pedidos_funcionairo){
     Gerenciador_Pedidos::concluir_pedido(id_pedido, livro, acervo, pedidos_funcionairo);
@@ -19,8 +21,8 @@ void Bibliotecario::catalogar_livro(int id_pedido, Acervo_Livro& acervo, Livro& 
     concluir_pedido(id_pedido, livro, acervo, vetor_do_funcionario); //salva as mudancas nele bonitinho, ja altera qtd do acervo e ve se existe ;)
 }
 
-const Usuario* Bibliotecario::buscar_usuario_sistema(int id, const std::string login, std::string nome, Acervo_Pessoas& acervo_pessoas){
-    const Usuario* usuario_existe = acervo_pessoas.buscarUsuarioPorLogin(login);
+const Usuario* Bibliotecario::buscar_usuario_sistema(int id, std::string login, std::string nome, Acervo_Pessoas* acervo_pessoas){
+    const Usuario* usuario_existe = acervo_pessoas->buscarUsuario(login, id);
     if(usuario_existe == nullptr){
         return nullptr;
     }
@@ -39,13 +41,8 @@ const int Bibliotecario::consultar_estoque_livro(Livro& livro, Acervo_Livro& ace
     return livro.get_quantidade_exemplares_total();
 }
 
-//OBSERVACAO SOBRE O EMPRESTIMO LIVRO
-//se o emprestimo n for ser instanciavel e virar algo q possa ser armazenado, ent precisa q tds metodos sejam estatic se n 
-//n da p usar eles, mas ja q precisa d guardar o emprestimo, melhor criar um construtor p ele, n? ai teria q ter alguns parametros,
-//talvez: dono do emprestimo la, quantidade do livro emprestada(n sei se pd ser mais d um msm livro, se puder, ent tem q ter p devolver)
-//
 void Bibliotecario::devolver_emprestimo(Usuario& usuario, Livro& livro, Acervo_Livro& acervo, std::string estado_livro, Emprestimo& emprestimo){
-    emprestimo.devolver_emprestimo(usuario, livro); //nesse devolver emprestimo tem q arrumar a qtd de livro disponiveis, 
+    Gerenciador_Emprestimo::devolver_emprestimo(emprestimo); //nesse devolver emprestimo tem q arrumar a qtd de livro disponiveis, 
     //devolver o livro p acervo tbm(alias, n tem um livros disponiveis gerais, ent talvez n precise, mas se for chamar o livro 
     //danificado la no emprestimo precisa d parametro p acervo tbm p conseguir remover o livro se estiver inutilizavel)
 }
@@ -63,8 +60,8 @@ void Bibliotecario::livro_danificado(Livro& livro, Usuario& usuario, Acervo_Livr
     std::string CDD = livro.get_CDD();
     std::string ISBN = livro.get_ISBN();
     int quantidade_exemplares_total = livro.get_quantidade_exemplares_total();
-    double preco_total;
-    if(Validador::is_texto_valido(estado_livro)){
+    // double preco_total;
+    if(Validador::is_texto_valido(estado_livro) ==  false){
         return; //indicar q o estado livro n esta valido
     }
     else if(Validador::validar_dados(titulo, autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total) == false){
@@ -75,13 +72,14 @@ void Bibliotecario::livro_danificado(Livro& livro, Usuario& usuario, Acervo_Livr
     //talvez alguma forma d conferir se acervo ta valido tbm, mas n sei como ja q e instancia unica
 
 
-    if(estado_livro == "Amassado"){
-        usuario.set_penalizado(true); //aplica penalizacao, mas como q tira? 
-        //definir qnt tempo
+    if(estado_livro == "Amassado"){ //teria q ter como o usuario selecionar alguma opcao(um switch dentro d um do while p se errar ;-;)
+        // Emprestimo::criar_penalizacao(usuario); tem como fzr isso, ver se no Gerenciador ela n vai penalizar ele 2 vzs ao fzr isso aq
+        usuario.set_penalizado(true); //aplica penalizacao, mas como q tira? pode penalizar um usuario ja desativado?
+        //definir qnt tempo e informar isso p usuario
     }
     else if(estado_livro == "Molhado"){
         usuario.set_penalizado(true);
-        //tempo maior q anterior um pouco, desleixo do krl
+        //tempo maior q anterior um pouco
     }
     else if(estado_livro == "Paginas faltando"){
         usuario.set_penalizado(true);
@@ -89,7 +87,7 @@ void Bibliotecario::livro_danificado(Livro& livro, Usuario& usuario, Acervo_Livr
     }
     else if(estado_livro == "Inutilizavel"){
         usuario.set_penalizado(true);
-        const Livro* livro_existe = acervo.BuscarLivro(livro.get_ISBN());
+        // const Livro* livro_existe = acervo.BuscarLivro(livro.get_ISBN());
         acervo.RemoverLivroAcervo(livro.get_ISBN());
         livro.set_quantidade_exemplares_total(livro.get_quantidade_exemplares_total()-1);
         livro.set_quantidade_disponivel(livro.get_quantidade_disponivel()-1); 
@@ -117,4 +115,18 @@ e tbm teria q ter uma lista de emprestimos geral p bibliotecario conseguir confe
 Esse vetor geral precisaria d ser static, pois seria algo da classe e n dependeria d instancia, se quiser, ao chamar o pedir 
 emprestimo vc poderia acrescentar tbm ao id do emprestimo teria q ser usando id++(o id do emprestimo tbm seria estatico)
 -
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+PERGUNTAR, dia 21/10
+-em Acervo_Pessoas tem q adicionar um return nullptr no final do meotodo d buscar usuario la, tava implicando q n retornar nada
+, colocar p retornar por padrao nullptr se o id n for nenhum daqueles informados
+//o devolver emprestimo precisa ter parametro p emprestimo(ver se o livro nele ta como &), estado livro p passar p livro
+// danificado la, acervo(p remover algm livro se estado for inutilizavel, tem q ter livro c estado normal tbm, ne? ou seria
+//melhor dentro de devolver emprestimo perguntar se o livro ta danificado, fzr loop p conseguir o q quer [s/n] e a partir disso
+chamar ou n a funcao do bibliotecario de livro danificado informando o estado q o livro ta ali ou n
+
+o q eu fiz p consertar os includes errados la:
+-fiz foward declaration no usuario no hpp de livro e em gerenciador pedidos fiz o msm p 
  */

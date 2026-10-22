@@ -3,35 +3,37 @@
 #include "Funcionario.hpp"
 #include "Validador.hpp"
 
-Funcionario funcionariow(13, "1234567891234", "1234567891234", "funcionarioy", "1234567891234");
+Funcionario funcionariow(13, "1234567891234", "1234567891234", "funcionarioy");
 Livro l0("titulow", "autorw", "paisw", "editoraw", 2021, "666.6", "9999999999999", 60);
 Acervo_Livro acervo;
 
 TEST_CASE("Testando criacao do Funcionario dependendo da validacao de seus dados"){
     SUBCASE("Dados validos, dever permitira criar o funcionario"){
-        REQUIRE(Validador::validar_dados(13, "1234567891234", "1234567891234", "funcionariox", "1234567891234") == true);
+        REQUIRE(Validador::validar_dados(13, "1234567891234", "1234567891234", "funcionariox") == true);
 
-        Funcionario funcionario_teste(13, "1234567891234", "1234567891234", "funcionariox", "1234567891234");
+        Funcionario funcionario_teste(13, "1234567891234", "1234567891234", "funcionariox");
         CHECK(funcionario_teste.get_id() == 13);
-        // CHECK(funcionario_teste.get_nome() == "funcionariox");  //preciso q usuario tenha um get nome p poder acessar ele
+        CHECK(funcionario_teste.get_nome() == "funcionariox");  
         CHECK(funcionario_teste.get_siape() == "1234567891234");
     }
     SUBCASE("Dados invalidos, deve retornar falso e n permitir criar o funcionario"){
-        REQUIRE(Validador::validar_dados(5, "1234567891234", "1234567891234", "funcionariox", "1234567891234") == false);
+        REQUIRE(Validador::validar_dados(5, "1234567891234", "1234567891234", "funcionariox") == false);
     }
 }
 
 TEST_CASE("Testando os geters e seters de funcionario"){
-    Funcionario f(13, "1234567891234", "1234567891234", "funcionariox", "1234567891234");
+    Funcionario f(13, "1234567891234", "1234567891234", "funcionariox");
     SUBCASE("Testando getters"){
         CHECK(f.get_id() == 13);
         CHECK(f.get_login() == "1234567891234");
         CHECK(f.get_senha() == "1234567891234");
-        // CHECK(f.get_nome() == "funcionariox"); //preciso d um get nome funcionario
+        CHECK(f.get_nome() == "funcionariox"); //preciso d um get nome funcionario
         CHECK(f.get_siape() == "1234567891234");
         CHECK(f.is_penalizado() == false);
         CHECK(f.get_Lista_Livros_Usuario().empty() == true); //pq lista livros cmc vazia
         CHECK(f.get_pedidos_realizados().empty() == true); //cmc sem ter feito nenhum pedido
+        CHECK(f.get_limite_dias() == ); //?????
+        CHECK(f.get_limite_obras() == 5); //??????????????????????????????????????????????????????????
     }
     SUBCASE("Testando setters e se fizeram efeito"){
         f.set_senha("0000000000000");
@@ -49,7 +51,7 @@ a outra e qtd de livros q ja tem e essa e a q quer comprar */
 
 TEST_CASE("Testando a criacao de uma SolicitacaoCompra apos validacao dos dados"){
     SUBCASE("Dados validos, deve permitir criar a solicitacao"){
-        Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy", "1234567891234");
+        Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy");
         Livro l1("tituloy", "autory", "paisy", "editoray", 1900, "666.6", "1234567891234", 10);
         Validador::validar_dados(l1, 14, 20);
         int id_pedido = Gerenciador_Pedidos::solicitar_compra_de_livros(l1, 14, 20, funcionarioy.set_pedidos_realizados(), &funcionarioy);
@@ -62,7 +64,7 @@ TEST_CASE("Testando a criacao de uma SolicitacaoCompra apos validacao dos dados"
     }
     SUBCASE("Dados invalidos, nao deve permitir criar solicitacao do pedido"){
         Livro l2("tituloy", "autory", "paisy", "editoray", 1900, "666.6", "1234567891234", 10);
-        Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy", "1234567891234");
+        Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy");
         REQUIRE(Validador::validar_dados(l2, 14, 0) == false);
     }
 }
@@ -70,7 +72,7 @@ TEST_CASE("Testando a criacao de uma SolicitacaoCompra apos validacao dos dados"
 
 //int Funcionario::solicitar_compra_de_livros(Livro& livro, double preco_unitario, int qtd_livros_compra)
 TEST_CASE("Testando metodo solicitar_compra_de_livros"){ //isso so sera chamado no programa se passar na verificacao la
-    Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy", "1234567891234");
+    Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy");
     Livro l1("tituloy", "autory", "paisy", "editoray", 1900, "666.6", "1234567891234", 10);
     REQUIRE(Validador::validar_dados(l1, 14, 20) == true);
     //livro, qtd_livros_compra, id_pedido, preco_unitario
@@ -100,7 +102,6 @@ TEST_CASE("Testando metodo para gerar status pedido"){
     else{
         CHECK(motivo_recusado.empty() == true);
     }
-
 }
 
 TEST_CASE("Testando metodo para atualizar status pedido"){
@@ -123,7 +124,7 @@ TEST_CASE("Testando metodo para atualizar status pedido"){
 }
 
 TEST_CASE("Testando metodo consultar status solicitacao do pedido"){
-    Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy", "1234567891234");
+    Funcionario funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy");
     SUBCASE("Id valido"){
         int id_pedido = funcionariow.solicitar_compra_de_livros(l0, 20, 10);
         int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, funcionariow.get_pedidos_realizados());
@@ -139,22 +140,3 @@ TEST_CASE("Testando metodo consultar status solicitacao do pedido"){
         CHECK(funcionariow.consultar_status_solicitacao_livros(10) == "-1");
     }
 }
-
-
-
-//isso vai p bibliotecario e vai chamar e o catalogar livro la! n o concluir pedido
-// TEST_CASE("Testando metodo para catalogar livro, se pedido tiver sido concluido corratamente"){
-//     int id_pedido =  ; //ja foi criado e ta pronto p concluir 
-//     funcionariow.concluir_pedido(id, l0, acervo);
-//     std::string status_final = funcionariow.get_pedidos_realizados().back().status;
-//     CHECK(status_final == "Concluido" || status_final == "Encerrado");
-//     if(status_final == "Encerrado"){
-//         CHECK(!funcionariow.get_pedidos_realizados()[id-1].motivo_pedido_nao_concluido.empty() == true);
-//     }
-//     else{
-//         CHECK(funcionariow.get_pedidos_realizados()[id-1].motivo_pedido_nao_concluido.empty() == true);
-//     }
-//     if(status_final == "Concluido"){
-//         CHECK(acervo.getListaAcervoLivro().size() == 1);
-//     }
-// }

@@ -9,6 +9,8 @@
 #include "Acervo_Pessoas.hpp"
 #include <iostream>
 
+class Acervo_Pessoas;
+
 /**
  * @class Bibliotecario
  * @brief Representa um bibliotecário do sistema
@@ -21,9 +23,8 @@ class Bibliotecario: public Funcionario{
          * @param id Identificador do bibliotecário
          * @param login Forma de login do bibliotecário
          * @param senha Senha do bibliotecário
-         * @param siape SIAPE do bibliotecário
          */
-        Bibliotecario(int id, std::string login, std::string senha, std::string nome, std::string siape);  
+        Bibliotecario(int id, std::string login, std::string senha, std::string nome);  
 
         /**
          * @brief Método para buscar usuário no sistema de acordo com seus dados
@@ -33,7 +34,7 @@ class Bibliotecario: public Funcionario{
          * @param acervo_pessoas Acervo de pessoas(usuarios do sistema)
          * @return retorna um ponteiro p usuário, se tiver encontrado, se nao tiver deve retornar nullptr 
          */
-        const Usuario* buscar_usuario_sistema(int id, const std::string login, std::string nome, Acervo_Pessoas& acervo_pessoas);
+        const Usuario* buscar_usuario_sistema(int id, const std::string login, std::string nome, Acervo_Pessoas* acervo_pessoas);
 
 
         /**
@@ -66,16 +67,6 @@ class Bibliotecario: public Funcionario{
         const int consultar_estoque_livro(Livro& livro, Acervo_Livro& acervo); 
 
         /**
-         * @brief O bibliotecario, após uma devolução ser feita, pode conferir o estado do livro após o empréstimo e 
-         * decidir se determinado livro está em condições de ser usado ou não, podendo removê-lo do acervo se estiver 
-         * inutilizável e aplicar uma penalidade ao usuário, que ficará alguns dias(ou semanas) sem poder pegar outro livro.
-         * @param livro Livro que foi danificado
-         * @param usuario Usuario que danificou o livro
-         * @param acervo Acervo de livros, caso precise removê-lo por estar inutilizável 
-         */
-        void livro_danificado(Livro& livro, Usuario& usuario, Acervo_Livro& acervo);
-
-        /**
          * @brief Metodo para devolver emprestimo
          * @param usuario usuario que devolveu o emprestimo
          * @param livro livro que ele devolveu
@@ -86,7 +77,10 @@ class Bibliotecario: public Funcionario{
         void devolver_emprestimo(Usuario& usuario, Livro& livro, Acervo_Livro& acervo, std::string estado_livro, Emprestimo& emprestimo);
 
         /**
-         * @brief Metodo para indicar se o livro que estava emprestado foi danificado
+         * @brief Metodo para indicar se o livro que estava emprestado foi danificado. O bibliotecario, após uma devolução ser 
+         * feita, pode conferir o estado do livro após o empréstimo e decidir se determinado livro está em condições de ser usado
+         * ou não, podendo removê-lo do acervo se estiver inutilizável e aplicar uma penalidade ao usuário, que ficará alguns 
+         * dias(ou semanas) sem poder pegar outro livro.
          * @param livro livro que foi danificado
          * @param usuario usuario que danificou o livro
          * @param acervo acervo de livros(para remover o exemplar emprestado, se estiver inutilizavel)

@@ -43,8 +43,11 @@ int Acervo_Livro::getQuantidadeExemplaresAcervo()
     return Acervo_Livro::QuantidadeExemplaresAcervo;
 }
 
-void Acervo_Livro::AtualizarExemplaresAcervo(int qtdAlterada)
+void Acervo_Livro::AcrescentarQtdExemplares(int qtd)
 {
-
-    Acervo_Livro::QuantidadeExemplaresAcervo -= qtdAlterada;
+    Acervo_Livro::QuantidadeExemplaresAcervo += qtd;
+}
+void Acervo_Livro::DiminuirQtdExemplares(int qtd)
+{
+    Acervo_Livro::QuantidadeExemplaresAcervo -= qtd;
 }

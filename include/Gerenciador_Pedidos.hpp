@@ -6,7 +6,8 @@
  */
 
 #include "Livro.hpp"
-#include "Validador.hpp"
+
+class Funcionario; //forward declaration
 
 /**
  * @struct SolicitacaoCompra
@@ -81,7 +82,7 @@ class Gerenciador_Pedidos{
          * @brief Obter o indice de acordo com o id
          * @return retorna o indice correto para utilizacao
          */
-        static int Gerenciador_Pedidos::obter_indice_pelo_id(int id_pedido, const std::vector <SolicitacaoCompra>& pedidos_funcionario);
+        static int obter_indice_pelo_id(int id_pedido, const std::vector <SolicitacaoCompra>& pedidos_funcionario);
 
         /**
          * @brief Get do vetor de motivos pelo qual pedido pode ter sido recusado
