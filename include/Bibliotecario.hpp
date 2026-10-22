@@ -6,6 +6,7 @@
 #define BIBLIOTECARIO_H
 #include "Funcionario.hpp"
 #include "Acervo_Livro.hpp"
+#include "Acervo_Pessoas.hpp"
 #include <iostream>
 
 /**

@@ -7,8 +7,8 @@
 #include "Bibliotecario.hpp"
 
 TEST_CASE("Testando o construtor e busca de usuarios no Acervo_Pessoas") {
-    // Cria um Aluno de teste (ID 11, conforme a regra implementada no seu .cpp)
-    Aluno alunoTeste("Alice Silva", "senha123", "alice123", 11);
+    // A ordem correta do construtor de Aluno é: (id, matricula, senha, nome, pos_graduando)
+    Aluno alunoTeste(11, "alice123", "senha123", "Alice Silva", false);
 
     // Instancia o acervo passando o aluno pelo construtor
     Acervo_Pessoas acervo(alunoTeste);
@@ -18,7 +18,7 @@ TEST_CASE("Testando o construtor e busca de usuarios no Acervo_Pessoas") {
     const Usuario* usuarioEncontrado = acervo.buscarUsuario(loginBusca, 11);
     
     REQUIRE(usuarioEncontrado != nullptr);
-    CHECK(usuarioEncontrado->get_login() == "alice123");
+    CHECK(const_cast<Usuario*>(usuarioEncontrado)->get_login() == "alice123");
 
     // 2. Tenta buscar um login inexistente ou ID incorreto (deve retornar nullptr)
     std::string loginFantasma = "usuario_inexistente";
@@ -26,12 +26,14 @@ TEST_CASE("Testando o construtor e busca de usuarios no Acervo_Pessoas") {
 }
 
 TEST_CASE("Testando insercao posterior e remocao de usuarios no Acervo_Pessoas") {
-    // Cria um Professor (ID 12) e um Aluno (ID 11) para simular o acervo
-    Professor profTeste("Pedro Henrique", "senha456", "Pedro_siap", 12);
-    Aluno alunoCarlos("Carlos Eduardo", "senha789", "Carlos_mat", 11);
+    // Ordem correta do construtor de Professor: (id, siape, nome, senha)
+    Professor prof(12, "Pedro_siap", "Pedro Henrique", "senha456"); 
+    
+    // Aluno criado com os 5 parâmetros corretos
+    Aluno alunoCarlos(11, "Carlos_mat", "senha789", "Carlos Eduardo", false);
 
     // Inicializa o acervo com o professor
-    Acervo_Pessoas acervo(profTeste);
+    Acervo_Pessoas acervo(prof);
 
     // Insere o aluno posteriormente usando o método inserirUsuario
     acervo.inserirUsuario(alunoCarlos);
@@ -46,5 +48,5 @@ TEST_CASE("Testando insercao posterior e remocao de usuarios no Acervo_Pessoas")
     std::string loginProf = "Pedro_siap";
     const Usuario* usuarioRestante = acervo.buscarUsuario(loginProf, 12);
     REQUIRE(usuarioRestante != nullptr);
-    CHECK(usuarioRestante->get_login() == "Pedro_siap");
+    CHECK(const_cast<Usuario*>(usuarioRestante)->get_login() == "Pedro_siap");
 }
