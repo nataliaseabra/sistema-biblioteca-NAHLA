@@ -8,6 +8,8 @@
 #include "Acervo_Livro.hpp"
 #include <iostream>
 
+class Acervo_Pessoas;
+
 /**
  * @class Bibliotecario
  * @brief Representa um bibliotecário do sistema
@@ -31,7 +33,7 @@ class Bibliotecario: public Funcionario{
          * @param acervo_pessoas Acervo de pessoas(usuarios do sistema)
          * @return retorna um ponteiro p usuário, se tiver encontrado, se nao tiver deve retornar nullptr 
          */
-        const Usuario* buscar_usuario_sistema(int id, const std::string login, std::string nome, Acervo_Pessoas& acervo_pessoas);
+        const Usuario* buscar_usuario_sistema(int id, const std::string login, std::string nome, Acervo_Pessoas* acervo_pessoas);
 
 
         /**

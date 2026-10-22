@@ -32,14 +32,14 @@ struct Emprestimo{
  */
 class Gerenciador_Emprestimo{
     private:
-    int id_atual; ///< Armazena o ID atual
+    static int id_atual; ///< Armazena o ID atual
 
     /**
      * @brief Um map que armazena o id dos empréstimos.
      * Consultamos pelo id de qual empréstimo se trata e encontramos os dados de quem o fez e qual livro foi pego,
      * alem de sua respectiva data de devolução.
      */
-    std::map<int, Emprestimo> emprestimos;
+    static std::map<int, Emprestimo> emprestimos;
 
     public:
     /**
@@ -107,9 +107,8 @@ class Gerenciador_Emprestimo{
      * @param emprestimo Recebe o empréstimo em questão
      * @return Se está atrasado (true) ou não (false)
      * */
-    static bool checar_atraso(const Emprestimo& emprestimo){
-    
-}
+    static bool checar_atraso(const Emprestimo& emprestimo);
+
     /**
      * @brief Retorna o status do empréstimo de um livro em posse de algum aluno.
      * @param usuario O usuario que está com o livro.

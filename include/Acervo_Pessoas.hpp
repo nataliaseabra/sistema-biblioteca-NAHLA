@@ -6,6 +6,7 @@
 #include "Professor.hpp" 
 #include "Aluno.hpp"
 #include "Bibliotecario.hpp"
+#include <typeinfo>
 
 /**
  * @file Acervo_Pessoas.hpp
@@ -52,7 +53,7 @@ public:
      * @brief Insere um novo usuário no acervo correspondente.
      * @param usuario Referência para o usuário a ser inserido.
      */
-    void inserirUsuario(Usuario &usuario);
+    template <typename T>  void inserirUsuario (T usuario);
 
     /**
      * @brief Busca um usuário com base no login e no identificador.
