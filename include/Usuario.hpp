@@ -113,16 +113,16 @@ class Usuario {
         void set_conta_ativa(bool ativo);
 
         /**
-         * @brief função virtual para definir o limite dias que o usuário pode possuir.
+         * @brief função  para definir o limite dias que o usuário pode possuir.
          * @return o limite de dias em inteiros.
          */
-        virtual int get_limite_dias() = 0;
+        int get_limite_dias();
 
         /**
-         * @brief função virtual para definir o limite de livros que o usuário pode possuir.
+         * @brief função para definir o limite de livros que o usuário pode possuir.
          * @return o limite de obras em inteiros.
          */
-        virtual int get_limite_obras() = 0; //Isso muda a depender de quem é o usuario, por isso coloquei como virtual
+        int get_limite_obras();
 
 };
 

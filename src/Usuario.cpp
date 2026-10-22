@@ -61,3 +61,31 @@ bool Usuario::is_ativo(){
 void Usuario::set_conta_ativa(bool ativo) {
     this -> conta_ativa = ativo;
 }
+
+int Usuario::get_limite_dias(){
+    switch(id){
+        case 10 :
+        case 12 :
+        case 13 :
+            return 28;
+            break;
+        case 11 :
+        case 14 :
+            return 14;
+            break;
+    }
+}
+
+int Usuario::get_limite_obras(){
+    switch(id){
+        case 10 :
+        case 12 :
+        case 13 :
+            return 7;
+            break;
+        case 11 :
+        case 14 :
+            return 5;
+            break;
+    }
+}

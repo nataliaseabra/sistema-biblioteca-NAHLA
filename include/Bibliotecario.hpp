@@ -87,18 +87,6 @@ class Bibliotecario: public Funcionario_Premium{
          * @param estado_livro estado do livro 
          */
         void livro_danificado(std::string isbn, Usuario& usuario, Acervo_Livro& acervo, std::string estado_livro);
-
-          /**
-         * @brief Metodo para obter o tempo para devolucao de emprestimo de um funcionario
-         * @return retorna a quantidade de dias para um emprestimo do funcionario
-         */
-        int get_limite_dias() override;
-
-        /**
-         * @brief Metodo para obter a quantidade de livros de cada funcionario
-         * @return retorna a quantidade de dias para um emprestimo do funcionario
-         */
-        int get_limite_obras() override;
 };
 
 
