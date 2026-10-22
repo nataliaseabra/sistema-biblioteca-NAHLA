@@ -4,10 +4,17 @@
 #include "doctest.h"
 #include "Gerenciador_Emprestimo.hpp"
 
-TEST_CASE("Testando se usuario penalizado não pode pegar livros") {
+TEST_CASE("Testando se usuario está apto a pegar empréstimo") {
     Usuario u(11, "2026000000", "senha", "Maria");
-    u.set_penalizado(true);
-    CHECK_FALSE(Gerenciador_Emprestimo::permitir_emprestimo(u));
+    SUBCASE("Usuario não penalizado: pode pegar empréstimo"){
+        u.set_penalizado(false);
+        CHECK(Gerenciador_Emprestimo::permitir_emprestimo(u) == true);
+    }
+    SUBCASE("Usuario penalizado: não pode pegar empréstimo"){
+        u.set_penalizado(true);
+        CHECK(Gerenciador_Emprestimo::permitir_emprestimo(u) == false);
+    }
+
 }
 
 TEST_CASE("Testando se é proibido o empréstimo de livros a usuários que já pegaram o máximo de livros") {

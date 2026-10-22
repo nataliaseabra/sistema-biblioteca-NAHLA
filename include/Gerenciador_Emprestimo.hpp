@@ -16,13 +16,14 @@
  * @brief Struct que armazena 
  */
 struct Emprestimo{
-    long long int id_emprestimo;///< O ID do empréstimo (único).
+    int id_emprestimo;///< O ID do empréstimo (único).
     Usuario* usuario = nullptr;
     Livro* livro = nullptr;
     std::chrono::system_clock::time_point data_Emprestimo; //< Data na qual o livro foi emprestado.
     std::chrono::system_clock::time_point data_Devolucao; //< É a data na qual o livro deveria para ser devolvido.
     std::chrono::system_clock::time_point data_Devolucao_Real; ///< É a data em que houve a real devolução do livro.
     bool ativo = true; ///< Indica se o empréstimo está em andamento ou não.
+
 };
 
 /**
@@ -31,14 +32,14 @@ struct Emprestimo{
  */
 class Gerenciador_Emprestimo{
     private:
-    long long int proximo_id_emprestimo; ///< Armazena o ID do próximo empréstimo
+    int id_atual; ///< Armazena o ID atual
 
     /**
      * @brief Um map que armazena o id dos empréstimos.
      * Consultamos pelo id de qual empréstimo se trata e encontramos os dados de quem o fez e qual livro foi pego,
      * alem de sua respectiva data de devolução.
      */
-    std::map<long long int, Emprestimo> emprestimos;
+    std::map<int, Emprestimo> emprestimos;
 
     public:
     /**
@@ -54,16 +55,16 @@ class Gerenciador_Emprestimo{
      * @param livro O livro que a ser emprestado.
      * @return Retorna o ID do novo empréstimo realizado.
      */
-    static long long int pegar_livro_emprestado(Usuario& usuario, Livro& livro);
+    static int pegar_livro_emprestado(Usuario& usuario, Livro& livro);
 
     // static long long int criar função que encontra um empréstimo e retorna o ID!
 
     /**
-     * @brief Realiza o processo de renovação do empréstimo de um livro.
+     * @brief Realiza o processo de renovação do empréstimo de um livro, para entrar na lista de espera.
      * @param usuario O usuário que entrou com o pedido de renovação.
      * @param livro O livro que a ser renovado.
      */
-    static void renovar_emprestimo(Usuario& usuario, Livro& livro);
+    static int renovar_emprestimo(Emprestimo& emprestimo);
 
     /**
      * @brief Permite a um aluno reservar um livro que não está em estoque.
@@ -91,7 +92,7 @@ class Gerenciador_Emprestimo{
      * @param usuario Usuario que efetuou a devolução.
      * @param livro O livro que está sendo devolvido.
      */
-    static void devolver_emprestimo(Usuario& usuario, Livro& livro);
+    static void devolver_emprestimo(Emprestimo& emprestimo);
 
     /**
      * @brief Calcula a data de devolução do exemplar a partir do dia em que foi efetuada uma renovação ou empréstimo.
@@ -99,7 +100,7 @@ class Gerenciador_Emprestimo{
      * @param livro O livro que está sendo emprestado.
      * @param inicio O instante em que o empréstimo se deu.
      */
-    static void calcular_data_devolucao(Usuario& usuario, Livro& livro);
+    static void calcular_data_devolucao(Emprestimo& emprestimo);
 
     /**
      * @brief Checa se o empréstimo de um livro em posse de algum aluno está atrasado em relação ao prazo correto.
@@ -114,7 +115,7 @@ class Gerenciador_Emprestimo{
      * @param usuario O usuario que está com o livro.
      * @param livro O livro que está emprestado.
      * */
-    static void status_emprestimo(Usuario& usuario, Livro& livro);
+    static bool status_emprestimo(Emprestimo& emprestimo);
 
     /**
      * @brief Penaliza o aluno caso ele tenha devolvido o livro após a data de devolução. 
