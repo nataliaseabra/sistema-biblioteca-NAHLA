@@ -1,7 +1,7 @@
 #include "Aluno.hpp"
 
 Aluno::Aluno(int id, std::string matricula, std::string senha, std::string nome, bool pos_graduando) :
-    Usuario(id, matricula, senha, nome), pos_graduando(pos_graduando), matricula(matricula)
+    Usuario(id, matricula, senha, nome), matricula(matricula), pos_graduando(pos_graduando)
     {}
 
 bool Aluno::is_pos_graduando(){

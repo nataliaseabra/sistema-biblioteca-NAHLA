@@ -21,8 +21,8 @@ void Bibliotecario::catalogar_livro(int id_pedido, Acervo_Livro& acervo, Livro& 
     concluir_pedido(id_pedido, livro, acervo, vetor_do_funcionario); //salva as mudancas nele bonitinho, ja altera qtd do acervo e ve se existe ;)
 }
 
-const Usuario* Bibliotecario::buscar_usuario_sistema(int id, std::string login, std::string nome, Acervo_Pessoas& acervo_pessoas){
-    const Usuario* usuario_existe = acervo_pessoas.buscarUsuario(login, id);
+const Usuario* Bibliotecario::buscar_usuario_sistema(int id, std::string login, std::string nome, Acervo_Pessoas* acervo_pessoas){
+    const Usuario* usuario_existe = acervo_pessoas->buscarUsuario(login, id);
     if(usuario_existe == nullptr){
         return nullptr;
     }
@@ -60,7 +60,7 @@ void Bibliotecario::livro_danificado(Livro& livro, Usuario& usuario, Acervo_Livr
     std::string CDD = livro.get_CDD();
     std::string ISBN = livro.get_ISBN();
     int quantidade_exemplares_total = livro.get_quantidade_exemplares_total();
-    double preco_total;
+    // double preco_total;
     if(Validador::is_texto_valido(estado_livro) ==  false){
         return; //indicar q o estado livro n esta valido
     }
@@ -87,7 +87,7 @@ void Bibliotecario::livro_danificado(Livro& livro, Usuario& usuario, Acervo_Livr
     }
     else if(estado_livro == "Inutilizavel"){
         usuario.set_penalizado(true);
-        const Livro* livro_existe = acervo.BuscarLivro(livro.get_ISBN());
+        // const Livro* livro_existe = acervo.BuscarLivro(livro.get_ISBN());
         acervo.RemoverLivroAcervo(livro.get_ISBN());
         livro.set_quantidade_exemplares_total(livro.get_quantidade_exemplares_total()-1);
         livro.set_quantidade_disponivel(livro.get_quantidade_disponivel()-1); 

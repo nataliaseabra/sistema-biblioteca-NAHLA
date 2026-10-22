@@ -27,6 +27,7 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(Usuario& usuario, Livro& livr
         livro.set_quantidade_disponivel(livro.get_quantidade_disponivel() - 1);
 
         Emprestimo emprestimo; 
+
         emprestimo.id_emprestimo = Gerenciador_Emprestimo::id_atual;
         Gerenciador_Emprestimo::id_atual++;
 
@@ -54,6 +55,7 @@ bool Gerenciador_Emprestimo:: checar_reserva_livro(Usuario& usuario, Livro& livr
         return true;
     }else{
         reservar_livro(usuario, livro);
+        return false;
     }
 }
 

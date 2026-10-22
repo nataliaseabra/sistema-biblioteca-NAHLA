@@ -107,9 +107,8 @@ class Gerenciador_Emprestimo{
      * @param emprestimo Recebe o empréstimo em questão
      * @return Se está atrasado (true) ou não (false)
      * */
-    static bool checar_atraso(const Emprestimo& emprestimo){
-    
-}
+    static bool checar_atraso(const Emprestimo& emprestimo);
+
     /**
      * @brief Retorna o status do empréstimo de um livro em posse de algum aluno.
      * @param usuario O usuario que está com o livro.
