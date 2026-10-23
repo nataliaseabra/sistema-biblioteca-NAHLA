@@ -1,6 +1,7 @@
 #include "Gerenciador_Emprestimo.hpp"
 #include <chrono>
 #include <map>
+#include <vector>
 #include <memory>
 
 int id_atual = 0;
@@ -115,7 +116,7 @@ bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo){
 
         emprestimo.livro->remover_usuario_lista_espera(emprestimo.usuario);
         
-        chamar_proximo_emprestimo(emprestimo);
+        chamar_proximo_emprestimo(emprestimo);//problemático, onde colocar?
 
         gerar_data_hoje(emprestimo);
 
@@ -151,11 +152,10 @@ bool Gerenciador_Emprestimo::estoque_contem_livro(Livro& livro){
 void Gerenciador_Emprestimo::chamar_proximo_emprestimo(Emprestimo& emprestimo){
     emprestimo.livro->atualizar_lista_espera();
 
-    emprestimo.livro->get_lista_espera();
+    std::vector<std::shared_ptr<Usuario>> usuario_lista = emprestimo.livro->get_lista_espera();
     
-    //Como fazer essa chamada garantindo que pegaremos o próximo usuário da lista?  
-    //Gerenciador_Emprestimo::pegar_emprestimo(usuario, *emprestimo.livro);
-
+    pegar_livro_emprestado(usuario_lista[0], *emprestimo.livro);
+    
 }
 void Gerenciador_Emprestimo::calcular_data_devolucao(Emprestimo& emprestimo){
     std::chrono::system_clock::time_point hoje = std::chrono::system_clock::now();
