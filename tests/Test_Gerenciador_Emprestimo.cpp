@@ -6,6 +6,7 @@
 #include "Professor.hpp"
 #include "Aluno.hpp"
 #include "Livro.hpp"
+#include "Usuario.hpp"
 #include "Gerenciador_Emprestimo.hpp"
 
 TEST_CASE("Testando se usuario está apto a pegar empréstimo") {
@@ -36,19 +37,27 @@ TEST_CASE("Testando se é proibido o empréstimo de livros a usuários que já p
     Aluno a1 (11, "2026000001", "senha", "Joao", false);
     Aluno a2 (10, "2026000011", "senha", "Eduarda", true);
     Professor p1 (12, "2026000002", "senha", "Roberta");
-    SUBCASE("Testando Professor e Aluno de pós com limite de 7 livros"){
+    Livro l1("Titulo1", "Autor1", "Pais1", "Editora1", 2026, "CDD1", "ISBN1", 7);
+    Livro l2("Titulo2", "Autor2", "Pais2", "Editora2", 2026, "CDD2", "ISBN2", 7);
+    Livro l3("Titulo3", "Autor3", "Pais3", "Editora3", 2026, "CDD3", "ISBN3", 7);
+    Livro l4("Titulo4", "Autor4", "Pais4", "Editora4", 2026, "CDD4", "ISBN4", 7);
+    Livro l5("Titulo5", "Autor5", "Pais5", "Editora5", 2026, "CDD5", "ISBN5", 7);
+    Livro l6("Titulo6", "Autor6", "Pais6", "Editora6", 2026, "CDD6", "ISBN6", 7);
+    Livro l7("Titulo7", "Autor7", "Pais7", "Editora7", 2026, "CDD7", "ISBN7", 7);
+    
+    SUBCASE("Testando Professor, Bibliotecario e Aluno de pós com limite de 7 livros"){
         SUBCASE("Quando Professor e Aluno de pós querem pegar um empréstimo e não pegaram o limite máximo de livros ainda"){
             CHECK(Gerenciador_Emprestimo::permitir_emprestimo(a2) == true);
             CHECK(Gerenciador_Emprestimo::permitir_emprestimo(p1) == true);
+            CHECK(Gerenciador_Emprestimo::permitir_emprestimo(b1) == true);
         }SUBCASE("Quando Professor e Aluno querem pegar um empréstimo e pegaram o limite máximo de livros"){
 
         }
     
     }
-    SUBCASE("Testando Aluno comum e Bibliotecário com limite de 5 livros"){
+    SUBCASE("Testando Aluno de Graduação com limite de 5 livros"){
         SUBCASE("Quando Aluno comum e Bibliotecário querem pegar um empréstimo e não pegaram o limite máximo de livros ainda"){
             CHECK(Gerenciador_Emprestimo::permitir_emprestimo(a1) == true);
-            CHECK(Gerenciador_Emprestimo::permitir_emprestimo(b1) == true);
         }SUBCASE("Quando Aluno comum e Bibliotecário querem pegar um empréstimo e já pegaram o limite máximo de livros permitido"){
             
         }

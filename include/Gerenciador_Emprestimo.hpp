@@ -17,7 +17,7 @@
  */
 struct Emprestimo{
     int id_emprestimo;///< O ID do empréstimo (único).
-    Usuario* usuario = nullptr;
+    std::shared_ptr<Usuario> usuario = nullptr;
     Livro* livro = nullptr;
     std::chrono::system_clock::time_point data_Emprestimo; //< Data na qual o livro foi emprestado.
     std::chrono::system_clock::time_point data_Devolucao; //< É a data na qual o livro deveria para ser devolvido.
@@ -47,7 +47,7 @@ class Gerenciador_Emprestimo{
      * @param usuario O usuário que entrou com o pedido de empréstimo/renovação.
      * @return A permissão ou a proibição do ato, a depender das penalizações do usuário.
      */
-    static bool permitir_emprestimo(Usuario& usuario);
+    static bool permitir_emprestimo(std::shared_ptr<Usuario>& usuario);
 
     /**
      * @brief Realiza o processo de empréstimo de um livro.
@@ -55,7 +55,7 @@ class Gerenciador_Emprestimo{
      * @param livro O livro que a ser emprestado.
      * @return Retorna o ID do novo empréstimo realizado.
      */
-    static int pegar_livro_emprestado(Usuario& usuario, Livro& livro);
+    static int pegar_livro_emprestado(std::shared_ptr<Usuario>& usuario, Livro& livro);
 
     // static long long int criar função que encontra um empréstimo e retorna o ID!
 
@@ -67,18 +67,26 @@ class Gerenciador_Emprestimo{
     static int renovar_emprestimo(Emprestimo& emprestimo);
 
     /**
+     * @brief Verifica se o usuário, após ter seu pedido de empréstimo negado por falta de unidades de livro, deseja entrar na lista de espera
+     * @param usuario O usuario que deseja pegar um livro emprestado
+     * @param livro O livro a ser emprestado, que não possui unidades disponíveis na biblioteca
+     * @return Se deseja (true) ou não (false) entrar na lista de espera
+     */
+    static bool deseja_entrar_lista_espera(std::shared_ptr<Usuario>& usuario, Livro& livro);
+
+    /**
      * @brief Permite a um aluno reservar um livro que não está em estoque.
      * @param usuario O usuario que desejar reservar o livro.
      * @param livro O livro a ser reservado.
      */
-    static void reservar_livro(Usuario& usuario, Livro& livro);
+    static void entrar_lista_espera(std::shared_ptr<Usuario>& usuario, Livro& livro);
 
     /**
      * @brief Checa se o livro está reservado previamente.
      * @param livro O livro cujo estado de reserva deve ser checado.
      * @return O estado do livro, se está reservado ou não.
      */
-    static bool checar_reserva_livro(Usuario& usuario, Livro& livro);
+    static bool checar_reserva_livro(std::shared_ptr<Usuario>& usuario, Livro& livro);
 
     /**
      * @brief Checa se o livro está em estoque.
@@ -120,7 +128,14 @@ class Gerenciador_Emprestimo{
      * @brief Penaliza o aluno caso ele tenha devolvido o livro após a data de devolução. 
      * @param usuario O usuario com atraso na devolução
      */
-    static void criar_penalizacao(Usuario& usuario);   
+    static void criar_penalizacao(std::shared_ptr<Usuario> usuario);
+
+    /**
+     * @brief Função que garante o andamento da lista de espera do livro,
+     *  e que chama o próximo usuário da lista para realizar seu empréstimo.
+     * @param emprestimo O empréstimo anterior ao que vai ser criado
+     */
+    static void chamar_proximo_emprestimo(Emprestimo& emprestimo);
 };
 
 #endif
