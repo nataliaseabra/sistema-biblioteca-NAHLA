@@ -2,13 +2,12 @@
 #include "doctest.h"
 #include "Acervo_Pessoas.hpp"
 #include "Usuario.hpp"
-#include "Aluno.hpp"
 #include "Professor.hpp"
 #include "Bibliotecario.hpp"
 
 TEST_CASE("Testando o construtor e busca de usuarios no Acervo_Pessoas") {
     
-    Aluno alunoTeste(11, "alice123", "senha123", "Alice Silva", false);
+    Usuario alunoTeste(11, "alice123", "senha123", "Alice Silva", false);
 
     // Instancia o acervo passando o aluno pelo construtor
     Acervo_Pessoas acervo(alunoTeste);
