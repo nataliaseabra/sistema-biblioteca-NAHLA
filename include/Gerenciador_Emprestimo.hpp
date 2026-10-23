@@ -13,7 +13,7 @@
 
 /**
  * @struct Emprestimo
- * @brief Struct que armazena 
+ * @brief Struct que armazena as informações sobre um empréstimo
  */
 struct Emprestimo{
     int id_emprestimo;///< O ID do empréstimo (único).
@@ -22,7 +22,7 @@ struct Emprestimo{
     std::chrono::system_clock::time_point data_Emprestimo; //< Data na qual o livro foi emprestado.
     std::chrono::system_clock::time_point data_Devolucao; //< É a data na qual o livro deveria para ser devolvido.
     std::chrono::system_clock::time_point data_Devolucao_Real; ///< É a data em que houve a real devolução do livro.
-    bool ativo = true; ///< Indica se o empréstimo está em andamento ou não.
+    bool ativo = true; ///< Indica se o empréstimo está em ativo ou não.
 
 };
 
@@ -32,7 +32,7 @@ struct Emprestimo{
  */
 class Gerenciador_Emprestimo{
     private:
-    static int id_atual; ///< Armazena o ID atual
+    static int id_atual; ///< Armazena o ID atual de um determinado empréstimo.
 
     /**
      * @brief Um map que armazena o id dos empréstimos.
@@ -86,14 +86,14 @@ class Gerenciador_Emprestimo{
      * @param livro O livro cujo estado de reserva deve ser checado.
      * @return O estado do livro, se está reservado ou não.
      */
-    static bool checar_reserva_livro(std::shared_ptr<Usuario>& usuario, Livro& livro);
+    static bool lista_espera_livro_vazia(Livro& livro);
 
     /**
      * @brief Checa se o livro está em estoque.
      * @param livro O livro cujo estoque é checado.
-     * @return O estado do livro, se está em estoque ou não.
+     * @return O estado do livro, se está em estoque (true) ou não (false).
      */
-    static bool checar_estoque_livro(Livro& livro);
+    static bool estoque_contem_livro(Livro& livro);
 
     /**
      * @brief Registra a devolução do livro pelo aluno, mudando a quantidade de exemplares no estoque, e retirando-o da posse do aluno.
@@ -109,6 +109,12 @@ class Gerenciador_Emprestimo{
      * @param inicio O instante em que o empréstimo se deu.
      */
     static void calcular_data_devolucao(Emprestimo& emprestimo);
+
+    /**
+     * @brief Função que gera a data de hoje, data na qual está sendo realizada a devolução de um empréstimo.
+     * @param emprestimo O empréstimo em questão, cujo livro está sendo devolvido.
+     */
+    static void gerar_data_hoje(Emprestimo& emprestimo);
 
     /**
      * @brief Checa se o empréstimo de um livro em posse de algum aluno está atrasado em relação ao prazo correto.

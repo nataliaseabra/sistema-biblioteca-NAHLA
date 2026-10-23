@@ -4,14 +4,13 @@
 #include "doctest.h"
 #include "Bibliotecario.hpp"
 #include "Professor.hpp"
-#include "Aluno.hpp"
 #include "Livro.hpp"
 #include "Usuario.hpp"
 #include "Gerenciador_Emprestimo.hpp"
 
 TEST_CASE("Testando se usuario está apto a pegar empréstimo") {
     Bibliotecario b1(13, "2026000000", "senha", "Maria");
-    Aluno a1 (11, "2026000001", "senha", "Joao", false);
+    Usuario a1 (11, "2026000001", "senha", "Joao", false);
     Professor p1 (12, "2026000002", "senha", "Roberta");
     SUBCASE("Usuario não penalizado: pode pegar empréstimo"){
         b1.set_penalizado(false);
@@ -34,8 +33,8 @@ TEST_CASE("Testando se usuario está apto a pegar empréstimo") {
 
 TEST_CASE("Testando se é proibido o empréstimo de livros a usuários que já pegaram o máximo de livros") {
     Bibliotecario b1(13, "2026000000", "senha", "Maria");
-    Aluno a1 (11, "2026000001", "senha", "Joao", false);
-    Aluno a2 (10, "2026000011", "senha", "Eduarda", true);
+    Usuario a1 (11, "2026000001", "senha", "Joao", false);
+    Usuario a2 (10, "2026000011", "senha", "Eduarda", true);
     Professor p1 (12, "2026000002", "senha", "Roberta");
     Livro l1("Titulo1", "Autor1", "Pais1", "Editora1", 2026, "CDD1", "ISBN1", 7);
     Livro l2("Titulo2", "Autor2", "Pais2", "Editora2", 2026, "CDD2", "ISBN2", 7);
