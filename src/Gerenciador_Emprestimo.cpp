@@ -22,9 +22,10 @@ bool Gerenciador_Emprestimo::permitir_emprestimo(std::shared_ptr<Usuario>& usuar
         }
     }
 }
+
 int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usuario, Livro& livro){
-    if(Gerenciador_Emprestimo::permitir_emprestimo(usuario) && (checar_estoque_livro(livro))){
-        if(livro.get_lista_espera().size() == 0){
+    if(permitir_emprestimo(usuario) && (estoque_contem_livro(livro))){
+        if(lista_espera_livro_vazia(livro)){
             livro.adicionar_usuario_lista_espera(usuario); //pra fins de organização
 
             usuario->inserir_livro(livro);
@@ -39,19 +40,22 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
 
             Gerenciador_Emprestimo::calcular_data_devolucao(emprestimo);
 
+            emprestimos.emplace(emprestimo.id_emprestimo, emprestimo);
+
             return emprestimo.id_emprestimo;
         }else{
-            Gerenciador_Emprestimo::deseja_entrar_lista_espera(usuario, livro);
+            deseja_entrar_lista_espera(usuario, livro);
 
             bool entrar = deseja_entrar_lista_espera(usuario, livro);
 
             if(entrar){
                 entrar_lista_espera(usuario, livro);
             }
+            return -1;
         }
 
-    }else if((permitir_emprestimo(usuario)) && !(checar_estoque_livro(livro))){
-        Gerenciador_Emprestimo::deseja_entrar_lista_espera(usuario, livro);
+    }else if((permitir_emprestimo(usuario)) && !(estoque_contem_livro(livro))){
+        deseja_entrar_lista_espera(usuario, livro);
 
         bool entrar = deseja_entrar_lista_espera(usuario, livro);
 
@@ -73,7 +77,7 @@ bool Gerenciador_Emprestimo::deseja_entrar_lista_espera(std::shared_ptr<Usuario>
 }
 
 void Gerenciador_Emprestimo::entrar_lista_espera(std::shared_ptr<Usuario>& usuario, Livro& livro){//mudança de nome de reservar_livro para entrar_lista_espera
-    if(Gerenciador_Emprestimo::permitir_emprestimo(usuario) && !(checar_estoque_livro(livro))){
+    if(permitir_emprestimo(usuario) && !(estoque_contem_livro(livro))){
         livro.adicionar_usuario_lista_espera(usuario);
 
         std::cout << "Reserva efetuada com sucesso!" << std::endl;
@@ -84,30 +88,59 @@ void Gerenciador_Emprestimo::entrar_lista_espera(std::shared_ptr<Usuario>& usuar
 }
 
 int Gerenciador_Emprestimo::renovar_emprestimo(Emprestimo& emprestimo){
-    if(emprestimo.livro->get_lista_espera().size() == 0){
+    emprestimo.livro->remover_usuario_lista_espera(emprestimo.usuario);
+
+    if(lista_espera_livro_vazia(*emprestimo.livro)){
         emprestimo.usuario->remover_livro(emprestimo.livro->get_ISBN());
+
         emprestimo.livro->set_quantidade_disponivel(emprestimo.livro->get_quantidade_disponivel() + 1);
 
-        return (Gerenciador_Emprestimo::pegar_livro_emprestado(emprestimo.usuario, *emprestimo.livro));
+        return (pegar_livro_emprestado(emprestimo.usuario, *emprestimo.livro));
     }else{
         deseja_entrar_lista_espera(emprestimo.usuario, *emprestimo.livro);
+
         bool entrar = deseja_entrar_lista_espera(emprestimo.usuario, *emprestimo.livro);
+
         if(entrar){
             entrar_lista_espera(emprestimo.usuario, *emprestimo.livro);
-        }
+        } return -1;
     }
 }
 
-bool Gerenciador_Emprestimo::checar_reserva_livro(std::shared_ptr<Usuario>& usuario, Livro& livro){
-    if (livro.get_lista_espera().size() == 0){
-        return true;
+bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo){
+    if(status_emprestimo(emprestimo)){
+        emprestimo.usuario->remover_livro(emprestimo.livro->get_ISBN());
+
+        emprestimo.livro->set_quantidade_disponivel(emprestimo.livro->get_quantidade_disponivel() + 1);
+
+        emprestimo.livro->remover_usuario_lista_espera(emprestimo.usuario);
+        
+        chamar_proximo_emprestimo(emprestimo);
+
+        gerar_data_hoje(emprestimo);
+
+        if(checar_atraso(emprestimo)){
+            criar_penalizacao((emprestimo.usuario));
+            emprestimo.ativo == false;
+            return true;
+        }else{
+            emprestimo.ativo == false;
+            return true;
+        }
     }else{
-        entrar_lista_espera(usuario, livro);
         return false;
     }
 }
 
-bool Gerenciador_Emprestimo::checar_estoque_livro(Livro& livro){
+bool Gerenciador_Emprestimo::lista_espera_livro_vazia(Livro& livro){
+    if (livro.get_lista_espera().size() == 0){
+        return true;
+    }else{
+        return false;
+    }
+}
+
+bool Gerenciador_Emprestimo::estoque_contem_livro(Livro& livro){
     if(livro.get_quantidade_disponivel() > 0){
         return true;
     }else{
@@ -115,41 +148,34 @@ bool Gerenciador_Emprestimo::checar_estoque_livro(Livro& livro){
     }
 }
 
-bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo){
-    emprestimo.usuario->remover_livro(emprestimo.livro->get_ISBN());
-
-    emprestimo.livro->set_quantidade_disponivel(emprestimo.livro->get_quantidade_disponivel() + 1);
-
-    emprestimo.livro->remover_usuario_lista_espera(emprestimo.usuario);
-    
-    Gerenciador_Emprestimo::chamar_proximo_emprestimo(emprestimo);
-
-    if(checar_atraso(emprestimo)){
-        criar_penalizacao((emprestimo.usuario));
-        emprestimo.ativo == false;
-        return true;
-    }else{
-        emprestimo.ativo == false;
-        return true;}
-    
-}
-//checar como faremos!
-void chamar_proximo_emprestimo(Emprestimo& emprestimo){
+void Gerenciador_Emprestimo::chamar_proximo_emprestimo(Emprestimo& emprestimo){
     emprestimo.livro->atualizar_lista_espera();
 
-    emprestimo.livro->get_lista_espera().begin();
+    emprestimo.livro->get_lista_espera();
     
     //Como fazer essa chamada garantindo que pegaremos o próximo usuário da lista?  
     //Gerenciador_Emprestimo::pegar_emprestimo(usuario, *emprestimo.livro);
 
 }
 void Gerenciador_Emprestimo::calcular_data_devolucao(Emprestimo& emprestimo){
-    //std::chrono::system_clock::time_point::now();
+    std::chrono::system_clock::time_point hoje = std::chrono::system_clock::now();
+    emprestimo.data_Emprestimo = hoje;
+
+    if(emprestimo.usuario->get_id() == 11 || emprestimo.usuario->get_id() == 14){
+        emprestimo.data_Devolucao = emprestimo.data_Emprestimo + std::chrono::hours(24 * 14);
+
+    }else if(emprestimo.usuario->get_id() == 10 || emprestimo.usuario->get_id() == 12 || emprestimo.usuario->get_id() == 13){
+        emprestimo.data_Devolucao = emprestimo.data_Emprestimo + std::chrono::hours(24 * 28);
+    }
     
 }
 
+void Gerenciador_Emprestimo::gerar_data_hoje(Emprestimo& emprestimo){
+    std::chrono::system_clock::time_point hoje = std::chrono::system_clock::now();
+    emprestimo.data_Devolucao_Real = hoje;
+}
+
 bool Gerenciador_Emprestimo::checar_atraso(const Emprestimo& emprestimo){
-    //emprestimo.data_Devolucao_Real = std::chrono::system_clock::now();
     if(emprestimo.data_Devolucao < emprestimo.data_Devolucao_Real){
         return true;
     }else{
