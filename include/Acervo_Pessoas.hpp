@@ -2,40 +2,45 @@
 #define ACERVO_PESSOAS_HPP
 
 #include <string>
-#include <vector>
+#include <map>
+#include "Usuario.hpp"
 #include "Professor.hpp" 
-#include "Aluno.hpp"
 #include "Bibliotecario.hpp"
-#include <typeinfo>
 
 /**
  * @file Acervo_Pessoas.hpp
- * @brief Definição da classe Acervo_Pessoas para gerenciamento de pessoas no sistema.
+ * @brief Definição da classe Acervo_Pessoas para gerenciamento de usuários no sistema utilizando mapas.
  */
 
 /**
  * @class Acervo_Pessoas
- * @brief Gerencia uma coleção de usuários, permitindo inserção, busca por login, remoção e listagem.
+ * @brief Gerencia coleções de usuários utilizando mapas estáticos organizados por perfis/IDs.
  */
 class Acervo_Pessoas {
 
 private:
-    static std::vector<Aluno> alunos;               ///< Armazena a lista de usuários cadastrados
-    static std::vector<Bibliotecario> bibliotecarios; ///< Armazena a lista de bibliotecários cadastrados
-    static std::vector<Professor> professores;        ///< Armazena a lista de professores cadastrados
+    static std::map<std::string, Usuario> alunos;        ///< Armazena a lista de alunos/usuários comuns (IDs 11 e 14).
+    static std::map<std::string, Usuario> funcionarios;  ///< Armazena a lista de funcionários comuns (outros IDs).
+    static std::map<std::string, Professor> professores; ///< Armazena a lista de professores cadastrados (ID 12).
+    static std::map<std::string, Bibliotecario> bibliotecarios; ///< Armazena a lista de bibliotecários cadastrados (ID 13).
 
 public:
     /**
-     * @brief Construtor da classe Acervo_Pessoas.
-     * @param Usuario Referência para o usuário base a ser processado.
+     * @brief Construtor padrão da classe Acervo_Pessoas.
      */
-    Acervo_Pessoas(Usuario &Usuario);
+    Acervo_Pessoas();
 
     /**
-     * @brief Imprime as informações detalhadas de um aluno.
-     * @param aluno Referência para o objeto Aluno.
+     * @brief Construtor que inicializa o acervo processando e inserindo um usuário base.
+     * @param usuario Referência para o objeto Usuario a ser categorizado e inserido.
      */
-    void imprimirAluno(Aluno &aluno);
+    Acervo_Pessoas(Usuario &usuario);
+
+    /**
+     * @brief Imprime as informações detalhadas de um usuário genérico.
+     * @param usuario Referência para o objeto Usuario.
+     */
+    void imprimirUsuario(Usuario &usuario);
 
     /**
      * @brief Imprime as informações detalhadas de um professor.
@@ -50,26 +55,39 @@ public:
     void imprimirBibliotecario(Bibliotecario &bibliotecario);
 
     /**
-     * @brief Insere um novo usuário no acervo correspondente.
-     * @param usuario Referência para o usuário a ser inserido.
+     * @brief Insere um novo usuário no mapa correspondente com base no seu identificador (ID).
+     * @tparam T Tipo do objeto a ser inserido.
+     * @param usuario Objeto representando o usuário.
      */
-    template <typename T>  void inserirUsuario (T usuario);
+    template <typename T>  
+    void inserirUsuario(T usuario) {
+        int id = usuario.get_id();
+        if (id == 13) {
+            bibliotecarios[usuario.get_login()] = usuario;
+        } else if (id == 12) {
+            professores[usuario.get_login()] = usuario;
+        } else if (id == 11 || id == 14) {
+            alunos[usuario.get_login()] = usuario;
+        } else {
+            funcionarios[usuario.get_login()] = usuario;
+        }
+    }
 
     /**
-     * @brief Busca um usuário com base no login e no identificador.
-     * @param login Referência para a string contendo o login do usuário.
-     * @param id Identificador numérico do tipo de usuário.
-     * @return const Usuario* Ponteiro constante para o usuário encontrado, ou nullptr.
+     * @brief Busca um usuário com base no seu login e identificador de tipo (ID).
+     * @param login Referência constante para a string contendo o login do usuário.
+     * @param id Identificador numérico do tipo de usuário para direcionar a busca.
+     * @return const Usuario* Ponteiro constante para o usuário encontrado, ou nullptr caso contrário.
      */
-    const Usuario* buscarUsuario(std::string &login, int id);
+    const Usuario* buscarUsuario(const std::string &login, int id);
 
     /**
-     * @brief Remove um usuário do acervo com base no seu login.
-     * @param login String contendo o login do usuário a ser removido.
+     * @brief Remove um usuário do acervo com base no seu login e identificador de tipo (ID).
+     * @param login Referência constante para a string contendo o login do usuário a ser removido.
+     * @param id Identificador numérico do tipo de usuário para localizar o mapa correto.
      * @return bool Retorna true se a remoção for bem-sucedida, false caso contrário.
      */
-    bool removerUsuarioPorLogin(std::string login);
-    
+    bool removerUsuarioPorLogin(const std::string &login, int id);
 };
 
 #endif
