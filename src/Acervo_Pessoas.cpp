@@ -18,7 +18,7 @@ Acervo_Pessoas::Acervo_Pessoas(Usuario &usuario) {
     } else if (id == 12) {
         Professor* p = (Professor*)&usuario;
         professores[p->get_login()] = *p;
-    } else if (id == 11 || id == 14) {
+    } else if (id == 10 || id == 11) {
         alunos[usuario.get_login()] = usuario;
     } else {
         funcionarios[usuario.get_login()] = usuario;
@@ -26,7 +26,7 @@ Acervo_Pessoas::Acervo_Pessoas(Usuario &usuario) {
 }
 
 const Usuario* Acervo_Pessoas::buscarUsuario(const std::string &login, int id) {
-    if (id == 11 || id == 14) {
+    if (id == 10 || id == 11) {
         auto it = alunos.find(login);
         if (it != alunos.end()) return &(it->second);
     } else if (id == 12) {
@@ -43,7 +43,7 @@ const Usuario* Acervo_Pessoas::buscarUsuario(const std::string &login, int id) {
 }
 
 bool Acervo_Pessoas::removerUsuarioPorLogin(const std::string &login, int id) {
-    if (id == 11 || id == 14) {
+    if (id == 10 || id == 11) {
         return alunos.erase(login) > 0;
     } else if (id == 12) {
         return professores.erase(login) > 0;

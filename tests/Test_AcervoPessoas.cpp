@@ -6,8 +6,10 @@
 #include "Bibliotecario.hpp"
 
 TEST_CASE("Testando o construtor e busca de usuarios no Acervo_Pessoas") {
-    
-    Usuario alunoTeste(11, "alice123", "senha123", "Alice Silva", false);
+
+    //Essa parte preenche os dados de um novo aluno na memória para que ele possa ser inserido no acervo
+    //Essa linha cria um objeto (uma instancia) da classe Usuario e o armazena numa variável chamada alunoTeste 
+    Usuario alunoTeste(11, "alice123", "senha123", "Alice Silva");
 
     // Instancia o acervo passando o aluno pelo construtor
     Acervo_Pessoas acervo(alunoTeste);
@@ -29,7 +31,7 @@ TEST_CASE("Testando insercao posterior e remocao de usuarios no Acervo_Pessoas")
     Professor prof(12, "Pedro_siap", "Pedro Henrique", "senha456"); 
     
     
-    Aluno alunoCarlos(11, "Carlos_mat", "senha789", "Carlos Eduardo", false);
+    Usuario alunoCarlos(11, "Carlos_mat", "senha789", "Carlos Eduardo");
 
     // Inicializa o acervo com o professor
     Acervo_Pessoas acervo(prof);
