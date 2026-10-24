@@ -1,6 +1,8 @@
 #ifndef TEST_EMPRESTIMO_H
 #define TEST_EMPRESTIMO_H
 
+#include <map>
+#include <vector>
 #include "doctest.h"
 #include "Bibliotecario.hpp"
 #include "Professor.hpp"
@@ -9,21 +11,21 @@
 #include "Gerenciador_Emprestimo.hpp"
 
 TEST_CASE("Testando se usuario está apto a pegar empréstimo") {
-    Bibliotecario b1(13, "2026000000", "senha", "Maria");
-    Usuario a1 (11, "2026000001", "senha", "Joao");
-    Professor p1 (12, "2026000002", "senha", "Roberta");
+    std::shared_ptr<Usuario> b1 = std::make_shared<Bibliotecario> (13, "2026000000", "senha", "Maria");
+    std::shared_ptr<Usuario> a1 = std::make_shared<Usuario> (11, "2026000001", "senha", "Joao");
+    std::shared_ptr<Usuario> p1 = std::make_shared<Professor> (12, "2026000002", "senha", "Roberta");
+
+    
     SUBCASE("Usuario não penalizado: pode pegar empréstimo"){
-        b1.set_penalizado(false);
-        a1.set_penalizado(false);
-        p1.set_penalizado(false);
         CHECK(Gerenciador_Emprestimo::permitir_emprestimo(b1) == true);
         CHECK(Gerenciador_Emprestimo::permitir_emprestimo(a1) == true);
         CHECK(Gerenciador_Emprestimo::permitir_emprestimo(p1) == true);
     }
     SUBCASE("Usuario penalizado: não pode pegar empréstimo"){
-        b1.set_penalizado(true);
-        a1.set_penalizado(true);
-        p1.set_penalizado(true);
+        Gerenciador_Emprestimo::criar_penalizacao(b1);
+        Gerenciador_Emprestimo::criar_penalizacao(a1);
+        Gerenciador_Emprestimo::criar_penalizacao(p1);
+
         CHECK(Gerenciador_Emprestimo::permitir_emprestimo(b1) == false);
         CHECK(Gerenciador_Emprestimo::permitir_emprestimo(a1) == false);
         CHECK(Gerenciador_Emprestimo::permitir_emprestimo(p1) == false);
@@ -32,11 +34,12 @@ TEST_CASE("Testando se usuario está apto a pegar empréstimo") {
 }
 
 TEST_CASE("Testando se é proibido o empréstimo de livros a usuários que já pegaram o máximo de livros") {
-    Bibliotecario b1(13, "2026000000", "senha", "Maria");
-    Usuario a1 (11, "2026000001", "senha", "Joao");
-    Usuario a2 (10, "2026000011", "senha", "Eduarda");
-    Usuario f1 (14, "2026000111", "senha", "Gilberto");
-    Professor p1 (12, "2026000002", "senha", "Roberta");
+    std::shared_ptr<Usuario> b1 = std::make_shared<Bibliotecario> (13, "2026000002", "senha", "Maria");
+    std::shared_ptr<Usuario> a1 = std::make_shared<Usuario> (11, "2026000001", "senha", "Joao");//aluno grad
+    std::shared_ptr<Usuario> a2 = std::make_shared<Usuario> (10, "2026000001", "senha", "Joao");//aluno pós
+    std::shared_ptr<Usuario> p1 = std::make_shared<Professor> (12, "2026000003", "senha", "Roberta");
+    std::shared_ptr<Usuario> f1 = std::make_shared<Usuario> (14, "2026000004", "senha", "Gilberto");
+    
     Livro l1("Titulo1", "Autor1", "Pais1", "Editora1", 2026, "CDD1", "ISBN1", 7);
     Livro l2("Titulo2", "Autor2", "Pais2", "Editora2", 2026, "CDD2", "ISBN2", 7);
     Livro l3("Titulo3", "Autor3", "Pais3", "Editora3", 2026, "CDD3", "ISBN3", 7);
@@ -48,10 +51,10 @@ TEST_CASE("Testando se é proibido o empréstimo de livros a usuários que já p
     
     SUBCASE("Testando Professor, Bibliotecario e Aluno de pós com limite de 7 livros"){
         SUBCASE("Quando Professor e Aluno de pós querem pegar um empréstimo e não pegaram o limite máximo de livros ainda"){
-            CHECK(Gerenciador_Emprestimo::pegar_livro_emprestado(a2) == true);
-            CHECK(Gerenciador_Emprestimo::pegar_livro_emprestado(p1) == true);
-            CHECK(Gerenciador_Emprestimo::pegar_livro_emprestado(b1) == true);
-        }SUBCASE("Quando Professor, Bibliotecario e Aluno de pós querem pegar um empréstimo e pegaram o limite máximo de livros"){
+            CHECK(Gerenciador_Emprestimo::permitir_emprestimo(a2) == true);
+            CHECK(Gerenciador_Emprestimo::permitir_emprestimo(p1) == true);
+            CHECK(Gerenciador_Emprestimo::permitir_emprestimo(b1) == true);
+        }SUBCASE("Quando Professor, Bibliotecario e Aluno de pós querem pegar um empréstimo e pegaram o limite máximo de livros: o empréstimo não será permitido e pegar empréstimo também não"){
             Gerenciador_Emprestimo::pegar_livro_emprestado(a2,l1);
             Gerenciador_Emprestimo::pegar_livro_emprestado(a2,l2);
             Gerenciador_Emprestimo::pegar_livro_emprestado(a2,l3);
@@ -59,7 +62,9 @@ TEST_CASE("Testando se é proibido o empréstimo de livros a usuários que já p
             Gerenciador_Emprestimo::pegar_livro_emprestado(a2,l5);
             Gerenciador_Emprestimo::pegar_livro_emprestado(a2,l6);
             Gerenciador_Emprestimo::pegar_livro_emprestado(a2,l7);
-            CHECK(Gerenciador_Emprestimo::pegar_livro_emprestado(a2,l8) == -1);
+            CHECK(Gerenciador_Emprestimo::permitir_emprestimo(a2) == false);
+            CHECK(Gerenciador_Emprestimo::pegar_livro_emprestado(a2, l8) == -1);
+            
 
             Gerenciador_Emprestimo::pegar_livro_emprestado(p1,l1);
             Gerenciador_Emprestimo::pegar_livro_emprestado(p1,l2);
@@ -68,7 +73,8 @@ TEST_CASE("Testando se é proibido o empréstimo de livros a usuários que já p
             Gerenciador_Emprestimo::pegar_livro_emprestado(p1,l5);
             Gerenciador_Emprestimo::pegar_livro_emprestado(p1,l6);
             Gerenciador_Emprestimo::pegar_livro_emprestado(p1,l7);
-            CHECK(Gerenciador_Emprestimo::pegar_livro_emprestado(p1,l8) == -1);
+            CHECK(Gerenciador_Emprestimo::permitir_emprestimo(p1) == false);
+            CHECK(Gerenciador_Emprestimo::pegar_livro_emprestado(p1, l8) == -1);
 
             Gerenciador_Emprestimo::pegar_livro_emprestado(b1,l1);
             Gerenciador_Emprestimo::pegar_livro_emprestado(b1,l2);
@@ -77,7 +83,8 @@ TEST_CASE("Testando se é proibido o empréstimo de livros a usuários que já p
             Gerenciador_Emprestimo::pegar_livro_emprestado(b1,l5);
             Gerenciador_Emprestimo::pegar_livro_emprestado(b1,l6);
             Gerenciador_Emprestimo::pegar_livro_emprestado(b1,l7);
-            CHECK(Gerenciador_Emprestimo::pegar_livro_emprestado(p1,l8) == -1);
+            CHECK(Gerenciador_Emprestimo::permitir_emprestimo(b1) == false);
+            CHECK(Gerenciador_Emprestimo::pegar_livro_emprestado(b1, l8) == -1);
         }     
     }SUBCASE("Testando Aluno de Graduação e Funcionário da UFMG com limite de 5 livros"){
         SUBCASE("Quando Aluno comum e Funcionário da UFMG querem pegar um empréstimo e não pegaram o limite máximo de livros ainda"){

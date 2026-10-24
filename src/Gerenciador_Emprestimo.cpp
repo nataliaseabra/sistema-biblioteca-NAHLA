@@ -5,9 +5,9 @@
 #include <vector>
 #include <memory>
 
-int id_atual = 0;
+int Gerenciador_Emprestimo::id_atual = 0;
 
-std::map< int, Emprestimo> emprestimos;
+std::map<int, Emprestimo> Gerenciador_Emprestimo::emprestimos;
 
 bool Gerenciador_Emprestimo::permitir_emprestimo(std::shared_ptr<Usuario>& usuario){
     if (usuario->is_penalizado()){
