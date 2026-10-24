@@ -1,5 +1,6 @@
 #include "Gerenciador_Emprestimo.hpp"
 #include <chrono>
+#include <Acervo_Livro.hpp>
 #include <map>
 #include <vector>
 #include <memory>
@@ -27,7 +28,7 @@ bool Gerenciador_Emprestimo::permitir_emprestimo(std::shared_ptr<Usuario>& usuar
 int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usuario, Livro& livro){
     if(permitir_emprestimo(usuario) && (estoque_contem_livro(livro))){
         if(lista_espera_livro_vazia(livro)){
-            livro.adicionar_usuario_lista_espera(usuario); //pra fins de organização
+            livro.adicionar_usuario_lista_espera(usuario);//pra fins de organização
 
             usuario->inserir_livro(livro);
 
@@ -122,10 +123,10 @@ bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo){
 
         if(checar_atraso(emprestimo)){
             criar_penalizacao((emprestimo.usuario));
-            emprestimo.ativo == false;
+            emprestimo.ativo = false;
             return true;
         }else{
-            emprestimo.ativo == false;
+            emprestimo.ativo = false;
             return true;
         }
     }else{
@@ -154,8 +155,9 @@ void Gerenciador_Emprestimo::chamar_proximo_emprestimo(Emprestimo& emprestimo){
 
     std::vector<std::shared_ptr<Usuario>> usuario_lista = emprestimo.livro->get_lista_espera();
     
-    pegar_livro_emprestado(usuario_lista[0], *emprestimo.livro);
-    
+    if(usuario_lista[0] != nullptr){
+        pegar_livro_emprestado(usuario_lista[0], *emprestimo.livro);
+    }
 }
 void Gerenciador_Emprestimo::calcular_data_devolucao(Emprestimo& emprestimo){
     std::chrono::system_clock::time_point hoje = std::chrono::system_clock::now();
@@ -164,7 +166,8 @@ void Gerenciador_Emprestimo::calcular_data_devolucao(Emprestimo& emprestimo){
     if(emprestimo.usuario->get_id() == 11 || emprestimo.usuario->get_id() == 14){
         emprestimo.data_Devolucao = emprestimo.data_Emprestimo + std::chrono::hours(24 * 14);
 
-    }else if(emprestimo.usuario->get_id() == 10 || emprestimo.usuario->get_id() == 12 || emprestimo.usuario->get_id() == 13){
+    }else if(emprestimo.usuario->get_id() == 10 || emprestimo.usuario->get_id() == 12 || 
+    emprestimo.usuario->get_id() == 13){
         emprestimo.data_Devolucao = emprestimo.data_Emprestimo + std::chrono::hours(24 * 28);
     }
     
