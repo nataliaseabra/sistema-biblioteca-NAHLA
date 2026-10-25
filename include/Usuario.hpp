@@ -124,6 +124,10 @@ class Usuario {
          */
         int get_limite_obras();
 
+        /**
+         * @brief Destrutor virtual da classe usuario
+         */
+        virtual ~Usuario();
 };
 
 #endif

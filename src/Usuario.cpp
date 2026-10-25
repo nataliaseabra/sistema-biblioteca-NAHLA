@@ -73,6 +73,8 @@ int Usuario::get_limite_dias(){
         case 14 :
             return 14;
             break;
+        default:
+            return 0;
     }
 }
 
@@ -87,5 +89,9 @@ int Usuario::get_limite_obras(){
         case 14 :
             return 5;
             break;
+        default:
+            return 0;
     }
 }
+
+Usuario::~Usuario() {}
