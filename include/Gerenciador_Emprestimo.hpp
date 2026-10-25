@@ -22,7 +22,8 @@ struct Emprestimo{
     std::chrono::system_clock::time_point data_Emprestimo; //< Data na qual o livro foi emprestado.
     std::chrono::system_clock::time_point data_Devolucao; //< É a data na qual o livro deveria para ser devolvido.
     std::chrono::system_clock::time_point data_Devolucao_Real; ///< É a data em que houve a real devolução do livro.
-    bool ativo = true; ///< Indica se o empréstimo está em ativo ou não.
+    bool ativo = true; ///< Indica se o empréstimo está em ativo (true) ou não (false).
+    bool livro_danificado = false; ///< Indica se o livro deste empréstimo foi danificado (true) ou não (false).
 
 };
 
@@ -45,7 +46,7 @@ class Gerenciador_Emprestimo{
     /**
      * @brief Checa se o aluno está com penalizações atuais que possam impedir o empréstimo. 
      * @param usuario O usuário que entrou com o pedido de empréstimo/renovação.
-     * @return A permissão ou a proibição do ato, a depender das penalizações do usuário.
+     * @return A permissão (true) ou a proibição (false) do ato.
      */
     static bool permitir_emprestimo(std::shared_ptr<Usuario>& usuario);
 
@@ -53,24 +54,25 @@ class Gerenciador_Emprestimo{
      * @brief Realiza o processo de empréstimo de um livro.
      * @param usuario O usuário que entrou com o pedido de empréstimo.
      * @param livro O livro que a ser emprestado.
-     * @return Retorna o ID do novo empréstimo realizado.
+     * @return Retorna o ID do empréstimo realizado ( > 0), ou retorna (0) se o livro não está disponível 
+     * e o usuário entrou pra lista de espera ou retorna (-1) caso não tenha sido possível realizar o empréstimo 
+     * nem entrar na lista de espera.
      */
     static int pegar_livro_emprestado(std::shared_ptr<Usuario>& usuario, Livro& livro);
 
-    // static long long int criar função que encontra um empréstimo e retorna o ID!
-
     /**
-     * @brief Realiza o processo de renovação do empréstimo de um livro, para entrar na lista de espera.
-     * @param usuario O usuário que entrou com o pedido de renovação.
-     * @param livro O livro que a ser renovado.
+     * @brief Realiza o processo de renovação de um empréstimo.
+     * @param emprestimo O empréstimo que está sendo renovado
+     * @return Retorna o ID do novo empréstimo realizado ( > 0), ou retorna (0) se o livro não está disponível
+     *  e o usuário entrou pra lista de espera ou retorna (-1) caso não tenha sido possível realizar o empréstimo.
      */
     static int renovar_emprestimo(Emprestimo& emprestimo);
 
     /**
-     * @brief Verifica se o usuário, após ter seu pedido de empréstimo negado por falta de unidades de livro, deseja entrar na lista de espera
-     * @param usuario O usuario que deseja pegar um livro emprestado
-     * @param livro O livro a ser emprestado, que não possui unidades disponíveis na biblioteca
-     * @return Se deseja (true) ou não (false) entrar na lista de espera
+     * @brief Verifica se o usuário, após ter seu pedido de empréstimo negado por falta de unidades de livro, deseja entrar na lista de espera.
+     * @param usuario O usuario que deseja pegar um livro emprestado.
+     * @param livro O livro a ser emprestado, que não possui unidades disponíveis na biblioteca.
+     * @return Se deseja (true) ou não (false) entrar na lista de espera.
      */
     static bool deseja_entrar_lista_espera(std::shared_ptr<Usuario>& usuario, Livro& livro);
 
@@ -84,7 +86,7 @@ class Gerenciador_Emprestimo{
     /**
      * @brief Checa se o livro está reservado previamente.
      * @param livro O livro cujo estado de reserva deve ser checado.
-     * @return O estado do livro, se está reservado ou não.
+     * @return O estado da lista de espera, se está vazia (true) ou não (false).
      */
     static bool lista_espera_livro_vazia(Livro& livro);
 
@@ -97,22 +99,20 @@ class Gerenciador_Emprestimo{
 
     /**
      * @brief Registra a devolução do livro pelo aluno, mudando a quantidade de exemplares no estoque, e retirando-o da posse do aluno.
-     * @param usuario Usuario que efetuou a devolução.
-     * @param livro O livro que está sendo devolvido.
+     * @param emprestimo O empréstimo que está sendo finalizado.
+     * @return O status da devolução: se foi finalizada (true), se não (false).
      */
     static bool devolver_emprestimo(Emprestimo& emprestimo);
 
     /**
-     * @brief Calcula a data de devolução do exemplar a partir do dia em que foi efetuada uma renovação ou empréstimo.
-     * @param usuario O usuario efetuando a renovação ou o empréstimo.
-     * @param livro O livro que está sendo emprestado.
-     * @param inicio O instante em que o empréstimo se deu.
+     * @brief Calcula a data de devolução de um empréstimo.
+     * @param emprestimo O emprestimo que acaba de ser realizado.
      */
     static void calcular_data_devolucao(Emprestimo& emprestimo);
 
     /**
-     * @brief Função que gera a data de hoje, data na qual está sendo realizada a devolução de um empréstimo.
-     * @param emprestimo O empréstimo em questão, cujo livro está sendo devolvido.
+     * @brief Função que gera a data de hoje (data na qual está sendo realizada a devolução de um empréstimo).
+     * @param emprestimo O empréstimo que está sendo devolvido.
      */
     static void gerar_data_hoje(Emprestimo& emprestimo);
 
@@ -124,17 +124,19 @@ class Gerenciador_Emprestimo{
     static bool checar_atraso(const Emprestimo& emprestimo);
 
     /**
-     * @brief Retorna o status do empréstimo de um livro em posse de algum aluno.
-     * @param usuario O usuario que está com o livro.
-     * @param livro O livro que está emprestado.
+     * @brief Retorna o status de um empréstimo.
+     * @param emprestimo O empréstimo cujo status está sendo checado.
+     * @return Se o empréstimo está ativo (true) ou não (false).
      * */
     static bool status_emprestimo(Emprestimo& emprestimo);
 
     /**
-     * @brief Penaliza o aluno caso ele tenha devolvido o livro após a data de devolução. 
-     * @param usuario O usuario com atraso na devolução
+     * @brief Penaliza o aluno caso ele tenha devolvido o livro após a data de devolução, ou danificado um exemplar. 
+     * @param usuario O usuario com atraso na devolução.
+     * @param emprestimo Usa o empréstimo para certificar de que (em caso de atraso) o usuário permaneça sem poder 
+     * realizar empréstimos por um intervalo tempo igual ao intervalo de tempo do atraso. 
      */
-    static void criar_penalizacao(std::shared_ptr<Usuario> usuario);
+    static void criar_penalizacao(std::shared_ptr<Usuario> usuario, Emprestimo& emprestimo);
 
     /**
      * @brief Função que garante o andamento da lista de espera do livro,
