@@ -89,14 +89,6 @@ void Bibliotecario::livro_danificado(std::string isbn, Usuario& usuario, Acervo_
     }
 }
 
-int Bibliotecario::get_limite_dias(){
-    return 14;
-}
-
-int Bibliotecario::get_limite_obras(){
-    return 5;
-}
-
 /*
 ESTOU PRECISANDO P CONSEGUIR FAZER O BIBLIOTECARIO/DUVIDAS :
 -como ficaria a questao de remover a penalizacao do usuario?? talvez em emprestimo qnd usuario solicitar um emprestimo novo 
