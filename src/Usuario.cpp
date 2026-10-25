@@ -7,7 +7,7 @@ Usuario::Usuario(int id, std::string login, std::string senha, std::string nome)
     nome(nome)
     {}
 
-bool Usuario::set_penalizado(bool penalizado) {
+void Usuario::set_penalizado(bool penalizado) {
     this -> penalizado = penalizado;
 }
 

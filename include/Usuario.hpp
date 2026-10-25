@@ -40,9 +40,8 @@ class Usuario {
         /**
          * @brief Modifica o estado de penalização do usuário.
          * @param penalizado Novo estado de penalização.
-         * @return O novo estado de penalização.
          */
-        bool set_penalizado(bool penalizado);
+        void set_penalizado(bool penalizado);
 
         /**
          * @brief Obtém o login do usuário.
