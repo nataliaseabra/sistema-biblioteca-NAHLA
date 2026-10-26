@@ -11,30 +11,37 @@ int Gerenciador_Emprestimo::id_atual = 1;
 std::map<int, Emprestimo> Gerenciador_Emprestimo::emprestimos;
 
 bool Gerenciador_Emprestimo::permitir_emprestimo(std::shared_ptr<Usuario>& usuario){
-    if (usuario->is_penalizado()){
+    if(usuario->is_penalizado()){
         return false;
     }else{ 
-        if((usuario->get_id() == 10 || usuario->get_id() == 12 || usuario->get_id() == 13) && 
-        (usuario->get_Lista_Livros_Usuario().size() < 7)){
-            return true;
-        }else if((usuario->get_id() == 11 || usuario->get_id() == 14) && 
-        (usuario->get_Lista_Livros_Usuario().size() < 5)){
-            return true;
-        }else{
-            return false;
+        if(usuario->get_id() == 10 || usuario->get_id() == 12 || usuario->get_id() == 13){
+            std::size_t limite = 7;
+            if((usuario->get_Lista_Livros_Usuario().size() < limite)){
+                return true;
+            }else{
+                return false;
+            }
+        }else if(usuario->get_id() == 11 || usuario->get_id() == 14){
+            std::size_t limite = 5;
+
+            if(usuario->get_Lista_Livros_Usuario().size() < limite){
+                return true;
+            }else{
+                return false;
+            }
         }
     }
 }
 
 int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usuario, Livro& livro){
     if(permitir_emprestimo(usuario) && (estoque_contem_livro(livro))){
-        if(lista_espera_livro_vazia(livro)){
+        if(lista_espera_livro_livre(livro)){
             livro.adicionar_usuario_lista_espera(usuario);//pra fins de organização
 
             usuario->inserir_livro(livro);
 
             Acervo_Livro acervo(livro);
-            acervo.DiminuirQtdExemplares(livro->get_ISBN(), 1);
+            acervo.DiminuirQtdExemplares(livro.get_ISBN(), 1);
 
             livro.set_quantidade_disponivel(livro.get_quantidade_disponivel() - 1);
 
@@ -77,9 +84,11 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
 }
 
 bool Gerenciador_Emprestimo::deseja_entrar_lista_espera(std::shared_ptr<Usuario>& usuario, Livro& livro){
-    std::cout << "Não há unidades em estoque do livro " << livro.get_titulo() <<
-    " disponíveis. Deseja entrar para a lista de espera?" << std::endl;
-    //implementar conforme for compatível
+    // std::cout << "Não há unidades em estoque do livro " << livro.get_titulo() <<
+    // " disponíveis. Deseja entrar para a lista de espera?" << std::endl;
+    // //implementar conforme for compatíve
+    //por enquanto retorna true
+    return true;
     
 }
 
@@ -97,7 +106,7 @@ void Gerenciador_Emprestimo::entrar_lista_espera(std::shared_ptr<Usuario>& usuar
 int Gerenciador_Emprestimo::renovar_emprestimo(Emprestimo& emprestimo){
     devolver_emprestimo(emprestimo);
 
-        if(lista_espera_livro_vazia(*emprestimo.livro)){
+        if(lista_espera_livro_livre(*emprestimo.livro)){
         return (pegar_livro_emprestado(emprestimo.usuario, *emprestimo.livro));
     }else{
         deseja_entrar_lista_espera(emprestimo.usuario, *emprestimo.livro);
@@ -115,11 +124,11 @@ int Gerenciador_Emprestimo::renovar_emprestimo(Emprestimo& emprestimo){
 
 bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo){
     if(status_emprestimo(emprestimo)){
-        emprestimo.usuario->remover_livro(emprestimo.livro->get_ISBN());
+        emprestimo.usuario->remover_livro(emprestimo.livro.get_ISBN());
 
         Acervo_Livro acervo(*emprestimo.livro);
 
-        acervo.AcrescentarQtdExemplares(emprestimo.livro->get_ISBN(), 1);
+        acervo.AcrescentarQtdExemplares(emprestimo.livro.get_ISBN(), 1);
 
         emprestimo.livro->set_quantidade_disponivel(emprestimo.livro->get_quantidade_disponivel() + 1);
 
@@ -142,8 +151,9 @@ bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo){
     }
 }
 
-bool Gerenciador_Emprestimo::lista_espera_livro_vazia(Livro& livro){
-    if (livro.get_lista_espera().size() < livro.get_quantidade_exemplares_total()){
+bool Gerenciador_Emprestimo::lista_espera_livro_livre(Livro& livro){
+    std::size_t limite = livro.get_quantidade_exemplares_total();
+    if (livro.get_lista_espera().size() < limite){
         return true;
     }else{
         return false;
@@ -200,12 +210,12 @@ bool Gerenciador_Emprestimo::status_emprestimo(Emprestimo& emprestimo){
 
 void Gerenciador_Emprestimo::criar_penalizacao(Usuario& usuario, Emprestimo& emprestimo){
     usuario.set_penalizado(true);
-    if(checar_atraso(emprestimo)){
-        std::chrono::duration atraso = emprestimo.data_Devolucao_Real - emprestimo.data_Devolucao;
-        /*estudar como implementar a parte da função que determina (em caso de atraso) que o usuário 
-        fica penalizado por X dias (dias de atraso na devolução)
-        */
-    }else if(emprestimo.livro_danificado){
-        //...
-    }
+    // if(checar_atraso(emprestimo)){
+    //     std::chrono::duration atraso = emprestimo.data_Devolucao_Real - emprestimo.data_Devolucao;
+    //     /*estudar como implementar a parte da função que determina (em caso de atraso) que o usuário 
+    //     fica penalizado por X dias (dias de atraso na devolução)
+    //     */
+    // }else if(emprestimo.livro_danificado){
+    //     //...
+    // }
 }

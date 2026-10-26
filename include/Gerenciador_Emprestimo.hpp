@@ -88,7 +88,7 @@ class Gerenciador_Emprestimo{
      * @param livro O livro cujo estado de reserva deve ser checado.
      * @return O estado da lista de espera, se está vazia (true) ou não (false).
      */
-    static bool lista_espera_livro_vazia(Livro& livro);
+    static bool lista_espera_livro_livre(Livro& livro);
 
     /**
      * @brief Checa se o livro está em estoque.
