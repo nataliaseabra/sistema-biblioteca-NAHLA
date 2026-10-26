@@ -37,12 +37,6 @@ public:
     Acervo_Pessoas(Usuario &usuario);
 
     /**
-     * @brief Imprime as informações detalhadas de um usuário genérico.
-     * @param usuario Referência para o objeto Usuario.
-     */
-    void imprimirUsuario(Usuario &usuario);
-
-    /**
      * @brief Imprime as informações detalhadas de um professor.
      * @param professor Referência para o objeto Professor.
      */
@@ -56,22 +50,21 @@ public:
 
     /**
      * @brief Insere um novo usuário no mapa correspondente com base no seu identificador (ID).
-     * @tparam T Tipo do objeto a ser inserido.
      * @param usuario Objeto representando o usuário.
      */
-    template <typename T>  
-    void inserirUsuario(T usuario) {
-        int id = usuario.get_id();
-        if (id == 13) {
-            bibliotecarios[usuario.get_login()] = usuario;
-        } else if (id == 12) {
-            professores[usuario.get_login()] = usuario;
-        } else if (id == 11 || id == 14) {
-            alunos[usuario.get_login()] = usuario;
-        } else {
-            funcionarios[usuario.get_login()] = usuario;
-        }
-    }
+    void inserirUsuario(Usuario& usuario);
+
+    /**
+     * @brief Insere um novo bibliotecario no mapa correspondente.
+     * @param bibliotecario Objeto representando o bibliotecario.
+     */
+    void inserirUsuario(Bibliotecario& bibliotecario);
+
+    /**
+     * @brief Insere um novo professor no mapa correspondente.
+     * @param professor Objeto representando o professor.
+     */
+    void inserirUsuario(Professor& professor);
 
     /**
      * @brief Busca um usuário com base no seu login e identificador de tipo (ID).

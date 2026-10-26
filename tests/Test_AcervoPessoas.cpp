@@ -1,4 +1,3 @@
-#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "doctest.h"
 #include "Acervo_Pessoas.hpp"
 #include "Usuario.hpp"
@@ -7,8 +6,7 @@
 
 TEST_CASE("Testando o construtor e busca de usuarios no Acervo_Pessoas") {
 
-    //Essa parte preenche os dados de um novo aluno na memória para que ele possa ser inserido no acervo
-    //Essa linha cria um objeto (uma instancia) da classe Usuario e o armazena numa variável chamada alunoTeste 
+    // Essa parte preenche os dados de um novo aluno na memória para que ele possa ser inserido no acervo
     Usuario alunoTeste(11, "alice123", "senha123", "Alice Silva");
 
     // Instancia o acervo passando o aluno pelo construtor
@@ -24,19 +22,21 @@ TEST_CASE("Testando o construtor e busca de usuarios no Acervo_Pessoas") {
     // 2. Tenta buscar um login inexistente ou ID incorreto (deve retornar nullptr)
     std::string loginFantasma = "usuario_inexistente";
     CHECK(acervo.buscarUsuario(loginFantasma, 11) == nullptr);
+    
+    // Limpeza para não afetar os próximos testes (já que os mapas são estáticos)
+    acervo.removerUsuarioPorLogin("alice123", 11);
 }
 
 TEST_CASE("Testando insercao posterior e remocao de usuarios no Acervo_Pessoas") {
-    // Ordem correta do construtor de Professor: (id, siape, nome, senha)
+   
     Professor prof(12, "Pedro_siap", "Pedro Henrique", "senha456"); 
-    
     
     Usuario alunoCarlos(11, "Carlos_mat", "senha789", "Carlos Eduardo");
 
     // Inicializa o acervo com o professor
     Acervo_Pessoas acervo(prof);
 
-    // Insere o aluno posteriormente usando o método inserirUsuario
+    // Insere o aluno posteriormente usando o método inserirUsuario adequado
     acervo.inserirUsuario(alunoCarlos);
 
     // 3. Remove o aluno existente pelo login ("Carlos_mat") e seu ID correspondente (11)
@@ -49,5 +49,8 @@ TEST_CASE("Testando insercao posterior e remocao de usuarios no Acervo_Pessoas")
     std::string loginProf = "Pedro_siap";
     const Usuario* usuarioRestante = acervo.buscarUsuario(loginProf, 12);
     REQUIRE(usuarioRestante != nullptr);
-    CHECK(const_cast<Usuario*>(usuarioRestante)->get_login() == "Pedro_siap");
+    CHECK(usuarioRestante->get_login() == "Pedro_siap");
+    
+    // Limpeza final do professor cadastrado
+    acervo.removerUsuarioPorLogin("Pedro_siap", 12);
 }
