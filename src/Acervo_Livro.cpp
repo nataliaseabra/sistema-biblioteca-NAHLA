@@ -2,8 +2,11 @@
 int Acervo_Livro::QuantidadeExemplaresAcervo = 0;
 Acervo_Livro::Acervo_Livro(Livro &livro)
 {
-    Acervo_Livro::ListaAcervoLivros.insert({livro.get_ISBN(), livro});
-    Acervo_Livro::QuantidadeExemplaresAcervo += livro.get_quantidade_exemplares_total();
+    auto resultado = Acervo_Livro::ListaAcervoLivros.insert({livro.get_ISBN(), livro});
+    if (resultado.second == true)
+    {
+        Acervo_Livro::QuantidadeExemplaresAcervo += livro.get_quantidade_exemplares_total();
+    }
 }
 
 const std::map<std::string, Livro> &Acervo_Livro::getListaAcervoLivro() const
@@ -42,12 +45,94 @@ int Acervo_Livro::getQuantidadeExemplaresAcervo()
 {
     return Acervo_Livro::QuantidadeExemplaresAcervo;
 }
-
-void Acervo_Livro::AcrescentarQtdExemplares(int qtd)
+void Acervo_Livro::AcrescentarQtdTotal(int qtd)
 {
     Acervo_Livro::QuantidadeExemplaresAcervo += qtd;
 }
-void Acervo_Livro::DiminuirQtdExemplares(int qtd)
+void Acervo_Livro::DiminuirQtdTotal(int qtd)
 {
     Acervo_Livro::QuantidadeExemplaresAcervo -= qtd;
+}
+
+void Acervo_Livro::AcrescentarQtdExemplares(std::string ISBN, int qtd)
+{
+    auto it = ListaAcervoLivros.find(ISBN);
+
+    if (it != ListaAcervoLivros.end())
+    {
+        it->second.set_quantidade_exemplares_total(it->second.get_quantidade_exemplares_total() + qtd);
+    }
+}
+void Acervo_Livro::DiminuirQtdExemplares(std::string ISBN, int qtd)
+{
+    auto it = ListaAcervoLivros.find(ISBN);
+
+    if (it != ListaAcervoLivros.end())
+    {
+        int qtd_atual = it->second.get_quantidade_exemplares_total();
+        if (qtd_atual - qtd > 0)
+        {
+            it->second.set_quantidade_exemplares_total(it->second.get_quantidade_exemplares_total() - qtd);
+        }
+        else if (qtd_atual - qtd == 0)
+        {
+            RemoverLivroAcervo(ISBN);
+            DiminuirQtdTotal(qtd);
+        }
+        else
+        {
+            // tem q indicar erro pq n pd tirar mais do q tem no acervo
+        }
+    }
+    else
+    {
+        // indicar erro pq livro n ta no acervo
+    }
+}
+void Acervo_Livro::AcrescentarQtdDisponivel(std::string ISBN, int qtd)
+{
+    auto it = ListaAcervoLivros.find(ISBN);
+
+    if (it != ListaAcervoLivros.end())
+    {
+        int qtd_atual = it->second.get_quantidade_disponivel(); // it != ListaAcervoLivros.end()
+        if (it->second.get_quantidade_exemplares_total() >= qtd_atual + qtd)
+        {
+            it->second.set_quantidade_disponivel(it->second.get_quantidade_disponivel() + qtd);
+        }
+        else
+        {
+            // indicar erro pq n pode ter mais disponiveis do q a qtd de livros daquele exemplar
+        }
+    }
+    else
+    {
+        // indicar erro pq o livro n ta no acervo
+    }
+}
+void Acervo_Livro::DiminuirQtdDisponivel(std::string ISBN, int qtd)
+{
+    auto it = ListaAcervoLivros.find(ISBN);
+
+    if (it != ListaAcervoLivros.end())
+    {
+        int qtd_atual = it->second.get_quantidade_exemplares_total();
+        if (qtd_atual - qtd >= 0)
+        {
+            it->second.set_quantidade_disponivel(it->second.get_quantidade_disponivel() - qtd);
+        }
+        else
+        {
+            // indicar erro pq n pd ficar negativo
+        }
+    }
+    else
+    {
+        // indicar erro pq o livro n ta no acervo
+    }
+}
+void Acervo_Livro::LimparAcervo()
+{
+    ListaAcervoLivros.clear();
+    QuantidadeExemplaresAcervo = 0;
 }

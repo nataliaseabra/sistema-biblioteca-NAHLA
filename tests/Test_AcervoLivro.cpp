@@ -1,4 +1,3 @@
-#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "doctest.h"
 #include <iterator>
 #include <iostream>
@@ -15,7 +14,7 @@ Livro livro(
     "9788535910663",
     10);
 TEST_CASE("Teste do construtor de Livro")
-{
+{K
 
     Acervo_Livro acervo(livro);
     auto it = std::next(acervo.getListaAcervoLivro().begin(), 0);
