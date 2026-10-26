@@ -30,6 +30,7 @@ bool Gerenciador_Emprestimo::permitir_emprestimo(std::shared_ptr<Usuario>& usuar
                 return false;
             }
         }
+        return false;
     }
 }
 
@@ -124,11 +125,11 @@ int Gerenciador_Emprestimo::renovar_emprestimo(Emprestimo& emprestimo){
 
 bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo){
     if(status_emprestimo(emprestimo)){
-        emprestimo.usuario->remover_livro(emprestimo.livro.get_ISBN());
+        emprestimo.usuario->remover_livro(emprestimo.livro->get_ISBN());
 
         Acervo_Livro acervo(*emprestimo.livro);
 
-        acervo.AcrescentarQtdExemplares(emprestimo.livro.get_ISBN(), 1);
+        acervo.AcrescentarQtdExemplares(emprestimo.livro->get_ISBN(), 1);
 
         emprestimo.livro->set_quantidade_disponivel(emprestimo.livro->get_quantidade_disponivel() + 1);
 

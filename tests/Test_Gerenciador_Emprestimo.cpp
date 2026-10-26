@@ -49,7 +49,7 @@ TEST_CASE("Testando função que pega empréstimos para usuários que já pegara
             Gerenciador_Emprestimo::pegar_livro_emprestado(a2,l5);
             Gerenciador_Emprestimo::pegar_livro_emprestado(a2,l6);
             Gerenciador_Emprestimo::pegar_livro_emprestado(a2,l7);
-            CHECK(Gerenciador_Emprestimo::permitir_emprestimo(a2) == true);
+            CHECK(Gerenciador_Emprestimo::permitir_emprestimo(a2) == false);
             CHECK(Gerenciador_Emprestimo::pegar_livro_emprestado(a2, l8) == -1);
         }     
     }SUBCASE("Testando Usuário com limite de 5 livros"){
@@ -69,9 +69,9 @@ TEST_CASE("Testando função que pega empréstimos para usuários que já pegara
 
 TEST_CASE("Testando a função que renova empréstimo"){
     std::shared_ptr<Usuario> a1 = std::make_shared<Usuario> (11, "2026000001", "senha", "Joao");
-    
     Livro l1("Titulo1", "Autor1", "Pais1", "Editora1", 2026, "CDD1", "ISBN1", 7);
     Gerenciador_Emprestimo::pegar_livro_emprestado(a1, l1);
+
     SUBCASE("Há o pedido de renovação de empréstimo e há unidades disponíveis do exemplar"){
         int id1 = Gerenciador_Emprestimo::pegar_livro_emprestado(a1, l1);
 
@@ -100,7 +100,6 @@ TEST_CASE("Testando a função que renova empréstimo"){
 
 
         Gerenciador_Emprestimo::renovar_emprestimo(it->second);
-
 
     }
     
