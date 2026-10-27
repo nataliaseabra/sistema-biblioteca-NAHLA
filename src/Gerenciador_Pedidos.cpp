@@ -168,7 +168,7 @@ std::vector <SolicitacaoCompra>& Gerenciador_Pedidos::get_pedidos_globais_modifi
     return pedidos_globais;
 }
 
-const int Gerenciador_Pedidos::get_id_atual(){
+int Gerenciador_Pedidos::get_id_atual(){
     return id_atual;
 }
 

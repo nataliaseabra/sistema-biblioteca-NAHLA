@@ -13,7 +13,7 @@ void Bibliotecario::concluir_pedido(const int id_pedido, Livro& livro, Acervo_Li
     Gerenciador_Pedidos::concluir_pedido(id_pedido, livro, acervo, pedidos_funcionario);
 }
 
-void Bibliotecario::catalogar_livro(int id_pedido, Acervo_Livro& acervo, Livro& livro, std::vector<SolicitacaoCompra>& pedidos_funcionario){
+void Bibliotecario::catalogar_livro(int id_pedido, Acervo_Livro& acervo, Livro& livro){
     const auto& globais = Gerenciador_Pedidos::get_pedidos_globais();
     int indice_global = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, globais);
 
@@ -30,7 +30,8 @@ void Bibliotecario::catalogar_livro(int id_pedido, Acervo_Livro& acervo, Livro& 
     concluir_pedido(id_pedido, livro, acervo, vetor_do_dono);
 }
 
-const Usuario* Bibliotecario::buscar_usuario_sistema(int id, std::string login, Acervo_Pessoas& acervo_pessoas, std::string nome){
+//tirei o , std::string nome daqui pq tava implicando
+const Usuario* Bibliotecario::buscar_usuario_sistema(int id, std::string login, Acervo_Pessoas& acervo_pessoas){
     const Usuario* usuario_existe = acervo_pessoas.buscarUsuario(login, id);
     if(usuario_existe == nullptr){
         return nullptr;
@@ -38,11 +39,11 @@ const Usuario* Bibliotecario::buscar_usuario_sistema(int id, std::string login, 
     return usuario_existe;
 }
 
-void Bibliotecario::salvar_registro_livro(const Livro& livro){
-    //banco d dados, n sei mexer
-} 
+// void Bibliotecario::salvar_registro_livro(const Livro& livro){
+//     //banco d dados, n sei mexer
+// } 
 
-const int Bibliotecario::consultar_estoque_livro(Livro& livro, Acervo_Livro& acervo){
+int Bibliotecario::consultar_estoque_livro(Livro& livro, Acervo_Livro& acervo){
     const Livro *livro_existe = acervo.BuscarLivro(livro.get_ISBN());
     if(livro_existe == nullptr){
         return -1; //tem q indicar erro la pq livro n tava no acervo e n pode consultar o estoque

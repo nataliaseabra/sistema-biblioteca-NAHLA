@@ -114,7 +114,7 @@ class Gerenciador_Pedidos{
          * @brief Get do id atual do vetor de pedidos globais
          * @return retorna o id do pedido global atual
          */
-        static const int get_id_atual();
+        static int get_id_atual();
 
 };
 

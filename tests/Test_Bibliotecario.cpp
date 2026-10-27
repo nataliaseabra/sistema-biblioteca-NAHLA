@@ -69,12 +69,12 @@ TEST_CASE("Testando o metodo catalogar livro, ela so cataloga se a concluir pedi
     int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, bibliotecarioy.get_pedidos_realizados());
     bibliotecarioy.set_pedidos_realizados()[indice_real].status = "Aprovado";
     bibliotecarioy.atualizar_status_pedido(id_pedido, "Concluido");
-    bibliotecarioy.catalogar_livro(id_pedido, acervo, l1, bibliotecarioy.set_pedidos_realizados());
+    bibliotecarioy.catalogar_livro(id_pedido, acervo, l1);
     CHECK(acervo.getListaAcervoLivro().size() == 2);
     SUBCASE("Tentar catalogar quando indice do pedido e invalido"){
         CHECK(acervo.getListaAcervoLivro().size() == 2);
         Livro teste("tituloy", "autory", "paisy", "editoray", 1900, "342.1", "1234567891111", 10);
-        bibliotecarioy.catalogar_livro(15, acervo, teste, bibliotecarioy.set_pedidos_realizados());
+        bibliotecarioy.catalogar_livro(15, acervo, teste);
         const Livro * livro_existe = acervo.BuscarLivro("1234567891111");
         CHECK(livro_existe == nullptr);
         CHECK(acervo.getListaAcervoLivro().size() == 2);
@@ -88,7 +88,7 @@ TEST_CASE("Testando o metodo catalogar livro, ela so cataloga se a concluir pedi
         int indice_global = Gerenciador_Pedidos::obter_indice_pelo_id(id, Gerenciador_Pedidos::get_pedidos_globais());
         Gerenciador_Pedidos::get_pedidos_globais_modificavel()[indice_global].dono_pedido = nullptr;
         Gerenciador_Pedidos::get_pedidos_globais_modificavel()[indice_global].status = "Concluido";
-        bibliotecarioy.catalogar_livro(1, acervo, teste, professorx.set_pedidos_realizados());
+        bibliotecarioy.catalogar_livro(1, acervo, teste);
 
         CHECK(acervo.BuscarLivro("1234567891111") == nullptr);
         CHECK(acervo.getListaAcervoLivro().size() == tamanho_antes);

@@ -34,7 +34,7 @@ class Bibliotecario: public Funcionario_Premium{
          * @param acervo_pessoas acervo de pessoas(usuarios do sistema)
          * @return retorna um ponteiro p usuário, se tiver encontrado, se nao tiver deve retornar nullptr 
          */
-        const Usuario* buscar_usuario_sistema(int id, const std::string login, Acervo_Pessoas& acervo_pessoas, std::string nome="");
+        const Usuario* buscar_usuario_sistema(int id, const std::string login, Acervo_Pessoas& acervo_pessoas);
 
 
         /**
@@ -53,20 +53,20 @@ class Bibliotecario: public Funcionario_Premium{
          * @param livro livro que deseja catalogar
          * @param pedidos_funcionario vetor de pedidos funcionario
          */
-        void catalogar_livro(int id_pedido, Acervo_Livro& acervo, Livro& livro, std::vector <SolicitacaoCompra>& pedidos_funcionario); 
+        void catalogar_livro(int id_pedido, Acervo_Livro& acervo, Livro& livro); 
         
-        /**
-         * @brief Método que salva o livro adicionado no banco de dados
-         * @param livro livro que foi catalogado
-         */
-        void salvar_registro_livro(const Livro& livro);
+        // /**
+        //  * @brief Método que salva o livro adicionado no banco de dados
+        //  * @param livro livro que foi catalogado
+        //  */
+        // void salvar_registro_livro(const Livro& livro);
 
         /**
          * @brief Consulta o estoque do livro
          * @param livro livro que deseja conferir a quantidade em estoque
          * @return retorna a quantidade daquele livro no acervo
          */
-        const int consultar_estoque_livro(Livro& livro, Acervo_Livro& acervo); 
+        int consultar_estoque_livro(Livro& livro, Acervo_Livro& acervo); 
 
         /**
          * @brief Metodo para devolver emprestimo
