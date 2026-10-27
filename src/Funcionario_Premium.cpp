@@ -6,12 +6,8 @@
 // #include <algorithm> //por enquanto deixa, n acho q de problema, mas deixa assim
 
 Funcionario_Premium::Funcionario_Premium(int id, std::string login, std::string senha, std::string nome):
- Usuario(id,login,senha,nome), SIAPE(login){
+ Usuario(id,login,senha,nome){
     std::srand(std::time(nullptr)); //para gerar valores aleatorios e decidir estado dos pedidos 
-}
-
-std::string Funcionario_Premium::get_siape(){
-    return SIAPE;
 }
 
 const std::vector<SolicitacaoCompra>& Funcionario_Premium::get_pedidos_realizados(){

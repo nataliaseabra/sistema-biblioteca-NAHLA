@@ -11,13 +11,12 @@
 #include "Gerenciador_Pedidos.hpp"
 
 /**
- * @class Funcionario
- * @brief representa um funcionairo do sistema
+ * @class Funcionario_Premium
+ * @brief representa um funcionairo premium do sistema(professor ou bibliotecario)
  */
-class Funcionario_Premium: public Usuario{
-    private: 
-        std::string SIAPE; ///< SIAP do funcionário
-        
+class Funcionario_Premium: public Usuario{        
+    protected:
+        std::vector<SolicitacaoCompra> pedidos_realizados; ///< Vetor que armazena os pedidos realizados pelo funcionário
 
     public:
         /**
@@ -28,12 +27,6 @@ class Funcionario_Premium: public Usuario{
          * @param nome Nome do funcionário
          */
         Funcionario_Premium(int id, std::string login, std::string senha, std::string nome);        
-
-        /**
-         * @brief Metodo para obter o SIAPE do funcionário
-         * @return retorna o SIAPE do funcionário
-         */
-        std::string get_siape(); 
 
         /**
          * @brief Metodo para consultar o status do pedido para aquisição dos livros
@@ -52,7 +45,6 @@ class Funcionario_Premium: public Usuario{
          */
         void gerar_status_pedido(const int id_pedido);
 
-//void Gerenciador_Pedidos::atualizar_status_pedido(const int id_pedido, std::string novo_status, std::vector<SolicitacaoCompra>& pedidos_funcionario)
         /**
          * @brief Metodo para atualizar o status do pedido
          */
@@ -68,9 +60,11 @@ class Funcionario_Premium: public Usuario{
          * @brief Metodo para alterar o vetor de pedidos realizados do funcionario(adicionar algum pedido)
          */
         std::vector<SolicitacaoCompra>& set_pedidos_realizados(); //so preciso q n deja const p poder mexer nele onde precisa
-        
-    protected:
-        std::vector<SolicitacaoCompra> pedidos_realizados; ///< Vetor que armazena os pedidos realizados pelo funcionário
+
+        /**
+         * @brief Metodo para exibir os dados do funcionario premium, que será implementado pelas classes filhas
+         */
+        virtual std::string exibir_dados() = 0;
 };
 
 #endif

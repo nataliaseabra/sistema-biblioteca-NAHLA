@@ -3,10 +3,10 @@
 #include "Funcionario_Premium.hpp"
 
 int Gerenciador_Pedidos::id_atual = 0;
+std::vector<SolicitacaoCompra> Gerenciador_Pedidos::pedidos_globais;
 
 //obs: isso so deve ser chamado dps de validar_id la
 int Gerenciador_Pedidos::obter_indice_pelo_id(int id_pedido, const std::vector <SolicitacaoCompra>& pedidos_funcionario){
-    bool pedido_existe = false;
     if(Validador::is_id_pedido_valido(id_pedido, pedidos_funcionario) == false){
         return -1; //tratar la q -1 e pq n existe o id pedido
     }
@@ -44,6 +44,7 @@ void Gerenciador_Pedidos::gerar_status_pedido(const int id_pedido, std::vector<S
     }
 
     int indice_real = obter_indice_pelo_id(id_pedido, pedidos_funcionario);
+    int indice_global = obter_indice_pelo_id(id_pedido, pedidos_globais);
 
     if(pedidos_funcionario[indice_real].status != "Pendente"){
         return;
@@ -52,12 +53,12 @@ void Gerenciador_Pedidos::gerar_status_pedido(const int id_pedido, std::vector<S
     int opcao = (std::rand()%2) + 1; //vai retornar 1 ou 2  
     switch(opcao){
         case 1: { //aq vai ser "Aprovado"
-            pedidos_globais[indice_real].status = "Aprovado"; //altera no vetor geral
+            pedidos_globais[indice_global].status = "Aprovado"; //altera no vetor geral
             pedidos_funcionario[indice_real].status = "Aprovado"; //altera no vetor do funcionario
             break;
         }
         case 2: {
-            pedidos_globais[indice_real].status = "Recusado";
+            pedidos_globais[indice_global].status = "Recusado";
             pedidos_funcionario[indice_real].status = "Recusado";
             break;
         }
@@ -72,21 +73,22 @@ void Gerenciador_Pedidos::atualizar_status_pedido(const int id_pedido, std::stri
     }
    
     int indice_real = obter_indice_pelo_id(id_pedido, pedidos_funcionario);
+    int indice_global = obter_indice_pelo_id(id_pedido, pedidos_globais);
     
     if(pedidos_funcionario[indice_real].status != "Aprovado" && pedidos_funcionario[indice_real].status != "Recusado"){
         return;
     }
 
     if(pedidos_funcionario[indice_real].status == "Aprovado"){ //o novo_status poderia ser "Concluido" ou "Encerrado"(encerrado seria se desse aprovado mas n chegasse o pedido)
-        pedidos_globais[indice_real].status = novo_status;
+        pedidos_globais[indice_global].status = novo_status;
         pedidos_funcionario[indice_real].status = novo_status;
     }
     else if(pedidos_funcionario[indice_real].status == "Recusado"){
         int opcao = (std::rand()%6); //se add mais desculpas, alterar aq! 
-        pedidos_globais[indice_real].motivo_pedido_recusado = get_motivos_pedido_recusado()[opcao];
+        pedidos_globais[indice_global].motivo_pedido_recusado = get_motivos_pedido_recusado()[opcao];
         pedidos_funcionario[indice_real].motivo_pedido_recusado = get_motivos_pedido_recusado()[opcao]; //enfia a desculpa nos pedidos ;)
 
-        pedidos_globais[indice_real].status = "Finalizado";
+        pedidos_globais[indice_global].status = "Finalizado";
         pedidos_funcionario[indice_real].status = "Finalizado"; //foi recusado, e ai agr finalizaria
         // pedidos_realizados[id_pedido-1].motivo_pedido_recusado = ; //teria q chamar algo p qt ler e armazenar aq
     }
@@ -100,30 +102,35 @@ void Gerenciador_Pedidos::concluir_pedido(const int id_pedido, Livro& livro, Ace
     }
 
     int indice_real = obter_indice_pelo_id(id_pedido, pedidos_funcionario);
+    int indice_global = obter_indice_pelo_id(id_pedido, pedidos_globais);
     
 
     const Livro *livro_existe = acervo.BuscarLivro(livro.get_ISBN());
     int qtd_pedida = pedidos_funcionario[indice_real].quantidade;
+    std::string isbn = pedidos_funcionario[indice_real].livro.get_ISBN();
       
     if(pedidos_funcionario[indice_real].status == "Concluido"){ 
-        if(livro_existe != nullptr){ //se tiver, remove e add dnv no acervo p conseguir alterar a qtd total e a disponivel 
-            acervo.RemoverLivroAcervo(livro.get_ISBN());
-            livro.set_quantidade_exemplares_total(livro.get_quantidade_exemplares_total()+qtd_pedida);
-            livro.set_quantidade_disponivel(livro.get_quantidade_disponivel()+qtd_pedida); 
-            acervo.InserirLivroAcervo(livro);
+        if(livro_existe != nullptr){ //se tiver, so acrescenta a qtd do livro e a qtd total acervo  
+            // acervo.RemoverLivroAcervo(livro.get_ISBN()); //qnd tinha set ainda
+            // livro.set_quantidade_exemplares_total(livro.get_quantidade_exemplares_total()+qtd_pedida);
+            // livro.set_quantidade_disponivel(livro.get_quantidade_disponivel()+qtd_pedida); 
+            // acervo.InserirLivroAcervo(livro);
+            acervo.AcrescentarQtdExemplares(isbn, qtd_pedida); //aq ja acrescenta a qtd exemplares total e a disponivel tbm pq e false
+            acervo.AcrescentarQtdTotal(qtd_pedida);
+            
             return;
             //lembrar de desabilitar botao no qt qnd isso acontecer 
         }
         else{ //n tinha ainda no acervo
             livro.set_quantidade_exemplares_total(qtd_pedida); //n teria qtd anterior(livro n existia ainda no acervo)
             livro.set_quantidade_disponivel(qtd_pedida); //n tem nenhum disp, ja q n existia, mas add e eles ficam disponiveis
-            acervo.InserirLivroAcervo(livro); 
+            acervo.InserirLivroAcervo(livro); //ja acrescenta a qtd no total tbm
             return;
         }
     }
     else if(pedidos_funcionario[indice_real].status != "Finalizado"){ //vai ser status encerrado aq
         int opcao = (std::rand()%5); //tem q exibir dps o motivo la no qt
-        pedidos_globais[indice_real].motivo_pedido_nao_concluido = get_motivos_pedido_nao_concluido()[opcao];
+        pedidos_globais[indice_global].motivo_pedido_nao_concluido = get_motivos_pedido_nao_concluido()[opcao];
         pedidos_funcionario[indice_real].motivo_pedido_nao_concluido = get_motivos_pedido_nao_concluido()[opcao]; //s public na struct ent n precisa d get p acessar dps tbm
         pedidos_funcionario[indice_real].status = "Encerrado"; //deu algm problema e n vai chegar os livros la, se quiser o motivo
         //tem q lembrar d desbilitar botao p usuario mexer nesse pedido dnv qnd for encerrado, vai poder so olhar o status e tals
@@ -157,6 +164,11 @@ const std::vector <SolicitacaoCompra>& Gerenciador_Pedidos::get_pedidos_globais(
     return pedidos_globais;
 }
 
+std::vector <SolicitacaoCompra>& Gerenciador_Pedidos::get_pedidos_globais_modificavel(){
+    return pedidos_globais;
+}
+
 const int Gerenciador_Pedidos::get_id_atual(){
     return id_atual;
 }
+

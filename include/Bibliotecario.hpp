@@ -6,7 +6,7 @@
 #define BIBLIOTECARIO_H
 #include "Funcionario_Premium.hpp"
 #include "Acervo_Livro.hpp"
-#include "Acervo_Pessoas.hpp"
+// #include "Acervo_Pessoas.hpp"
 #include <iostream>
 
 class Acervo_Pessoas;
@@ -28,13 +28,13 @@ class Bibliotecario: public Funcionario_Premium{
 
         /**
          * @brief Método para buscar usuário no sistema de acordo com seus dados
-         * @param id Identificador do usuário
-         * @param login Login(forma de acesso) do usuário
-         * @param nome Nome do usuário
-         * @param acervo_pessoas Acervo de pessoas(usuarios do sistema)
+         * @param id identificador do usuário
+         * @param login login(forma de acesso) do usuário
+         * @param nome nome do usuário
+         * @param acervo_pessoas acervo de pessoas(usuarios do sistema)
          * @return retorna um ponteiro p usuário, se tiver encontrado, se nao tiver deve retornar nullptr 
          */
-        const Usuario* buscar_usuario_sistema(int id, const std::string login, std::string nome, Acervo_Pessoas* acervo_pessoas);
+        const Usuario* buscar_usuario_sistema(int id, const std::string login, Acervo_Pessoas& acervo_pessoas, std::string nome="");
 
 
         /**
@@ -44,24 +44,26 @@ class Bibliotecario: public Funcionario_Premium{
          * @param acervo acervi de livros
          * @param pedidos_funcionario o vetor de pedidos do funcionario que fez o pedido
          */
-        void concluir_pedido(const int id_pedido, Livro& livro, Acervo_Livro& acervo, std::vector<SolicitacaoCompra>& pedidos_funcionairo);
+        void concluir_pedido(const int id_pedido, Livro& livro, Acervo_Livro& acervo, std::vector<SolicitacaoCompra>& pedidos_funcionario);
 
         /**
-         * @brief Adicionar livros ao acervo da biblioteca
-         * @param acervo Acervo de todos os livros da biblioteca
-         * @param livro Livro que deseja catalogar
+         * @brief Adicionar livros ao acervo da biblioteca se o pedido existir e 
+         * @param id_pedido id do pedido
+         * @param acervo acervo de todos os livros da biblioteca
+         * @param livro livro que deseja catalogar
+         * @param pedidos_funcionario vetor de pedidos funcionario
          */
         void catalogar_livro(int id_pedido, Acervo_Livro& acervo, Livro& livro, std::vector <SolicitacaoCompra>& pedidos_funcionario); 
         
         /**
          * @brief Método que salva o livro adicionado no banco de dados
-         * @param livro Livro que foi catalogado
+         * @param livro livro que foi catalogado
          */
         void salvar_registro_livro(const Livro& livro);
 
         /**
          * @brief Consulta o estoque do livro
-         * @param livro Livro que deseja conferir a quantidade em estoque
+         * @param livro livro que deseja conferir a quantidade em estoque
          * @return retorna a quantidade daquele livro no acervo
          */
         const int consultar_estoque_livro(Livro& livro, Acervo_Livro& acervo); 
@@ -72,7 +74,7 @@ class Bibliotecario: public Funcionario_Premium{
          * @param livro livro que ele devolveu
          * @param acervo acervo de livros(para remover livro, caso necessario)
          * @param estado_livro estado do livro(molhado, rasgado, amassado, inutilizavel)
-         * @param emprestimo emprestimo em que isto aconteceu
+         * @param emprestimo emprestimo que sera finalizado
          */
         void devolver_emprestimo(Usuario& usuario, Livro& livro, Acervo_Livro& acervo, std::string estado_livro, Emprestimo& emprestimo);
 
@@ -86,7 +88,9 @@ class Bibliotecario: public Funcionario_Premium{
          * @param acervo acervo de livros(para remover o exemplar emprestado, se estiver inutilizavel)
          * @param estado_livro estado do livro 
          */
-        void livro_danificado(std::string isbn, Usuario& usuario, Acervo_Livro& acervo, std::string estado_livro);
+        void livro_danificado(std::string isbn, Usuario& usuario, Acervo_Livro& acervo, std::string estado_livro, Emprestimo& emprestimo);
+
+        std::string exibir_dados() override;
 };
 
 

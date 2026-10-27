@@ -82,6 +82,10 @@ const std::vector<std::shared_ptr<Usuario>>& Livro::get_lista_espera(){
     return lista_espera;
 }
 
+std::vector<std::shared_ptr<Usuario>>& Livro::get_lista_espera_modificavel(){
+    return lista_espera;
+}
+
 void Livro::adicionar_usuario_lista_espera(std::shared_ptr<Usuario>& usuario){
     if(usuario!=nullptr){
         auto it = std::find(lista_espera.begin(), lista_espera.end(), usuario);

@@ -2,26 +2,36 @@
 #include "Gerenciador_Emprestimo.hpp"
 #include "Acervo_Pessoas.hpp"
 #include "Validador.hpp"
+#include <memory>
+#include <algorithm>
 
 Bibliotecario::Bibliotecario(int id, std::string login, std::string senha, std::string nome): 
 Funcionario_Premium(id,login,senha,nome){}
 
-void Bibliotecario::concluir_pedido(const int id_pedido, Livro& livro, Acervo_Livro& acervo, std::vector<SolicitacaoCompra>& pedidos_funcionairo){
-    Gerenciador_Pedidos::concluir_pedido(id_pedido, livro, acervo, pedidos_funcionairo);
+void Bibliotecario::concluir_pedido(const int id_pedido, Livro& livro, Acervo_Livro& acervo, 
+    std::vector<SolicitacaoCompra>& pedidos_funcionario){
+    Gerenciador_Pedidos::concluir_pedido(id_pedido, livro, acervo, pedidos_funcionario);
 }
 
 void Bibliotecario::catalogar_livro(int id_pedido, Acervo_Livro& acervo, Livro& livro, std::vector<SolicitacaoCompra>& pedidos_funcionario){
-    int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, Gerenciador_Pedidos::get_pedidos_globais());
-    if(Gerenciador_Pedidos::get_pedidos_globais()[indice_real].status != "Concluido"){
-        return; //tem q indicar falha ao tentar catalogar o livro
+    const auto& globais = Gerenciador_Pedidos::get_pedidos_globais();
+    int indice_global = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, globais);
+
+    if(indice_global == -1 || globais[indice_global].status != "Concluido"){
+        return; 
     }
-    
-    std::vector <SolicitacaoCompra> vetor_do_funcionario = Gerenciador_Pedidos::get_pedidos_globais()[indice_real].dono_pedido->get_pedidos_realizados();
-    concluir_pedido(id_pedido, livro, acervo, vetor_do_funcionario); //salva as mudancas nele bonitinho, ja altera qtd do acervo e ve se existe ;)
+
+    Funcionario_Premium* dono = globais[indice_global].dono_pedido;
+    if(dono == nullptr){
+        return;
+    }
+
+    std::vector<SolicitacaoCompra>& vetor_do_dono = dono->set_pedidos_realizados();
+    concluir_pedido(id_pedido, livro, acervo, vetor_do_dono);
 }
 
-const Usuario* Bibliotecario::buscar_usuario_sistema(int id, std::string login, std::string nome, Acervo_Pessoas* acervo_pessoas){
-    const Usuario* usuario_existe = acervo_pessoas->buscarUsuario(login, id);
+const Usuario* Bibliotecario::buscar_usuario_sistema(int id, std::string login, Acervo_Pessoas& acervo_pessoas, std::string nome){
+    const Usuario* usuario_existe = acervo_pessoas.buscarUsuario(login, id);
     if(usuario_existe == nullptr){
         return nullptr;
     }
@@ -37,56 +47,63 @@ const int Bibliotecario::consultar_estoque_livro(Livro& livro, Acervo_Livro& ace
     if(livro_existe == nullptr){
         return -1; //tem q indicar erro la pq livro n tava no acervo e n pode consultar o estoque
     }
-    return livro.get_quantidade_exemplares_total();
+    return livro_existe->get_quantidade_exemplares_total();
 }
 
-void Bibliotecario::devolver_emprestimo(Usuario& usuario, Livro& livro, Acervo_Livro& acervo, std::string estado_livro, Emprestimo& emprestimo){
+void Bibliotecario::devolver_emprestimo(Usuario& usuario, Livro& livro, Acervo_Livro& acervo, std::string estado_livro,
+     Emprestimo& emprestimo){
     Gerenciador_Emprestimo::devolver_emprestimo(emprestimo); //nesse devolver emprestimo tem q arrumar a qtd de livro disponiveis, 
     //devolver o livro p acervo tbm(alias, n tem um livros disponiveis gerais, ent talvez n precise, mas se for chamar o livro 
     //danificado la no emprestimo precisa d parametro p acervo tbm p conseguir remover o livro se estiver inutilizavel)
+    if(estado_livro != "Regular"){
+        livro_danificado(livro.get_ISBN(), usuario, acervo, estado_livro, emprestimo); //ele ja penaliza ou desativa a conta do usuario em questao
+    }
 }
 
 //o devolver emprestimo do bibliotecario chama o de emprestimo, ai o de emprestimo tem q chamar o livro danificado, 
 //la no devolver emprestimo tem q verificar se o livro esta na lista d livros do usuario ,da p pegar a lista assim: 
 //std::list <Livro> lista_usuario = usuario.get_Lista_Livros_Usuario();
 //colocar as opcoes de estado do livro como amassado, molhado, paginas faltando, inutilizavel, e aplicar penalidade d acordo c gravidade
-void Bibliotecario::livro_danificado(std::string isbn, Usuario& usuario, Acervo_Livro& acervo, std::string estado_livro){
+void Bibliotecario::livro_danificado(std::string isbn, Usuario& usuario, Acervo_Livro& acervo, std::string estado_livro, Emprestimo& emprestimo){
     if(Validador::is_texto_valido(estado_livro) ==  false){
         return; //indicar q o estado livro n esta valido
     }
-    // else if(Validador::validar_dados(titulo, autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total) == false){
-    //     return; //tem q indicar q dados livro tao invalidos. tem q verificar antes ent
-    // }
 
-    std::list <Livro> lista_usuario = usuario.get_Lista_Livros_Usuario();
-    
     const Livro* livro_existe = acervo.BuscarLivro(isbn);
-    
-    //talvez alguma forma d conferir se acervo ta valido tbm, mas n sei como ja q e instancia unica
 
 
-    if(estado_livro == "Amassado"){ //teria q ter como o usuario selecionar alguma opcao(um switch dentro d um do while p se errar ;-;)
-        // Emprestimo::criar_penalizacao(usuario); tem como fzr isso, ver se no Gerenciador ela n vai penalizar ele 2 vzs ao fzr isso aq
-        usuario.set_penalizado(true); //aplica penalizacao, mas como q tira? pode penalizar um usuario ja desativado?
-        //definir qnt tempo e informar isso p usuario
+    if(livro_existe != nullptr){ //!!!!!!!!!!!!!!!!!!!!!!!(tenho q verificar se o livro ta na lista do usuario ali)
+        if(estado_livro == "Amassado"){ //teria q ter como o usuario selecionar alguma opcao(um switch dentro d um do while p se errar ;-;)
+            // Emprestimo::criar_penalizacao(usuario); tem como fzr isso, ver se no Gerenciador ela n vai penalizar ele 2 vzs ao fzr isso aq
+            Gerenciador_Emprestimo::criar_penalizacao(usuario, emprestimo); //aplica penalizacao, mas como q tira? pode penalizar um usuario ja desativado?
+            //definir qnt tempo e informar isso p usuario
+        }
+        else if(estado_livro == "Molhado"){
+            Gerenciador_Emprestimo::criar_penalizacao(usuario, emprestimo);
+            //tempo maior q anterior um pouco
+        }
+        else if(estado_livro == "Paginas faltando"){
+            Gerenciador_Emprestimo::criar_penalizacao(usuario, emprestimo);
+            //um bom tempo, dependendo
+        }
+        else if(estado_livro == "Inutilizavel"){
+            // usuario.set_penalizado(true);
+            // const Livro* livro_existe = acervo.BuscarLivro(livro.get_ISBN());
+            acervo.DiminuirQtdExemplares(isbn, 1); //remove um livro do acervo, se puder pegar mais de um livro emprestado teria q ser um por vez ;-;
+            acervo.DiminuirQtdTotal(1); //aq altera a qtd do livro disponivel e a qtd exemplares individual dele
+            usuario.set_conta_ativa(false); //desativa a conta dele pq estragou o livro td
+            // livro.set_quantidade_exemplares_total(livro.get_quantidade_exemplares_total()-1);
+            // livro.set_quantidade_disponivel(livro.get_quantidade_disponivel()-1); 
+            // acervo.InserirLivroAcervo(livro);
+            //talvez remover o usuario da biblioteca? ja q ele fez eu remover um livro.. 
+            //se for, tem q setar a atividade da conta da pessoa la 
+        }
     }
-    else if(estado_livro == "Molhado"){
-        usuario.set_penalizado(true);
-        //tempo maior q anterior um pouco
-    }
-    else if(estado_livro == "Paginas faltando"){
-        usuario.set_penalizado(true);
-        //um bom tempo, dependendo
-    }
-    else if(estado_livro == "Inutilizavel"){
-        usuario.set_penalizado(true);
-        // const Livro* livro_existe = acervo.BuscarLivro(livro.get_ISBN());
-        acervo.DiminuirQtdExemplares(1); //remove um livro do acervo, se puder pegar mais de um livro emprestado teria q ser um por vez ;-;
-        livro.set_quantidade_exemplares_total(livro.get_quantidade_exemplares_total()-1);
-        livro.set_quantidade_disponivel(livro.get_quantidade_disponivel()-1); 
-        // acervo.InserirLivroAcervo(livro);
-        //talvez remover o usuario da biblioteca? ja q ele fez eu remover um livro.. 
-    }
+}
+
+std::string Bibliotecario::exibir_dados(){
+    return "Nome: " + this->get_nome() + "\nId: " + std::to_string(this->get_id()) + "\nQuantidade pedidos realizados: " 
+    + std::to_string(this->get_pedidos_realizados().size());
 }
 
 /*
@@ -125,4 +142,22 @@ o q eu fiz p consertar os includes errados la:
 -no devolver livro emprestado acho q tem q verificar se o emprestimo antes tava ativo e se existia, e sobre a parte de 
 livro danificado? tira?
 -o acervo pessoas n deve remover o usuario dele, deve apenas desativar a conta usando o set_conta_ativa(), 
- */
+
+//dia 22/10:
+-no emprestimo da leticia, ela ta alterando a qtd do livro diretamente, mas isso n alteraria la no acervo, teria q chamar a funcao
+de buscar livro no acervo(p conferir se o livro ta no acervo msm, e se n tiver retornado nullptr tem q chamar a funcao q eu
+adicionei la p AcrescentarQtdIndividual, ai passa a qtd(1 no caso) p devolver o livro(essa funcao msm ja altera la a qtd 
+exemplares total daquele livro e acerta tbm a qtd de livros disponivel))
+-se em usuario o arthur puder criar um metodo q procuraria se o livro informado ta na lista d livros do usuario, ficaria mais 
+simples dps. acho q poderia ficar no validador, talvez?
+
+dia 23/10:
+-em acervo pessoas preciso q tenha como acessar os vetores la d alunos(extintos ne, vai mudar p usuarios), professores, 
+bibliotecarios, ou ent ter a qtd de usuarios no acervo, e isso implicaria q teria q ter algm metodo p remover dessa qtd os 
+usuarios q tao c a conta desativada, se n ficaria um numero q so cresce e n faria mto sentido pq os usuarios q tao c conta 
+desativada temos q fingir q eles n existem. -> 
+talvez, qnd desativar a conta d algm, ao fazer login, a pessoa tem q receber alguma notificacao falando q a conta dela foi 
+desativada, acho q a funcao de criar penalizacao da leticia ja pd calcular o tempo dessa penalizacao, talvez teria q receber um 
+parametro do motivo, q teria as opcoes de: atraso(n devolveu a tempo), e as de livro danificado ali, e dependendo da gravidade 
+determinar qnt tempo o usuario ficaria penalizado 
+*/
