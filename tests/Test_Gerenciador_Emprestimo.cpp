@@ -82,7 +82,7 @@ TEST_CASE("Testando a função que renova empréstimo"){
             Gerenciador_Emprestimo::renovar_emprestimo(it->second);
             int id2 = Gerenciador_Emprestimo::renovar_emprestimo(it->second);
         
-            CHECK((id2 != 0) && (id2 != -1) && (id1 != id2));
+            CHECK(((id2 != 0) && (id2 != -1) && (id1 != id2)));
         }
     }SUBCASE("Há pedido de renovação de empréstimo, mas não há unidades disponíveis do exemplar"){
         std::shared_ptr<Usuario> a1 = std::make_shared<Usuario> (10, "2026000001", "senha", "Maria");

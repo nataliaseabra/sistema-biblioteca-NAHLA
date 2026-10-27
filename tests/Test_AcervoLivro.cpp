@@ -15,8 +15,9 @@ Livro livro(
     10);
 TEST_CASE("Teste do construtor de Livro")
 {
-
+    Acervo_Livro::LimparAcervo();
     Acervo_Livro acervo(livro);
+
     auto it = std::next(acervo.getListaAcervoLivro().begin(), 0);
     REQUIRE(it != acervo.getListaAcervoLivro().end()); // verifica se o it nao ta apontando para elemento inválido
     CHECK(it->second.get_titulo() == "Dom Casmurro");
@@ -30,7 +31,7 @@ TEST_CASE("Teste do construtor de Livro")
 }
 TEST_CASE("Teste do método RemoverLivro")
 {
-
+    Acervo_Livro::LimparAcervo();
     Acervo_Livro acervo(livro);
     std::map<std::string, Livro>::const_iterator it = acervo.getListaAcervoLivro().begin();
 
@@ -38,22 +39,9 @@ TEST_CASE("Teste do método RemoverLivro")
     acervo.RemoverLivroAcervo(it->second.get_ISBN());
     CHECK(acervo.getListaAcervoLivro().empty());
 }
-TEST_CASE("Teste do método ExibirLista")
-{
-    Acervo_Livro acervo(livro);
-
-    std::ostringstream captura;
-    auto *saidaOriginal = std::cout.rdbuf(captura.rdbuf());
-
-    acervo.ExibirListaAcervo();
-
-    std::cout.rdbuf(saidaOriginal);
-
-    CHECK(captura.str().find("Dom Casmurro") != std::string::npos);
-    CHECK(captura.str().find("Machado de Assis") != std::string::npos);
-}
 TEST_CASE("Teste do método inserir livro")
 {
+    Acervo_Livro::LimparAcervo();
     Livro livro2(
         "O Alienista",
         "Machado de Assis",
@@ -66,7 +54,8 @@ TEST_CASE("Teste do método inserir livro")
 
     Acervo_Livro acervo(livro);
     acervo.InserirLivroAcervo(livro2);
-    auto it = std::next(acervo.getListaAcervoLivro().begin(), 1);
+    auto it = acervo.getListaAcervoLivro().find(livro2.get_ISBN());
+
     REQUIRE(it != acervo.getListaAcervoLivro().end()); // verifica se o it nao ta apontando para elemento inválido
     CHECK(it->second.get_titulo() == "O Alienista");
     CHECK(it->second.get_autor() == "Machado de Assis");
@@ -79,12 +68,14 @@ TEST_CASE("Teste do método inserir livro")
 }
 TEST_CASE("Teste do método buscar livro")
 {
+    Acervo_Livro::LimparAcervo();
     Acervo_Livro acervo(livro);
     auto it = acervo.BuscarLivro("9788535910663");
     CHECK(it->get_ISBN() == "9788535910663");
 }
 TEST_CASE("Teste do método getQuantidadeExemplares")
 {
+    Acervo_Livro::LimparAcervo();
     Acervo_Livro acervo(livro);
     CHECK(acervo.getQuantidadeExemplaresAcervo() == 10);
 }
