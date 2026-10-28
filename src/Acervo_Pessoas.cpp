@@ -20,7 +20,7 @@ Acervo_Pessoas::Acervo_Pessoas(Usuario &usuario) {
         }
     } else if (id == 12) {
         Professor* p = dynamic_cast<Professor*>(&usuario);
-        if(b != nullptr){
+        if(p != nullptr){
             professores.emplace(login, *p);
         }
     } else if (id == 10 || id == 11) {

@@ -1,5 +1,6 @@
 #include "Acervo_Livro.hpp"
 int Acervo_Livro::QuantidadeExemplaresAcervo = 0;
+std::map<std::string, Livro> Acervo_Livro::ListaAcervoLivros;
 Acervo_Livro::Acervo_Livro(Livro &livro)
 {
     auto resultado = Acervo_Livro::ListaAcervoLivros.insert({livro.get_ISBN(), livro});

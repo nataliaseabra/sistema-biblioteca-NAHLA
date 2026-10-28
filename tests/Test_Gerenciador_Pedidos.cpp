@@ -6,12 +6,8 @@
 class FP_TESTE : public Funcionario_Premium{
     public:
         FP_TESTE(int id, std::string login, std::string senha, std::string nome) : Funcionario_Premium(id, login, senha, nome) {}
-
-        int get_limite_dias() override {
-            return 1;
-        }
-        int get_limite_obras() override{
-            return 4;
+        std::string exibir_dados() override{ 
+            return "teste"; 
         }
 };
 
@@ -20,7 +16,14 @@ TEST_CASE("Testando obter indice pelo id"){
     SUBCASE("Indice valido"){
         int id_pedido_atual = Gerenciador_Pedidos::get_id_atual();
         int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido_atual, Gerenciador_Pedidos::get_pedidos_globais());
-        CHECK(id_pedido_atual == indice_real); //qnd ta c indice 0 e ainda n tem elems no vetor d pedidos globais os 2 sao 0(iguais)
+        CHECK(indice_real == -1); //qnd ta vazio n tem indice
+        FP_TESTE funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy"); 
+        Livro l1("tituloy", "autory", "paisy", "editoray", 1900, "666.6", "1234567891234", 10);
+        REQUIRE(Validador::validar_dados(l1, 14, 20) == true);
+        int id_pedido = Gerenciador_Pedidos::solicitar_compra_de_livros(l1, 14, 20, funcionarioy.set_pedidos_realizados(), &funcionarioy);
+        indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, funcionarioy.get_pedidos_realizados());
+        CHECK(id_pedido == 1);
+        CHECK(indice_real == 0);
     }
     
     SUBCASE("Indice invalido"){//indice invalido
@@ -30,8 +33,8 @@ TEST_CASE("Testando obter indice pelo id"){
 }
 
 TEST_CASE("Testando os getters de Gerenciador de Pedidos"){
-    CHECK(Gerenciador_Pedidos::get_id_atual() == 0);
-    CHECK(Gerenciador_Pedidos::get_pedidos_globais().empty() == true);
+    CHECK(Gerenciador_Pedidos::get_id_atual() == 1); //acumula ;-;
+    CHECK(Gerenciador_Pedidos::get_pedidos_globais().empty() == false);
     CHECK(Gerenciador_Pedidos::get_motivos_pedido_recusado().empty() == false);
     CHECK(Gerenciador_Pedidos::get_motivos_pedido_nao_concluido().empty() == false);
 }
@@ -44,14 +47,15 @@ TEST_CASE("Testando metodo solicitar_compra_de_livros"){
     int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, funcionarioy.get_pedidos_realizados());
 
     SUBCASE("Todos dados validos"){
+        int indice_global = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, Gerenciador_Pedidos::get_pedidos_globais());
         CHECK(funcionarioy.get_pedidos_realizados().size() > 0); //ver se add corretamente o livro na lista do funcionario
-        CHECK(Gerenciador_Pedidos::get_pedidos_globais()[indice_real].dono_pedido == &funcionarioy); 
-        CHECK(funcionarioy.get_pedidos_realizados()[indice_real].id_pedido == 1);
-        CHECK(Gerenciador_Pedidos::get_pedidos_globais()[indice_real].id_pedido == 1);
+        CHECK(Gerenciador_Pedidos::get_pedidos_globais()[indice_global].dono_pedido == &funcionarioy); 
+        CHECK(funcionarioy.get_pedidos_realizados()[indice_real].id_pedido == 2); //acumula
+        CHECK(Gerenciador_Pedidos::get_pedidos_globais()[indice_global].id_pedido == 2);
         CHECK(funcionarioy.get_pedidos_realizados()[indice_real].quantidade == 20);
-        CHECK(Gerenciador_Pedidos::get_pedidos_globais()[indice_real].quantidade == 20);
+        CHECK(Gerenciador_Pedidos::get_pedidos_globais()[indice_global].quantidade == 20);
         CHECK(funcionarioy.get_pedidos_realizados()[indice_real].status == "Pendente"); 
-        CHECK(Gerenciador_Pedidos::get_pedidos_globais()[indice_real].status == "Pendente");
+        CHECK(Gerenciador_Pedidos::get_pedidos_globais()[indice_global].status == "Pendente");
     }
 
     SUBCASE("Dono pedido invalido"){ //acho q n tem como testar se o vetor e valido, pq ele pd ser vazio no 1o caso la? 
@@ -68,9 +72,10 @@ TEST_CASE("Testando metodo gerar status pedido"){
 
     SUBCASE("Id valido"){
         bool valido = Validador::is_id_pedido_valido(id_pedido, funcionarioy.get_pedidos_realizados());
+        CHECK(valido == true);
         Gerenciador_Pedidos::gerar_status_pedido(id_pedido, funcionarioy.set_pedidos_realizados());
         std::string status = funcionarioy.get_pedidos_realizados()[indice_real].status;
-        CHECK(status == "Aprovado" || status == "Recusado");
+        CHECK((status == "Aprovado" || status == "Recusado"));
 
         //tentar chamar dnv p gerar status pedido
         Gerenciador_Pedidos::gerar_status_pedido(id_pedido, funcionarioy.set_pedidos_realizados());
@@ -91,6 +96,7 @@ TEST_CASE("Testando metodo atualizar status pedido"){
     int id_pedido = Gerenciador_Pedidos::solicitar_compra_de_livros(l1, 14, 20, funcionarioy.set_pedidos_realizados(), &funcionarioy);
     int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, funcionarioy.get_pedidos_realizados());
     bool valido = Validador::is_id_pedido_valido(id_pedido, funcionarioy.get_pedidos_realizados());
+    CHECK(valido == true);
     Gerenciador_Pedidos::gerar_status_pedido(id_pedido, funcionarioy.set_pedidos_realizados());
     std::string status_gerado = funcionarioy.get_pedidos_realizados()[indice_real].status;
 
@@ -99,7 +105,7 @@ TEST_CASE("Testando metodo atualizar status pedido"){
             //funcionou e pedido tinha sido aprovado antes
             Gerenciador_Pedidos::atualizar_status_pedido(id_pedido, "Concluido", funcionarioy.set_pedidos_realizados());
             std::string status = funcionarioy.get_pedidos_realizados()[indice_real].status;
-            CHECK(status == "Concluido" || status == "Encerrado");
+            CHECK((status == "Concluido" || status == "Encerrado"));
 
             //tentar chamar dnv p atualizar status
             if(status == "Concluido"){ //retornou nada la
@@ -127,6 +133,7 @@ TEST_CASE("Testando metodo atualizar status pedido"){
         size_t tamanho_antes = funcionarioy.get_pedidos_realizados().size();
         Gerenciador_Pedidos::atualizar_status_pedido(10, "Encerrado", funcionarioy.set_pedidos_realizados());
         size_t tamanho_depois = funcionarioy.get_pedidos_realizados().size();
+        CHECK(tamanho_antes == tamanho_depois); 
     }
 }
 
@@ -138,6 +145,7 @@ TEST_CASE("Testando metodo concluir pedido"){
     int id_pedido = Gerenciador_Pedidos::solicitar_compra_de_livros(l1, 14, 20, funcionarioy.set_pedidos_realizados(), &funcionarioy);
     int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, funcionarioy.get_pedidos_realizados());
     bool valido = Validador::is_id_pedido_valido(id_pedido, funcionarioy.get_pedidos_realizados());
+    CHECK(valido == true);
     // Gerenciador_Pedidos::gerar_status_pedido(id_pedido, funcionarioy.set_pedidos_realizados());
     SUBCASE("Status pedido foi aprovado e depois concluido"){
         //forcar ser aprovado
@@ -158,7 +166,7 @@ TEST_CASE("Testando metodo concluir pedido"){
 
         CHECK(funcionarioy.get_pedidos_realizados()[indice_real].status == "Encerrado");
         CHECK(funcionarioy.get_pedidos_realizados()[indice_real].motivo_pedido_nao_concluido.empty() == false);
-        CHECK(acervo.getListaAcervoLivro().size() == 1);
+        CHECK(acervo.getListaAcervoLivro().size() == 2);
     }
     SUBCASE("Status pedido foi recusado, deve apenas alterar para finalizar"){
         funcionarioy.set_pedidos_realizados()[indice_real].status = "Recusado";
@@ -168,6 +176,6 @@ TEST_CASE("Testando metodo concluir pedido"){
 
         CHECK(funcionarioy.get_pedidos_realizados()[indice_real].status == "Finalizado");
         CHECK(funcionarioy.get_pedidos_realizados()[indice_real].motivo_pedido_recusado.empty() == false);
-        CHECK(acervo.getListaAcervoLivro().size() == 1); //so o livro inical
+        CHECK(acervo.getListaAcervoLivro().size() == 2); //so o livro inical
     }
 }

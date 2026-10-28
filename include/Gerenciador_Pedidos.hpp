@@ -6,6 +6,7 @@
  */
 
 #include "Livro.hpp"
+#include "Acervo_Livro.hpp"
 
 class Funcionario_Premium; //forward declaration
 
@@ -27,7 +28,7 @@ struct SolicitacaoCompra{
 /**
  * @brief Construtor de solicitacao compra
  */
-SolicitacaoCompra(Livro& livro, int quantidade, int idpedido, double preco_unidade): //@fzr esse id pedido mandado ser o size+1 d pedidosrealizados la
+SolicitacaoCompra(Livro& livro, int quantidade, int idpedido, double preco_unidade): 
 id_pedido(idpedido), livro(livro), quantidade(quantidade), preco_total(quantidade*preco_unidade), 
     status("Pendente"){};
 };
@@ -76,7 +77,7 @@ class Gerenciador_Pedidos{
          * @param acervo acervo de livros para poder adicionar o livro, caso seja dado como concluido o pedido 
          * @param pedidos_funcionario vetor de pedidos do funcionario
          */
-        static void concluir_pedido(const int id_pedido, Livro& livro, Acervo_Livro& acervo, std::vector<SolicitacaoCompra>& pedidos_funcionairo);
+        static void concluir_pedido(const int id_pedido, Livro& livro, Acervo_Livro& acervo, std::vector<SolicitacaoCompra>& pedidos_funcionario);
 
         /**
          * @brief Obter o indice de acordo com o id
@@ -103,11 +104,17 @@ class Gerenciador_Pedidos{
          */
         static const std::vector <SolicitacaoCompra>& get_pedidos_globais();
 
+         /**
+         * @brief Get do vetor de pedidos globais modificavel
+         * @return retorna o vetor de pedidos globais modificavel
+         */
+        static std::vector <SolicitacaoCompra>& get_pedidos_globais_modificavel();
+
         /**
          * @brief Get do id atual do vetor de pedidos globais
          * @return retorna o id do pedido global atual
          */
-        static const int get_id_atual();
+        static int get_id_atual();
 
 };
 

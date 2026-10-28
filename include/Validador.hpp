@@ -3,8 +3,6 @@
 #include "Acervo_Livro.hpp"
 #include "Acervo_Pessoas.hpp"
 #include "Gerenciador_Emprestimo.hpp"
-// #include "Funcionario.hpp"
-// #include "Usuario.hpp"
 #include "Gerenciador_Pedidos.hpp"
 #include <iostream>
 

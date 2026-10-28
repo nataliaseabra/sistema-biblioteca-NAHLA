@@ -23,9 +23,9 @@ class Livro{
         std::string autor; ///< Autor da obra
         std::string pais; ///< Pais de emissão do livro
         std::string editora; ///< Editora do livro
+        int ano; ///< Ano de publicação do livro
         std::string CDD; ///< CDD do livro(sistema de endereçamento do livro por assunto)
         std::string ISBN; ///< ISBN do livro(é identificador único de busca)
-        int ano; ///< Ano de publicação do livro
         int quantidade_exemplares_total; ///< Quantidade total daquele exemplar
         int quantidade_disponivel; ///< Quantidade desse exemplar que estão disponíveis
         double preco_unitario; ///< Preço de um exemplar do livro
@@ -44,8 +44,6 @@ class Livro{
          * @param ISBN ISBN do livro
          * @param quantidade_exemplares_total Quantidade total daquele exemplar
          */
-
-         
         Livro(std::string titulo, std::string autor, std::string pais, std::string editora, int ano, std::string CDD, 
             std::string ISBN, int quantidade_exemplares_total);
         /**
@@ -131,6 +129,12 @@ class Livro{
          * @return retorna o vetor da lista de espera dos usuarios que desejam reservar esse livro 
          */
         const std::vector<std::shared_ptr<Usuario>>& get_lista_espera();
+
+        /**
+         * @brief Metodo nao constante para obter a lista de espera do livro
+         * @return retorna o vetor da lista de espera dos usuarios para aquele livro
+         */
+        std::vector<std::shared_ptr<Usuario>>& get_lista_espera_modificavel();
 
         /** 
          * @brief Metodo para adicionar um usuario na lista de espera do livro

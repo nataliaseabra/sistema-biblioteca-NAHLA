@@ -4,14 +4,11 @@
 class FP_TESTE : public Funcionario_Premium{
     public:
         FP_TESTE(int id, std::string login, std::string senha, std::string nome) : Funcionario_Premium(id, login, senha, nome) {}
-
-        int get_limite_dias() override {
-            return 2;
-        }
-        int get_limite_obras() override{
-            return 8;
+        std::string exibir_dados() override {
+            return "teste"; 
         }
 };
+
 
 TEST_CASE("Testando remover espacos"){
     CHECK(Validador::remover_espacos("              abc      ") == "abc"); //so remove os espacos das beiradas
@@ -47,6 +44,7 @@ TEST_CASE("Testando se metodo validacao do id pedido e valido"){
 
         //se n estiver vazio mas id ainda for invalido
         int id_pedido = funcionariob.solicitar_compra_de_livros(l, 20, 10, funcionariob);
+        CHECK(id_pedido == 2); //pq e static e no d cima ja criou 1
         CHECK(Validador::is_id_pedido_valido(5, funcionariob.get_pedidos_realizados()) == false);
     }
 }
