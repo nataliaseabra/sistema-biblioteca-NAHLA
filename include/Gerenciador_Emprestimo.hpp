@@ -61,6 +61,13 @@ class Gerenciador_Emprestimo{
     static int pegar_livro_emprestado(std::shared_ptr<Usuario>& usuario, Livro& livro);
 
     /**
+     * @brief Realiza a busca de empréstimo por meio de seu id.
+     * @param id O id em questão cujo empréstimo deseja-se encontrar.
+     * @return Um ponteiro do empréstimo encontrado (se não encontrá-lo retorna-se nullptr).
+     */
+    static Emprestimo* buscar_emprestimo(int id);
+
+    /**
      * @brief Realiza o processo de renovação de um empréstimo.
      * @param emprestimo O empréstimo que está sendo renovado
      * @return Retorna o ID do novo empréstimo realizado ( > 0), ou retorna (0) se o livro não está disponível
@@ -86,7 +93,7 @@ class Gerenciador_Emprestimo{
     /**
      * @brief Checa se o livro está reservado previamente.
      * @param livro O livro cujo estado de reserva deve ser checado.
-     * @return O estado da lista de espera, se está vazia (true) ou não (false).
+     * @return O estado da lista de espera, se está livre (true) ou não (false).
      */
     static bool lista_espera_livro_livre(Livro& livro);
 
@@ -141,9 +148,11 @@ class Gerenciador_Emprestimo{
     /**
      * @brief Função que garante o andamento da lista de espera do livro,
      *  e que chama o próximo usuário da lista para realizar seu empréstimo.
-     * @param emprestimo O empréstimo anterior ao que vai ser criado
+     * @param emprestimo O empréstimo anterior ao que possivelmente vai ser criado.
+     * @return Retorna o ID do novo empréstimo caso ele seja realizado (> 0) e 
+     * retorna -1 caso não haja empréstimos a serem feitos para esse determinado livro.
      */
-    static void chamar_proximo_emprestimo(Emprestimo& emprestimo);
+    static int chamar_proximo_emprestimo(Emprestimo& emprestimo);
 };
 
 #endif
