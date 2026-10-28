@@ -47,45 +47,45 @@ class Usuario {
          * @brief Obtém o login do usuário.
          * @return Login do usuário.
          */
-        std::string get_login();
+        std::string get_login() const;
 
          /**
          * @brief Obtém o id de usuário
          * @return id do usuario.
          */
 
-        int get_id();
+        int get_id() const;
 
         /**
          * @brief muda a senha do usuário.
          * @param senha nova senha do usuário
          */
 
-        void set_senha(std::string senha);
+        void set_senha(std::string senha) const;
 
         /**
          * @brief retorna a senha do usuário.
          * @return senha do usuário
          */
 
-        std::string get_senha();
+        std::string get_senha() const;
 
         /**
          * @brief Retorna o nome do usuário.
          * @return nome do usuário.
          */
-        std::string get_nome();
+        std::string get_nome() const;
         /**
          * @brief Obtém a a lista de livros do usuário.
          * @return lista de livros do usuario.
          */
-        const std::list<Livro>& get_Lista_Livros_Usuario();
+        const std::list<Livro>& get_Lista_Livros_Usuario() const;
 
         /**
          * @brief Verifica se o usuário está penalizado.
          * @return true se o usuário estiver penalizado, false caso contrário.
          */
-        bool is_penalizado();
+        bool is_penalizado() const;
 
         /**
          * @brief Insere um livro na lista de livros do usuario.
@@ -103,7 +103,7 @@ class Usuario {
          * @brief Verifica se a conta do usuário está ativa.
          * @return true se a conta está ativa, false caso contrário.
          */
-        bool is_ativo();
+        bool is_ativo() const;
 
         /**
          * @brief Muda o status ativo da conta.
@@ -115,13 +115,13 @@ class Usuario {
          * @brief função  para definir o limite dias que o usuário pode possuir.
          * @return o limite de dias em inteiros.
          */
-        int get_limite_dias();
+        int get_limite_dias() const;
 
         /**
          * @brief função para definir o limite de livros que o usuário pode possuir.
          * @return o limite de obras em inteiros.
          */
-        int get_limite_obras();
+        int get_limite_obras() const;
 
         /**
          * @brief Destrutor virtual da classe usuario
