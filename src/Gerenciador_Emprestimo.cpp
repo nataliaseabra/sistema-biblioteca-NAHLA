@@ -84,7 +84,7 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
 bool Gerenciador_Emprestimo::deseja_entrar_lista_espera(std::shared_ptr<Usuario>& usuario, Livro& livro){
     // std::cout << "Não há unidades em estoque do livro " << livro.get_titulo() <<
     // " disponíveis. Deseja entrar para a lista de espera?" << std::endl;
-    // //implementar conforme for compatíve
+    // //implementar conforme for compatível
     //por enquanto retorna true
     return true;
     
@@ -137,7 +137,7 @@ bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo){
         gerar_data_hoje(emprestimo);
 
         if(checar_atraso(emprestimo)){
-            criar_penalizacao(emprestimo.usuario, emprestimo);
+            criar_penalizacao(*emprestimo.usuario, emprestimo);
             emprestimo.ativo = false;
             return true;
         }else{
@@ -204,8 +204,8 @@ bool Gerenciador_Emprestimo::status_emprestimo(Emprestimo& emprestimo){
     return emprestimo.ativo;
 }
 
-void Gerenciador_Emprestimo::criar_penalizacao(std::shared_ptr<Usuario>& usuario, Emprestimo& emprestimo){
-    usuario->set_penalizado(true);
+void Gerenciador_Emprestimo::criar_penalizacao(Usuario& usuario, Emprestimo& emprestimo){
+    usuario.set_penalizado(true);
     // if(checar_atraso(emprestimo)){
     //     std::chrono::duration atraso = emprestimo.data_Devolucao_Real - emprestimo.data_Devolucao;
     //     /*estudar como implementar a parte da função que determina (em caso de atraso) que o usuário 

@@ -18,7 +18,7 @@ TEST_CASE("Testando função que permite o empréstimo para usuário penalizado 
     }
     SUBCASE("Usuario penalizado: não pode pegar empréstimo"){
         Emprestimo emprestimo;
-        Gerenciador_Emprestimo::criar_penalizacao(a1, emprestimo);
+        Gerenciador_Emprestimo::criar_penalizacao(*a1, emprestimo);
         CHECK(Gerenciador_Emprestimo::permitir_emprestimo(a1) == false);
     }
 }
@@ -42,7 +42,7 @@ TEST_CASE("Testando função que realiza o ato de pegar o empréstimo para o usu
     }
     SUBCASE("Testando quando usuário tenta pegar um livro emprestado, mas o usuário está penalizado"){
         Emprestimo emprestimo;
-        Gerenciador_Emprestimo::criar_penalizacao(a1, emprestimo);
+        Gerenciador_Emprestimo::criar_penalizacao(*a1, emprestimo);
         CHECK(Gerenciador_Emprestimo::pegar_livro_emprestado(a1, l1) == -1);
     }
     SUBCASE("Testando a função com usuários com limite de 7 livros"){
@@ -118,7 +118,7 @@ TEST_CASE("Testando a função que renova empréstimo"){
 TEST_CASE("Testando a função que penaliza um usuário"){
     std::shared_ptr<Usuario> a1 = std::make_shared<Usuario> (11, "2026000001", "senha", "Joao");
     Emprestimo emprestimo;
-    Gerenciador_Emprestimo::criar_penalizacao(a1, emprestimo);
+    Gerenciador_Emprestimo::criar_penalizacao(*a1, emprestimo);
     CHECK(a1->is_penalizado() == true);
 }
 
@@ -203,7 +203,7 @@ TEST_CASE("Testando função que insere o usuário na lista de espera"){
 
     SUBCASE("Usuário deseja entrar na lista de espera, porém está penalizado"){
         Emprestimo emprestimo;
-        Gerenciador_Emprestimo::criar_penalizacao(a1, emprestimo);
+        Gerenciador_Emprestimo::criar_penalizacao(*a1, emprestimo);
         int lista1 = static_cast<int>(l1.get_lista_espera().size());
 
         Gerenciador_Emprestimo::entrar_lista_espera(a1, l2);

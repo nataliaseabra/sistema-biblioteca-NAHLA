@@ -136,7 +136,7 @@ class Gerenciador_Emprestimo{
      * @param emprestimo Usa o empréstimo para certificar de que (em caso de atraso) o usuário permaneça sem poder 
      * realizar empréstimos por um intervalo tempo igual ao intervalo de tempo do atraso. 
      */
-    static void criar_penalizacao(std::shared_ptr<Usuario>& usuario, Emprestimo& emprestimo);
+    static void criar_penalizacao(Usuario& usuario, Emprestimo& emprestimo);
 
     /**
      * @brief Função que garante o andamento da lista de espera do livro,
