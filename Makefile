@@ -107,7 +107,7 @@ $(EXECUTAVEL): $(OBJETOS_NORMAIS) $(RAYLIB_LIB)
 ## ==========================
 .PHONY: relatorio
 relatorio: 
-	gcovr -r . --html --html-details -o relatorio.html
+	gcovr -r . --html --html-details -o relatorio.html --exclude '.*doctest\.h'
 ## ==========================
 ## DIRETORIO TESTES
 ## ==========================
