@@ -279,7 +279,6 @@ teste-Validador: $(BUILD_DIR)/Test_Validador
 
 clean:
 	rm -f $(BUILD_DIR)/*
-	rm -f $(BUILD_DIR)/.??*
 	rm -f $(EXECUTAVEL)
 	rm -f relatorio*
 	find . -type f \( \
