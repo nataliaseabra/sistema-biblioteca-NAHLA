@@ -1,16 +1,16 @@
 # ==========================
 # CONFIGURACOES C++
 # ==========================
-RAYLIB_DIR = raylib
-RAYGUI_DIR = raygui
-RAYLIB_LIB = $(RAYLIB_DIR)/src/libraylib.a
+RAYLIB_DIR = lib/raylib
+RAYGUI_DIR = lib
+RAYLIB_LIB = $(RAYLIB_DIR)/lib/libraylib.a
 
 CXX = g++
 CXXFLAGS = -std=c++11 -Wall -Wextra -fPIC \
            -I$(INCLUDE_DIR) \
            -I$(BUILD_DIR) \
-           -I$(RAYLIB_DIR)/src \
-           -I$(RAYGUI_DIR)/src
+           -I$(RAYLIB_DIR)/include \
+           -I$(RAYGUI_DIR)
 
 DFLAGS = -MMD -MP
 # -fPIC flag para que ele possa carregas as bibliotecas do qt em diferentes regiões da memória.
@@ -39,6 +39,7 @@ BUILD_DIR = build
 # =========================
 # ALVOS
 # =========================
+.DEFAULT_GOAL := all
 all: dependencias
 	$(MAKE) $(EXECUTAVEL)
 #garante q vai chamar o executavel somente dps de baixar as dependencias
@@ -50,37 +51,37 @@ build:
 # ===========================
 # OBJETOS C++
 # ===========================
-$(BUILD_DIR)/main.o: $(SRC_DIR)/main.cpp | build
+$(BUILD_DIR)/main.o: $(SRC_DIR)/main.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SRC_DIR)/main.cpp -o $(BUILD_DIR)/main.o
 
-$(BUILD_DIR)/Acervo_Livro.o: $(SRC_DIR)/Acervo_Livro.cpp | build
+$(BUILD_DIR)/Acervo_Livro.o: $(SRC_DIR)/Acervo_Livro.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SRC_DIR)/Acervo_Livro.cpp -o $(BUILD_DIR)/Acervo_Livro.o
 
-$(BUILD_DIR)/Acervo_Pessoas.o: $(SRC_DIR)/Acervo_Pessoas.cpp | build
+$(BUILD_DIR)/Acervo_Pessoas.o: $(SRC_DIR)/Acervo_Pessoas.cpp
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SRC_DIR)/Acervo_Pessoas.cpp -o $(BUILD_DIR)/Acervo_Pessoas.o
 
-$(BUILD_DIR)/Bibliotecario.o: $(SRC_DIR)/Bibliotecario.cpp | build
+$(BUILD_DIR)/Bibliotecario.o: $(SRC_DIR)/Bibliotecario.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SRC_DIR)/Bibliotecario.cpp -o $(BUILD_DIR)/Bibliotecario.o
 
-$(BUILD_DIR)/Funcionario_Premium.o: $(SRC_DIR)/Funcionario_Premium.cpp | build
+$(BUILD_DIR)/Funcionario_Premium.o: $(SRC_DIR)/Funcionario_Premium.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SRC_DIR)/Funcionario_Premium.cpp -o $(BUILD_DIR)/Funcionario_Premium.o
 
-$(BUILD_DIR)/Gerenciador_Emprestimo.o: $(SRC_DIR)/Gerenciador_Emprestimo.cpp | build
+$(BUILD_DIR)/Gerenciador_Emprestimo.o: $(SRC_DIR)/Gerenciador_Emprestimo.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SRC_DIR)/Gerenciador_Emprestimo.cpp -o $(BUILD_DIR)/Gerenciador_Emprestimo.o
 
-$(BUILD_DIR)/Gerenciador_Pedidos.o: $(SRC_DIR)/Gerenciador_Pedidos.cpp | build
+$(BUILD_DIR)/Gerenciador_Pedidos.o: $(SRC_DIR)/Gerenciador_Pedidos.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SRC_DIR)/Gerenciador_Pedidos.cpp -o $(BUILD_DIR)/Gerenciador_Pedidos.o
 
-$(BUILD_DIR)/Livro.o: $(SRC_DIR)/Livro.cpp | build
+$(BUILD_DIR)/Livro.o: $(SRC_DIR)/Livro.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SRC_DIR)/Livro.cpp -o $(BUILD_DIR)/Livro.o
 
-$(BUILD_DIR)/Professor.o: $(SRC_DIR)/Professor.cpp | build
+$(BUILD_DIR)/Professor.o: $(SRC_DIR)/Professor.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SRC_DIR)/Professor.cpp -o $(BUILD_DIR)/Professor.o
 
-$(BUILD_DIR)/Usuario.o: $(SRC_DIR)/Usuario.cpp | build
+$(BUILD_DIR)/Usuario.o: $(SRC_DIR)/Usuario.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SRC_DIR)/Usuario.cpp -o $(BUILD_DIR)/Usuario.o
 
-$(BUILD_DIR)/Validador.o: $(SRC_DIR)/Validador.cpp | build
+$(BUILD_DIR)/Validador.o: $(SRC_DIR)/Validador.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SRC_DIR)/Validador.cpp -o $(BUILD_DIR)/Validador.o
 
 
@@ -94,8 +95,9 @@ $(BUILD_DIR)/Validador.o: $(SRC_DIR)/Validador.cpp | build
 # ============================
 OBJETOS_NORMAIS = $(BUILD_DIR)/main.o $(BUILD_DIR)/Acervo_Livro.o $(BUILD_DIR)/Acervo_Pessoas.o $(BUILD_DIR)/Bibliotecario.o $(BUILD_DIR)/Funcionario_Premium.o $(BUILD_DIR)/Gerenciador_Emprestimo.o $(BUILD_DIR)/Gerenciador_Pedidos.o $(BUILD_DIR)/Livro.o $(BUILD_DIR)/Professor.o $(BUILD_DIR)/Usuario.o $(BUILD_DIR)/Validador.o
 
-$(EXECUTAVEL): $(OBJETOS_NORMAIS)
-	$(CXX) $(CXXFLAGS) $(OBJETOS_NORMAIS) $(RAYLIB_LIB) -lGL -lm -lpthread -ldl -lrt -lX11 -o $(EXECUTAVEL)
+$(EXECUTAVEL): $(OBJETOS_NORMAIS) $(RAYLIB_LIB)
+	$(CXX) $(OBJETOS_NORMAIS) $(RAYLIB_LIB) -o $(EXECUTAVEL) \
+	    -lGL -lm -lpthread -ldl -lrt -lX11
 # ==========================
 # TESTES
 # ==========================
@@ -117,7 +119,7 @@ TEST_DIR = tests
 ## ==========================
 OBJETO_TEST_MAIN = $(BUILD_DIR)/Test_Main.o
 
-$(OBJETO_TEST_MAIN): $(TEST_DIR)/Test_Main.cpp | build
+$(OBJETO_TEST_MAIN): $(TEST_DIR)/Test_Main.cpp
 	$(CXX) $(CXXFLAGS) $(DFLAGS) --coverage -I$(TEST_DIR) -c $(TEST_DIR)/Test_Main.cpp -o $(OBJETO_TEST_MAIN)
 
 $(BUILD_DIR)/Test_Livro.o: $(TEST_DIR)/Test_Livro.cpp

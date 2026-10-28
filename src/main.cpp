@@ -1,19 +1,55 @@
 #include "raylib.h"
+
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
-#include <iostream>
 
-#include "Acervo_Livro.hpp"
-#include "Acervo_Pessoas.hpp"
-#include "Bibliotecario.hpp"
-#include "Funcionario_Premium.hpp"
-#include "Gerenciador_Emprestimo.hpp"
-#include "Gerenciador_Pedidos.hpp"
-#include "Livro.hpp"
-#include "Professor.hpp"
-#include "Usuario.hpp"
-#include "Validador.hpp"
+int main()
+{
+    InitWindow(800, 600, "NAHLA - Login");
+    SetTargetFPS(60);
 
-int main(){
-    
+    char matricula[30] = "";
+    char senha[30] = "";
+
+    bool editandoMatricula = false;
+    bool editandoSenha = false;
+
+    while (!WindowShouldClose())
+    {
+        BeginDrawing();
+        ClearBackground(RAYWHITE);
+
+        DrawText("NAHLA - LOGIN", 300, 100, 30, DARKBLUE);
+
+        DrawText("Matricula:", 250, 200, 20, BLACK);
+
+        if (GuiTextBox(
+                (Rectangle){250, 230, 300, 35},
+                matricula, 30, editandoMatricula))
+        {
+            editandoMatricula = !editandoMatricula;
+            editandoSenha = false;
+        }
+
+       
+
+        if (GuiTextBox(
+                (Rectangle){250, 320, 300, 35},
+                senha, 30, editandoSenha))
+        {
+            editandoSenha = !editandoSenha;
+            editandoMatricula = false;
+        }
+
+        if (GuiButton(
+                (Rectangle){300, 400, 200, 40},
+                "Entrar"))
+        {
+        }
+
+        EndDrawing();
+    }
+
+    CloseWindow();
+    return 0;
 }
