@@ -48,7 +48,7 @@ TEST_CASE("Testando função que realiza o ato de pegar o empréstimo para o usu
     SUBCASE("Testando a função com usuários com limite de 7 livros"){
         SUBCASE("Quando Usuario ainda não pegou o limite máximo de livros"){
             CHECK(Gerenciador_Emprestimo::permitir_emprestimo(a2) == true);
-            CHECK(Gerenciador_Emprestimo::pegar_livro_emprestado(a2, l1) != 0 && Gerenciador_Emprestimo::pegar_livro_emprestado(a2, l1) != -1);
+            CHECK((Gerenciador_Emprestimo::pegar_livro_emprestado(a2, l1) != 0 && Gerenciador_Emprestimo::pegar_livro_emprestado(a2, l1) != -1));
             
         }
         SUBCASE("Quando Usuário quer pegar um empréstimo, mas já pegou o limite máximo de livros: o empréstimo não será permitido e pegar empréstimo também não"){
@@ -80,21 +80,23 @@ TEST_CASE("Testando função que realiza o ato de pegar o empréstimo para o usu
 }
 
 TEST_CASE("Testando a função que renova empréstimo"){
-    std::shared_ptr<Usuario> a1 = std::make_shared<Usuario> (11, "2026000001", "senha", "Joao");
+   std::shared_ptr<Usuario> a1 = std::make_shared<Usuario> (11, "2026000001", "senha", "Joao");
     Livro l1("Titulo1", "Autor1", "Pais1", "Editora1", 2026, "CDD1", "ISBN1", 7);
     Gerenciador_Emprestimo::pegar_livro_emprestado(a1, l1);
 
     SUBCASE("Há o pedido de renovação de empréstimo e há unidades disponíveis do exemplar"){
-        int id1 = Gerenciador_Emprestimo::pegar_livro_emprestado(a1, l1);
+       int id1 = Gerenciador_Emprestimo::pegar_livro_emprestado(a1, l1);
 
         std::map<int, Emprestimo> emprestimos;
 
         auto it = emprestimos.find(id1);
         if(id1 != -1 && it != emprestimos.end()){
-            Gerenciador_Emprestimo::renovar_emprestimo(it->second);
+           Gerenciador_Emprestimo::renovar_emprestimo(it->second);
             int id2 = Gerenciador_Emprestimo::renovar_emprestimo(it->second);
         
-            CHECK(((id2 != 0) && (id2 != -1) && (id1 != id2)));
+            CHECK(id2 != 0);
+            CHECK(id2 != -1);
+            CHECK(id1 != id2);        
         }
     }
     SUBCASE("Há pedido de renovação de empréstimo, mas não há unidades disponíveis do exemplar"){
