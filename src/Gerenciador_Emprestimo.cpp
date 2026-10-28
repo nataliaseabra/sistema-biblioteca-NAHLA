@@ -15,16 +15,13 @@ bool Gerenciador_Emprestimo::permitir_emprestimo(std::shared_ptr<Usuario>& usuar
         return false;
     }else{ 
         if(usuario->get_id() == 10 || usuario->get_id() == 12 || usuario->get_id() == 13){
-            std::size_t limite = 7;
-            if((usuario->get_Lista_Livros_Usuario().size() < limite)){
+            if((static_cast<int>(usuario->get_Lista_Livros_Usuario().size()) < 7)){
                 return true;
             }else{
                 return false;
             }
         }else if(usuario->get_id() == 11 || usuario->get_id() == 14){
-            std::size_t limite = 5;
-
-            if(usuario->get_Lista_Livros_Usuario().size() < limite){
+            if(static_cast<int>(usuario->get_Lista_Livros_Usuario().size()) < 5){
                 return true;
             }else{
                 return false;
@@ -140,7 +137,7 @@ bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo){
         gerar_data_hoje(emprestimo);
 
         if(checar_atraso(emprestimo)){
-            criar_penalizacao(*emprestimo.usuario, emprestimo);
+            criar_penalizacao(emprestimo.usuario, emprestimo);
             emprestimo.ativo = false;
             return true;
         }else{
@@ -153,8 +150,7 @@ bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo){
 }
 
 bool Gerenciador_Emprestimo::lista_espera_livro_livre(Livro& livro){
-    std::size_t limite = livro.get_quantidade_exemplares_total();
-    if (livro.get_lista_espera().size() < limite){
+    if(static_cast<int>(livro.get_lista_espera().size()) < livro.get_quantidade_exemplares_total()){
         return true;
     }else{
         return false;
@@ -189,7 +185,6 @@ void Gerenciador_Emprestimo::calcular_data_devolucao(Emprestimo& emprestimo){
     emprestimo.usuario->get_id() == 13){
         emprestimo.data_Devolucao = emprestimo.data_Emprestimo + std::chrono::hours(24*28);
     }
-    
 }
 
 void Gerenciador_Emprestimo::gerar_data_hoje(Emprestimo& emprestimo){
@@ -209,8 +204,8 @@ bool Gerenciador_Emprestimo::status_emprestimo(Emprestimo& emprestimo){
     return emprestimo.ativo;
 }
 
-void Gerenciador_Emprestimo::criar_penalizacao(Usuario& usuario, Emprestimo& emprestimo){
-    usuario.set_penalizado(true);
+void Gerenciador_Emprestimo::criar_penalizacao(std::shared_ptr<Usuario>& usuario, Emprestimo& emprestimo){
+    usuario->set_penalizado(true);
     // if(checar_atraso(emprestimo)){
     //     std::chrono::duration atraso = emprestimo.data_Devolucao_Real - emprestimo.data_Devolucao;
     //     /*estudar como implementar a parte da função que determina (em caso de atraso) que o usuário 
