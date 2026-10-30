@@ -7,25 +7,32 @@
 
 #include "Livro.hpp"
 #include "Acervo_Livro.hpp"
+#include "Gerenciador_Emprestimo.hpp"
 
 #include <list>
 #include <algorithm>
-
+#include <chrono>
 #include <iostream>
+#include <memory>
 
+using Data = std::chrono::system_clock::time_point;
+
+struct Emprestimo; //forward declaration
 /**
  * @class Usuario
  * @brief Representa um usuário do sistema.
  */
 class Usuario {
     private:
-        std::list<Livro> Livros_Usuario;        ///< Lista de livros do usuário.
-        int id;                                 ///< Identificador do usuário.
-        std::string login;                      ///< Forma de acesso do usuário.
-        std::string senha;                      ///< Senha do usuário.
-        std::string nome;                       ///< Nome do usuário.
-        bool penalizado = false;                ///< Indica se o usuário possui multa/foi penalizado, começa em false pois um usuario não pode ser instanciado já com uma penalização.
-        bool conta_ativa = true;                ///< Indica se a conta está ou não ativa, se o usuario foi instanciado então tem que estar ativa em principio.
+        std::map<int, Emprestimo> Historico_emprestimos; ///< Historico de emprestimos de usuário, id como chave
+        Data Data_penalização_fim;///<Data do fim da penalização
+        std::list<Livro> Livros_Usuario;///< Lista de livros do usuário.
+        int id;///< Identificador do usuário.
+        std::string login;///< Forma de acesso do usuário.
+        std::string senha;///< Senha do usuário.
+        std::string nome;///< Nome do usuário.
+        bool penalizado = false;///< Indica se o usuário possui multa/foi penalizado, começa em false pois um usuario não pode ser instanciado já com uma penalização.
+        bool conta_ativa = true;///< Indica se a conta está ou não ativa, se o usuario foi instanciado então tem que estar ativa em principio.
 
     public:
         /**
@@ -127,6 +134,15 @@ class Usuario {
          * @brief Destrutor virtual da classe usuario
          */
         virtual ~Usuario();
+
+        Data get_data_penalizacao_fim();
+
+        void set_data_penalizacao_fim(Data &data);
+
+        void inserir_historico_emprestimo(Emprestimo &emprestimo);
+
+        std::map<int, Emprestimo> get_historico_emprestimos();
+
 };
 
 #endif
