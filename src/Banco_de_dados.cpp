@@ -16,7 +16,7 @@ void Banco_de_dados::fechar(){
 }
 
 void Banco_de_dados::executar(const std::string& sql){
-    int resultado = sqlite3_exec(conexao, sql.c_str(), nullptr, nullptr, nullptr);
+    sqlite3_exec(conexao, sql.c_str(), nullptr, nullptr, nullptr);
 
 // if (resultado == SQLITE_OK) {
 //     std::cout << "Comando executado com sucesso!\n";

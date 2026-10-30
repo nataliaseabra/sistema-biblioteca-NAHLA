@@ -85,7 +85,7 @@ void Conexao_bd::removerlivro(Livro& livro){
 
 }
 
-void Conexao_bd::inserirUsuario(Usuario& Usuario){
+void Conexao_bd::inserirUsuario(Usuario& usuario){
     NAHLAbd.abrir();
 
     const char* sql =
@@ -104,27 +104,27 @@ void Conexao_bd::inserirUsuario(Usuario& Usuario){
     );
 
     sqlite3_bind_int(
-        comando, 1, Usuario.get_id()
+        comando, 1, usuario.get_id()
     );
 
     sqlite3_bind_text(
-        comando, 2, Usuario.get_login().c_str(), -1, SQLITE_TRANSIENT
+        comando, 2, usuario.get_login().c_str(), -1, SQLITE_TRANSIENT
     );
 
     sqlite3_bind_text(
-        comando, 3, Usuario.get_senha().c_str(), -1, SQLITE_TRANSIENT
+        comando, 3, usuario.get_senha().c_str(), -1, SQLITE_TRANSIENT
     );
 
     sqlite3_bind_text(
-        comando, 4, Usuario.get_nome().c_str(), -1, SQLITE_TRANSIENT
+        comando, 4, usuario.get_nome().c_str(), -1, SQLITE_TRANSIENT
     );
 
     sqlite3_bind_int(
-        comando, 5, Usuario.is_penalizado()
+        comando, 5, usuario.is_penalizado()
     );
 
     sqlite3_bind_int(
-        comando, 6, Usuario.is_ativo()
+        comando, 6, usuario.is_ativo()
     );
 
     sqlite3_step(comando);
