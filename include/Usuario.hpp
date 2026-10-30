@@ -135,12 +135,28 @@ class Usuario {
          */
         virtual ~Usuario();
 
+        /**
+         * @brief Obtém a data de fim da penalização do Usuário.
+         * @return a data da penalização.
+         */
         Data get_data_penalizacao_fim();
 
+        /**
+         * @brief setar a data do fim da penalização do Usuario.
+         * @param data é a nova data
+         */
         void set_data_penalizacao_fim(Data &data);
 
+        /**
+         * @brief Insere um emprestimo no historico do Usuario.
+         * @param emprestimo é o emprestimo a ser inserido.
+         */
         void inserir_historico_emprestimo(Emprestimo &emprestimo);
 
+        /**
+         * @brief Obtém o historico de emprestimos de Usuário.
+         * @return o histórico de emprestimo.
+         */
         std::map<int, Emprestimo> get_historico_emprestimos();
 
 };
