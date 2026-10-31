@@ -117,7 +117,7 @@ void Acervo_Livro::DiminuirQtdDisponivel(std::string ISBN, int qtd)
 
     if (it != Acervo_Livro::ListaAcervoLivros.end())
     {
-        int qtd_atual = it->second.get_quantidade_exemplares_total();
+        int qtd_atual = it->second.get_quantidade_disponivel();
         if (qtd_atual - qtd >= 0)
         {
             it->second.set_quantidade_disponivel(it->second.get_quantidade_disponivel() - qtd);

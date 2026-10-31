@@ -16,7 +16,7 @@ int Gerenciador_Pedidos::obter_indice_pelo_id(int id_pedido, const std::vector <
             return static_cast<int>(i);
         }
     }
-    return -1; 
+    // return -1; 
 }
 
 //verificar se a solicitacaocompra e valida antes c o metodo do validador dela. Se chamar id valido aq vai dar pau pq n existe pedido ainda p comparar id!
@@ -40,6 +40,7 @@ int Gerenciador_Pedidos::solicitar_compra_de_livros(Livro& livro, double preco_u
 
 void Gerenciador_Pedidos::gerar_status_pedido(const int id_pedido, std::vector<SolicitacaoCompra>& pedidos_funcionario){
     if(Validador::is_id_pedido_valido(id_pedido, pedidos_funcionario) == false){ //pega do ultimo pq vai ter maior id ja q vetor smp add pelo final 
+        throw std::runtime_error("Erro: Este id de pedido nao pentence a esse funcionario");
         return; //indicar erro la pq pedido n pertence a esse funcionario
     }
 
@@ -47,6 +48,7 @@ void Gerenciador_Pedidos::gerar_status_pedido(const int id_pedido, std::vector<S
     int indice_global = obter_indice_pelo_id(id_pedido, pedidos_globais);
 
     if(pedidos_funcionario[indice_real].status != "Pendente"){
+        throw std::runtime_error("Erro: Status do pedido atual invalido, verifique se ja realizou o pedido anteriormente");
         return;
     }
    
@@ -69,14 +71,16 @@ void Gerenciador_Pedidos::gerar_status_pedido(const int id_pedido, std::vector<S
 //p chamar essa confere se o status pedido la esta "Aprovado ou recusado antes!!" la na hora d chamar msm, talvez
 void Gerenciador_Pedidos::atualizar_status_pedido(const int id_pedido, std::string novo_status, std::vector<SolicitacaoCompra>& pedidos_funcionario){ //teria q chamar a d cima antes! (ai vira A/R)
     if(Validador::is_id_pedido_valido(id_pedido, pedidos_funcionario) == false){
-        return; //tem q indicar erro
+        throw std::runtime_error("Erro: Este id de pedido nao pentence a esse funcionario");
+        // return; //tem q indicar erro 
     }
    
     int indice_real = obter_indice_pelo_id(id_pedido, pedidos_funcionario);
     int indice_global = obter_indice_pelo_id(id_pedido, pedidos_globais);
     
     if(pedidos_funcionario[indice_real].status != "Aprovado" && pedidos_funcionario[indice_real].status != "Recusado"){
-        return;
+        throw std::runtime_error("Erro: Status do pedido invalido, verifique se o status do pedido ja foi gerado anteriormente");
+        // return; //tem q chamar essas funcoes em sequencia, se n, da pau!
     }
 
     if(pedidos_funcionario[indice_real].status == "Aprovado"){ //o novo_status poderia ser "Concluido" ou "Encerrado"(encerrado seria se desse aprovado mas n chegasse o pedido)
@@ -94,11 +98,13 @@ void Gerenciador_Pedidos::atualizar_status_pedido(const int id_pedido, std::stri
     }
 }
 
+///CUIDADO!!!!!!!!!!!!!!!!!!!! leia o d baixo
 //aq so chama se o status do pedido for aprovado, se tiver sido recusado anteriormente ele ja foi finalizado e ate ja
 //adicionou motivo de ter sido recusado nele, se chamar essa aq vai encher a desculpa d pq n concluiu e vai ta errado
 void Gerenciador_Pedidos::concluir_pedido(const int id_pedido, Livro& livro, Acervo_Livro& acervo, std::vector <SolicitacaoCompra>& pedidos_funcionario){
     if(Validador::is_id_pedido_valido(id_pedido, pedidos_funcionario) == false){ //pega do ultimo pq vai ter maior id ja q vetor smp add pelo final ;)
-        return; //indicar erro la pq pedido n pertence a esse funcionario
+        throw std::runtime_error("Erro: Este id de pedido nao pentence a esse funcionario");
+        // return; //indicar erro la pq pedido n pertence a esse funcionario
     }
 
     int indice_real = obter_indice_pelo_id(id_pedido, pedidos_funcionario);

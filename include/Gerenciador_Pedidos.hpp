@@ -23,7 +23,7 @@ struct SolicitacaoCompra{
     std::string status; ///< Status do pedido
     std::string motivo_pedido_recusado; ///< Motivo de o pedido ter sido recusado
     std::string motivo_pedido_nao_concluido; ///< Motivo de o pedido nao ter sido concluido
-    Funcionario_Premium *dono_pedido = nullptr;
+    Funcionario_Premium *dono_pedido = nullptr; ///< Dono do pedido
 
 /**
  * @brief Construtor de solicitacao compra

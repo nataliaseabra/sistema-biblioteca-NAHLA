@@ -47,7 +47,7 @@ bool Validador::validar_dados(std::string titulo, std::string autor, std::string
 
 //validar dados dos Usuarios
 bool Validador::validar_dados(int id, std::string login, std::string senha, std::string nome){
-    if(id < 10 | id > 14){ //p cada um especifico la acho q tem q conferir na propria classe, ou ent ja fixar o id direto pq
+    if((id < 10) || (id > 14)){ //p cada um especifico la acho q tem q conferir na propria classe, ou ent ja fixar o id direto pq
         return false; //vai ter q informar msm p usuario o q e cada um no id, ou ent o id pode contar talvez a qtd de usuarios do
     }                   //sistema, e cada um teria um proprio? ?
     else if(!is_texto_valido(login)){

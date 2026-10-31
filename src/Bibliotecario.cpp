@@ -4,6 +4,7 @@
 #include "Validador.hpp"
 #include <memory>
 #include <algorithm>
+#include <stdexcept>
 
 Bibliotecario::Bibliotecario(int id, std::string login, std::string senha, std::string nome): 
 Funcionario_Premium(id,login,senha,nome){}
@@ -18,12 +19,14 @@ void Bibliotecario::catalogar_livro(int id_pedido, Acervo_Livro& acervo, Livro& 
     int indice_global = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, globais);
 
     if(indice_global == -1 || globais[indice_global].status != "Concluido"){
-        return; 
+        throw std::runtime_error("Erro: Pedido invalido ou nao concluído, nao e possivel catalogar");
+        // return; 
     }
 
     Funcionario_Premium* dono = globais[indice_global].dono_pedido;
     if(dono == nullptr){
-        return;
+        throw std::invalid_argument("Erro: Dono do pedido invalido");
+        // return;
     }
 
     std::vector<SolicitacaoCompra>& vetor_do_dono = dono->set_pedidos_realizados();
@@ -51,13 +54,35 @@ int Bibliotecario::consultar_estoque_livro(Livro& livro, Acervo_Livro& acervo){
     return livro_existe->get_quantidade_exemplares_total();
 }
 
-void Bibliotecario::devolver_emprestimo(Usuario& usuario, Livro& livro, Acervo_Livro& acervo, std::string estado_livro,
-     Emprestimo& emprestimo){
-    Gerenciador_Emprestimo::devolver_emprestimo(emprestimo); //nesse devolver emprestimo tem q arrumar a qtd de livro disponiveis, 
-    //devolver o livro p acervo tbm(alias, n tem um livros disponiveis gerais, ent talvez n precise, mas se for chamar o livro 
-    //danificado la no emprestimo precisa d parametro p acervo tbm p conseguir remover o livro se estiver inutilizavel)
+
+////////////////////////////////coloquei excecao em realizar emprestimo e em devolver empresrtimo, tratar isso nos testes, 
+//criar eles tbm ne ;-;
+int Bibliotecario::realizar_emprestimo(std::shared_ptr<Usuario>& usuario, Livro& livro, Acervo_Livro& acervo){ //aparentemente n tem como esse 
+    //usuario ser nulo, ja conferi 
+    //na hora de pegar o emprestimo p ele nascer valido
+    if(usuario == nullptr){
+            throw std::invalid_argument("Erro: Usuario invalido");
+    }
+    int resultado = Gerenciador_Emprestimo::pegar_livro_emprestado(usuario, livro, acervo);
+    if(resultado == -1){
+        throw std::runtime_error("Erro: Nao foi possivel realizar o emprestimo. Verifique se o usuario esta penalizado");
+    }
+    else if(resultado == 0){
+        return 0; //foi p lista d espera la
+    }
+    return resultado;
+}
+
+
+void Bibliotecario::devolver_emprestimo(std::shared_ptr<Usuario>& usuario, Acervo_Livro& acervo, std::string estado_livro,
+    Emprestimo& emprestimo){
+        
+    if(!Gerenciador_Emprestimo::devolver_emprestimo(emprestimo, acervo)){
+        throw std::invalid_argument("Erro: Emprestimo invalido");
+    }
+
     if(estado_livro != "Regular"){
-        livro_danificado(livro.get_ISBN(), usuario, acervo, estado_livro, emprestimo); //ele ja penaliza ou desativa a conta do usuario em questao
+        livro_danificado(emprestimo.livro->get_ISBN(), *usuario, acervo, estado_livro, emprestimo); //ele ja penaliza ou desativa a conta do usuario em questao
     }
 }
 
@@ -65,9 +90,11 @@ void Bibliotecario::devolver_emprestimo(Usuario& usuario, Livro& livro, Acervo_L
 //la no devolver emprestimo tem q verificar se o livro esta na lista d livros do usuario ,da p pegar a lista assim: 
 //std::list <Livro> lista_usuario = usuario.get_Lista_Livros_Usuario();
 //colocar as opcoes de estado do livro como amassado, molhado, paginas faltando, inutilizavel, e aplicar penalidade d acordo c gravidade
-void Bibliotecario::livro_danificado(std::string isbn, Usuario& usuario, Acervo_Livro& acervo, std::string estado_livro, Emprestimo& emprestimo){
+void Bibliotecario::livro_danificado(std::string isbn, Usuario& usuario, Acervo_Livro& acervo, std::string estado_livro,
+    Emprestimo& emprestimo){
     if(Validador::is_texto_valido(estado_livro) ==  false){
-        return; //indicar q o estado livro n esta valido
+        throw std::invalid_argument("Erro: Estado do livro invalido");
+        // return; //indicar q o estado livro n esta valido
     }
 
     const Livro* livro_existe = acervo.BuscarLivro(isbn);
@@ -88,11 +115,15 @@ void Bibliotecario::livro_danificado(std::string isbn, Usuario& usuario, Acervo_
             //um bom tempo, dependendo
         }
         else if(estado_livro == "Inutilizavel"){
+            bool era_ultimo = (livro_existe->get_quantidade_exemplares_total() == 1);
             // usuario.set_penalizado(true);
             // const Livro* livro_existe = acervo.BuscarLivro(livro.get_ISBN());
             acervo.DiminuirQtdExemplares(isbn, 1); //remove um livro do acervo, se puder pegar mais de um livro emprestado teria q ser um por vez ;-;
-            acervo.DiminuirQtdTotal(1); //aq altera a qtd do livro disponivel e a qtd exemplares individual dele
             usuario.set_conta_ativa(false); //desativa a conta dele pq estragou o livro td
+            if(!era_ultimo){
+                acervo.DiminuirQtdTotal(1); //se for o ultimo ja removeu da qtd total antes
+            }
+
             // livro.set_quantidade_exemplares_total(livro.get_quantidade_exemplares_total()-1);
             // livro.set_quantidade_disponivel(livro.get_quantidade_disponivel()-1); 
             // acervo.InserirLivroAcervo(livro);

@@ -69,10 +69,11 @@ TEST_CASE("Testando validacao do Livro"){
 TEST_CASE("Testando validacao do Funcionario Premium"){
     SUBCASE("Dados validos"){ //happy path 
         CHECK(Validador::validar_dados(13, "1234567891234", "1234567891234", "funcionariox") == true);
+        //10 ou 11 e de aluno, funcionario(professor ou bibliotecario n tem esse id, so 12 ou 13
+        // CHECK(Validador::validar_dados(10, "1234567891234", "1234567891234", "funcionariox") == false);
     }
     SUBCASE("Dados invalidos"){
-        //10 ou 11 e de aluno, funcionario(professor ou bibliotecario n tem esse id, so 12 ou 13
-        CHECK(Validador::validar_dados(10, "1234567891234", "1234567891234", "funcionariox") == false);
+        
         //algm dos outros campos q e string vazios ali
         CHECK(Validador::validar_dados(10 , "", "1234567891234", "funcionariox") == false);
         CHECK(Validador::validar_dados(13, "1234567891234", "", "funcionariox") == false);

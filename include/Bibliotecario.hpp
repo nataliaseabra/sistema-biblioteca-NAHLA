@@ -8,6 +8,7 @@
 #include "Acervo_Livro.hpp"
 // #include "Acervo_Pessoas.hpp"
 #include <iostream>
+#include <memory>
 
 class Acervo_Pessoas;
 
@@ -69,14 +70,21 @@ class Bibliotecario: public Funcionario_Premium{
         int consultar_estoque_livro(Livro& livro, Acervo_Livro& acervo); 
 
         /**
+         * @brief Emprestar livro para o usuario informado
+         * @param usuario usuario que pediu o livro
+         * @param livro livro a ser emprestado
+         * @return Retorna o id do emprestimo se for bem sucedido, ou 0 se entrou na lista de espera do livro
+         */
+        int realizar_emprestimo(std::shared_ptr<Usuario>& usuario, Livro& livro, Acervo_Livro& acervo);
+
+        /**
          * @brief Metodo para devolver emprestimo
-         * @param usuario usuario que devolveu o emprestimo
-         * @param livro livro que ele devolveu
+         * @param usuario usuario que quer devolver o emprestimo
          * @param acervo acervo de livros(para remover livro, caso necessario)
-         * @param estado_livro estado do livro(molhado, rasgado, amassado, inutilizavel)
+         * @param estado_livro estado do livro(molhado, rasgado, amassado, inutilizavel, regular)
          * @param emprestimo emprestimo que sera finalizado
          */
-        void devolver_emprestimo(Usuario& usuario, Livro& livro, Acervo_Livro& acervo, std::string estado_livro, Emprestimo& emprestimo);
+        void devolver_emprestimo(std::shared_ptr<Usuario>& usuario, Acervo_Livro& acervo, std::string estado_livro, Emprestimo& emprestimo);
 
         /**
          * @brief Metodo para indicar se o livro que estava emprestado foi danificado. O bibliotecario, após uma devolução ser 

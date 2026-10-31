@@ -74,7 +74,8 @@ TEST_CASE("Testando o metodo catalogar livro, ela so cataloga se a concluir pedi
     SUBCASE("Tentar catalogar quando indice do pedido e invalido"){
         CHECK(acervo.getListaAcervoLivro().size() == 2);
         Livro teste("tituloy", "autory", "paisy", "editoray", 1900, "342.1", "1234567891111", 10);
-        bibliotecarioy.catalogar_livro(15, acervo, teste);
+        REQUIRE_THROWS_WITH(bibliotecarioy.catalogar_livro(15, acervo, teste), 
+        "Erro: Pedido invalido ou nao concluído, nao e possivel catalogar");
         const Livro * livro_existe = acervo.BuscarLivro("1234567891111");
         CHECK(livro_existe == nullptr);
         CHECK(acervo.getListaAcervoLivro().size() == 2);
@@ -87,8 +88,9 @@ TEST_CASE("Testando o metodo catalogar livro, ela so cataloga se a concluir pedi
         // int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id, professorx.get_pedidos_realizados());
         int indice_global = Gerenciador_Pedidos::obter_indice_pelo_id(id, Gerenciador_Pedidos::get_pedidos_globais());
         Gerenciador_Pedidos::get_pedidos_globais_modificavel()[indice_global].dono_pedido = nullptr;
+        CHECK(Gerenciador_Pedidos::get_pedidos_globais_modificavel()[indice_global].dono_pedido == nullptr);
         Gerenciador_Pedidos::get_pedidos_globais_modificavel()[indice_global].status = "Concluido";
-        bibliotecarioy.catalogar_livro(1, acervo, teste);
+        REQUIRE_THROWS_WITH(bibliotecarioy.catalogar_livro(id, acervo, teste), "Erro: Dono do pedido invalido");
 
         CHECK(acervo.BuscarLivro("1234567891111") == nullptr);
         CHECK(acervo.getListaAcervoLivro().size() == tamanho_antes);
@@ -145,15 +147,92 @@ TEST_CASE("Testando livro danificado"){
         CHECK(iniciar_acervo.get_quantidade_exemplares_total() == 10);
         CHECK(iniciar_acervo.get_quantidade_disponivel() == 10);
 
+        acervo.DiminuirQtdDisponivel(iniciar_acervo.get_ISBN(), 1); //p simular a acao de devolver o livro, q ja faz isso
+        iniciar_acervo.set_quantidade_disponivel(iniciar_acervo.get_quantidade_disponivel()-1);
         bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), professorx, acervo, "Inutilizavel", emprestimo);
         CHECK(professorx.is_penalizado() == false); //n penaliza, vai so desativar a conta dele
         CHECK(professorx.is_ativo() == false);
         const Livro* livro_acervo = acervo.BuscarLivro(iniciar_acervo.get_ISBN()); 
 
         CHECK(livro_acervo->get_quantidade_exemplares_total() == 9); //so modifica o objeto do acervo ;-; e aq so remove da qtd total
-        CHECK(livro_acervo->get_quantidade_disponivel() == 10); //ficou maior pq o devolver emprestimo do gerenciador q remove aqui
+        CHECK(livro_acervo->get_quantidade_disponivel() == 9); //ficou maior pq o devolver emprestimo do gerenciador q remove aqui
         CHECK(acervo.getListaAcervoLivro().size() == 1); //a qtd de tipos d livro continua igual
     }
+
+    SUBCASE("Testando livro com estado invalido"){
+        CHECK(professorx.is_penalizado() == false);
+        REQUIRE_THROWS_WITH(bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), professorx, acervo, "     ", emprestimo),
+    "Erro: Estado do livro invalido");
+        CHECK(professorx.is_penalizado() == false);
+    }
+}
+
+TEST_CASE("Testando metodo realizar emprestimo"){
+    Acervo_Livro::LimparAcervo();
+    std::shared_ptr <Usuario> professorx = std::make_shared<Professor>(12, "1234567891234", "1234", "professorx");
+    Bibliotecario bibliotecariox(13, "1234567891234", "1234", "bibliotecariox");
+    Livro iniciar_acervo("tituloy", "autory", "paisy", "editoray", 1900, "342.1", "1234567891234", 1);
+    Acervo_Livro acervo(iniciar_acervo);
+    SUBCASE("Pode pegar o livro, sem precisar lista de espera"){
+        CHECK(professorx->is_penalizado() == false);
+        int resultado = bibliotecariox.realizar_emprestimo(professorx, iniciar_acervo, acervo); 
+        //como q esse emprestimo ta sendo salvo no vetor de emprestimos do usuario ali? pq adicionou recentemente ne, e como q 
+        //fica a penalizacao se ja tiver penalizado o usuario? iria acumular a penalizacao? naquela funcao de criar penalizacao 
+        //de gerenciador de emprestimos msm? q conferiria qual data de penalizacao e maior e atualiza isso no atributo do usuario
+        // la
+        CHECK(resultado > 0);
+    }
+    SUBCASE("Pode entrar na lista de espera"){
+        int resultado1 = bibliotecariox.realizar_emprestimo(professorx, iniciar_acervo, acervo); //pegou normal, so tinha 1 unidade, 
+        CHECK(resultado1 > 0);
+        //ent prox entra lista espera
+        std::shared_ptr <Usuario> usuariox = std::make_shared<Usuario>(10, "12222222222", "4321", "usuariox");
+        int resultado2 = bibliotecariox.realizar_emprestimo(usuariox, iniciar_acervo, acervo);
+        CHECK(resultado2 == 0);
+        CHECK(iniciar_acervo.get_lista_espera().empty() == false); //conferir se add certo
+    }
+    SUBCASE("Usuario nao pode pegar livro emprestado"){
+        professorx->set_penalizado(true);
+        //o checar estoque livro olha se o livro ta no acervo tbm? ou so se tem disponiveis? 
+        REQUIRE_THROWS_WITH(bibliotecariox.realizar_emprestimo(professorx, iniciar_acervo, acervo), 
+        "Erro: Nao foi possivel realizar o emprestimo. Verifique se o usuario esta penalizado");
+    }
+    SUBCASE("Tentar pegar livro com usuario invalido"){
+        // professorx = nullptr;
+        std::shared_ptr <Usuario> prof = nullptr;
+        REQUIRE_THROWS_WITH(bibliotecariox.realizar_emprestimo(prof, iniciar_acervo, acervo), "Erro: Usuario invalido");
+    }
+}
+
+TEST_CASE("Testando metodo devolver livro"){
+    Acervo_Livro::LimparAcervo();
+    std::shared_ptr <Usuario> professorx = std::make_shared<Professor>(12, "1234567891234", "1234", "professorx");
+    Bibliotecario bibliotecariox(13, "1234567891234", "1234", "bibliotecariox");
+    Livro iniciar_acervo("tituloy", "autory", "paisy", "editoray", 1900, "342.1", "1234567891234", 10);
+    Acervo_Livro acervo(iniciar_acervo);
+    SUBCASE("Pode devolver o emprestimo"){
+        int id = bibliotecariox.realizar_emprestimo(professorx, iniciar_acervo, acervo);
+        Emprestimo* e = Gerenciador_Emprestimo::buscar_emprestimo(id);
+        CHECK(e->ativo == true);
+        bibliotecariox.devolver_emprestimo(professorx, acervo, "Regular", *e);
+        CHECK(e->ativo == false);
+    }
+    // SUBCASE("Nao conseguiu devolver o emprestimo por usuario ter ficado nulo"){
+    //     int id = bibliotecariox.realizar_emprestimo(professorx, iniciar_acervo);
+    //     Emprestimo* e = Gerenciador_Emprestimo::buscar_emprestimo(id);
+    //     // e->usuario = nullptr; //o q acontece c o emprestimo? vai ficar em andamento p smp? talvez chamar algo p percorrer
+    //     // o map removendo os emprestimos c donos nulos??
+    //     REQUIRE_THROWS_WITH(bibliotecariox.devolver_emprestimo(professorx, acervo, "Regular", *e), "Erro: Usuario invalido");
+    //     CHECK(e->ativo == true);
+    // }
+    SUBCASE("Nao conseguir devolver o emprestimo mais de uma vez(invalido)"){
+        int id = bibliotecariox.realizar_emprestimo(professorx, iniciar_acervo, acervo);
+        Emprestimo* e = Gerenciador_Emprestimo::buscar_emprestimo(id);
+        bibliotecariox.devolver_emprestimo(professorx, acervo, "Regular", *e);
+        CHECK(e->ativo == false);
+        REQUIRE_THROWS_WITH(bibliotecariox.devolver_emprestimo(professorx, acervo, "Regular", *e), "Erro: Emprestimo invalido");
+    }
+    // SUBCASE("Devolucao quando o livro e danificado"){} //TENHO Q FAZER AINDA !!!!!!!
 }
 
 TEST_CASE("Testando buscar usuario sistema"){

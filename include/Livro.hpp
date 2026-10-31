@@ -120,9 +120,10 @@ class Livro{
 
 
         /**
-         * @brief Imprime as informacoes do livro
+         * @brief Obtem as informacoes do livro para exibição
+         * @return retorna essas informacoes
          */
-        void exibir_livro();
+        std::string formatar_para_exibicao();
 
         /**  
          * @brief Metodo para obter a lista de espera daquele livro
