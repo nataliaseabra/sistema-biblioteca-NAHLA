@@ -4,11 +4,51 @@
 
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
+#include "../include/Telas/FuncoesUteis.hpp"
+#include "../include/Telas/TelaBibliotecario.hpp"
+#include "../include/Telas/TelaGerenciarEmprestimos.hpp"
+#include "../include/Telas/TelaLivroEspecifico.hpp"
+#include "../include/Telas/TelaLogin.hpp"
+#include "../include/Telas/TelaMeuPerfil.hpp"
+#include "../include/Telas/TelaMeusEmprestimos.hpp"
+#include "../include/Telas/TelaMeusPedidos.hpp"
+#include "../include/Telas/TelaProfessor.hpp"
+#include "../include/Telas/TelaUsuario.hpp"
+#include "../include/Telas/TelaPedirLivro.hpp"
 
+void DrawGrid2D(int espacamento)
+{
+    int largura = GetScreenWidth();
+    int altura = GetScreenHeight();
+
+    Color corGrade = {220, 220, 220, 255};
+    Color corTexto = {120, 120, 120, 255};
+
+    // Eixo X
+    for (int x = 0; x <= largura; x += espacamento)
+    {
+        DrawLine(x, 0, x, altura, corGrade);
+
+        DrawText(TextFormat("%d", x),
+                 x + 3, 5, 10, corTexto);
+    }
+
+    // Eixo Y
+    for (int y = 0; y <= altura; y += espacamento)
+    {
+        DrawLine(0, y, largura, y, corGrade);
+
+        DrawText(TextFormat("%d", y),
+                 5, y + 3, 10, corTexto);
+    }
+}
 int main()
 {
     InitWindow(800, 600, "NAHLA - Login");
     SetTargetFPS(60);
+
+     Telas telaAtual = TelaLogin;
+   
 
     char matricula[30] = "";
     char senha[30] = "";
@@ -20,35 +60,52 @@ int main()
     {
         BeginDrawing();
         ClearBackground(RAYWHITE);
+        DrawGrid2D(50); 
 
-        DrawText("NAHLA - LOGIN", 300, 100, 30, DARKBLUE);
-
-        DrawText("Matricula:", 250, 200, 20, BLACK);
-
-        if (GuiTextBox(
-                (Rectangle){250, 230, 300, 35},
-                matricula, 30, editandoMatricula))
-        {
-            editandoMatricula = !editandoMatricula;
-            editandoSenha = false;
+    //     TelaProfessor, //tela 2
+    // TelaBibliotecario, //tela 3
+    // TelaMeuPerfil, //tela 4
+    // TelaMeusEmprestimos, //tela 5
+    // TelaLivroEspecifico, //tela 6
+    // TelaPedirLivro, //tela 7 ; tela p pedir livro qnd ele ainda n existe(so disponivel p func premium)
+    // TelaMeusPedidos, //tela 8
+    // TelaGerenciarEmprestimos
+        switch(telaAtual){
+            case  TelaLogin:
+                TelaLogin::drawLogin(&telaAtual);                                                            
+                // desenharTelaLogin(&telaAtual); //OBS: tem q ter isso no hpp da tela, ta? 
+                break;
+            case TelaUsuario: //PRIORIDADE
+                TelaUsuario::drawTelaUsuario(&telaAtual);
+                break;
+            case TelaProfessor:
+                TelaProfessor::drawTelaProfessor(&telaAtual);
+                break;
+            case TelaBibliotecario:
+                TelaBibliotecario::drawTelaBibliotecario(&telaAtual); //tipo isso, vai passar como ponteiro p la
+                break;
+            case TelaMeuPerfil: ///PRIORIDADE 2
+                TelaMeuPerfil::drawTelaMeuPerfil(&telaAtual);
+                break;
+            case TelaMeusEmprestimos:
+                TelaMeusEmprestimos::drawTelaMeusEmprestimos(&telaAtual);
+                break;
+            case TelaLivroEspecifico:
+                TelaLivroEspecifico::drawTelaLivroEspecifico(&telaAtual);
+                break;
+            case TelaPedirLivro:
+                TelaPedirLivro::drawTelaPedirLivro(&telaAtual);
+                break;
+            case TelaMeusPedidos:
+                TelaMeusPedidos::drawTelaMeusPedidos(&telaAtual);
+                break;
+            case TelaGerenciarEmprestimos:
+                TelaGerenciarEmprestimos::drawTelaGerenciarEmprestimos(&telaAtual);
+                break;
+            default:
+                break;
         }
-
        
-
-        if (GuiTextBox(
-                (Rectangle){250, 320, 300, 35},
-                senha, 30, editandoSenha))
-        {
-            editandoSenha = !editandoSenha;
-            editandoMatricula = false;
-        }
-
-        if (GuiButton(
-                (Rectangle){300, 400, 200, 40},
-                "Entrar"))
-        {
-        }
-
         EndDrawing();
     }
 
