@@ -108,3 +108,48 @@ bool Validador::is_id_pedido_valido(int id_pedido, const std::vector <Solicitaca
     return pedido_existe;
 }
 
+bool Validador::validar_emprestimo(const Emprestimo& emprestimo){
+    if(!validar_ponteiro_usuario(emprestimo.usuario)){
+        return false;
+    }
+    if(!validar_ponteiro_livro(emprestimo.livro)){
+        return false;
+    }
+    if(!validar_emprestimo_id(emprestimo.id_emprestimo)){
+        return false;
+    }
+    return true;
+}
+
+bool Validador::validar_emprestimo_id(const int id){
+   Emprestimo* emprestimo = Gerenciador_Emprestimo::buscar_emprestimo(id);
+   if(emprestimo == nullptr){
+    return false;
+   }
+   return true;
+}
+
+bool Validador::validar_ponteiro_usuario(const std::shared_ptr<Usuario>& usuario){
+    if(!usuario){
+        return false;
+    }
+    return true;
+}
+
+bool Validador::validar_ponteiro_livro(const Livro* livro){
+    if(livro == nullptr){
+        return false;
+    }else{
+        return true;
+    }
+}
+
+bool checar_usuario_ainda_penalizado(Usuario& usuario){
+    std::chrono::system_clock::time_point hoje = std::chrono::system_clock::now();
+    if(usuario.get_data_penalizacao_fim() < hoje){
+        usuario.set_penalizado(false);
+        return false;
+    }
+    return true;
+}
+
