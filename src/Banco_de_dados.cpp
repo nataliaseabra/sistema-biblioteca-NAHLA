@@ -9,6 +9,14 @@ Banco_de_dados::Banco_de_dados() {
 
 void Banco_de_dados::abrir(){
     sqlite3_open(caminho.c_str(), &conexao);
+
+    sqlite3_exec(
+        conexao,
+        "PRAGMA foreign_keys = ON;",
+        nullptr,
+        nullptr,
+        nullptr
+    );
 }
 
 void Banco_de_dados::fechar(){

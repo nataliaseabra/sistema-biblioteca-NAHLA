@@ -11,11 +11,11 @@ void Usuario::set_penalizado(bool penalizado) {
     this -> penalizado = penalizado;
 }
 
-int Usuario::get_id(){
+int Usuario::get_id() const{
     return this -> id;
 }
 
-std::string Usuario::get_login(){
+std::string Usuario::get_login() const{
     return this -> login;
 }
 
@@ -23,19 +23,19 @@ void Usuario::set_senha(std::string senha){
     this -> senha = senha;
 }
 
-std::string Usuario::get_senha(){
+std::string Usuario::get_senha() const{
     return this -> senha;
 }
 
-std::string Usuario::get_nome(){
+std::string Usuario::get_nome() const{
     return this -> nome;
 }
 
-const std::list<Livro>& Usuario::get_Lista_Livros_Usuario(){
-    return this -> Livros_Usuario;
+const std::list<Livro>& Usuario::get_Lista_Livros_Usuario() const{
+    return this -> Livros_em_espera;
 }
 
-bool Usuario::is_penalizado(){
+bool Usuario::is_penalizado() const{
     return this -> penalizado;
 }
 
@@ -43,21 +43,21 @@ void Usuario::inserir_livro(Livro& livro){
     if (&livro == nullptr) {
     throw std::invalid_argument("Livro sem conteudo");
     }
-    Livros_Usuario.push_back(livro);
+    Livros_em_espera.push_back(livro);
 }
 
 void Usuario::remover_livro(std::string ISBN){
-    for (auto it = this->Livros_Usuario.begin(); it != this->Livros_Usuario.end(); it++)
+    for (auto it = this->Livros_em_espera.begin(); it != this->Livros_em_espera.end(); it++)
     {
         if (it->get_ISBN() == ISBN)
         {
-            this->Livros_Usuario.erase(it);
+            this->Livros_em_espera.erase(it);
             break;
         }
    }
 }
 
-bool Usuario::is_ativo(){
+bool Usuario::is_ativo() const{
     return this -> conta_ativa;
 }
 
@@ -65,7 +65,7 @@ void Usuario::set_conta_ativa(bool ativo) {
     this -> conta_ativa = ativo;
 }
 
-int Usuario::get_limite_dias(){
+int Usuario::get_limite_dias() const{
     switch(id){
         case 10 :
         case 12 :
@@ -81,7 +81,7 @@ int Usuario::get_limite_dias(){
     }
 }
 
-int Usuario::get_limite_obras(){
+int Usuario::get_limite_obras() const{
     switch(id){
         case 10 :
         case 12 :
@@ -96,7 +96,7 @@ int Usuario::get_limite_obras(){
             return 0;
     }
 }
-Data Usuario::get_data_penalizacao_fim(){
+Data Usuario::get_data_penalizacao_fim() const{
     return Data_penalização_fim;
 }
 

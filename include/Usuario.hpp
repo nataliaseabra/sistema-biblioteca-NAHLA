@@ -15,6 +15,7 @@
 #include <iostream>
 #include <memory>
 
+
 using Data = std::chrono::system_clock::time_point;
 
 struct Emprestimo; //forward declaration
@@ -26,14 +27,14 @@ class Usuario {
     private:
         std::map<int, Emprestimo> Historico_emprestimos; ///< Historico de emprestimos de usuário, id como chave
         Data Data_penalização_fim;///<Data do fim da penalização
-        std::list<Livro> Livros_Usuario;///< Lista de livros do usuário.
+        std::list<Livro> Livros_em_espera;///< Lista de livros que o usuario esta em espera.
         int id;///< Identificador do usuário.
         std::string login;///< Forma de acesso do usuário.
         std::string senha;///< Senha do usuário.
         std::string nome;///< Nome do usuário.
         bool penalizado = false;///< Indica se o usuário possui multa/foi penalizado, começa em false pois um usuario não pode ser instanciado já com uma penalização.
         bool conta_ativa = true;///< Indica se a conta está ou não ativa, se o usuario foi instanciado então tem que estar ativa em principio.
-
+        
     public:
         /**
          * @brief Construtor de Usuario.
@@ -68,7 +69,7 @@ class Usuario {
          * @param senha nova senha do usuário
          */
 
-        void set_senha(std::string senha) const;
+        void set_senha(std::string senha);
 
         /**
          * @brief retorna a senha do usuário.
@@ -139,7 +140,7 @@ class Usuario {
          * @brief Obtém a data de fim da penalização do Usuário.
          * @return a data da penalização.
          */
-        Data get_data_penalizacao_fim();
+        Data get_data_penalizacao_fim() const;
 
         /**
          * @brief setar a data do fim da penalização do Usuario.

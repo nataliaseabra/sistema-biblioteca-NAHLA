@@ -5,6 +5,7 @@
 #include "Livro.hpp"
 #include "Usuario.hpp"
 #include "Acervo_Livro.hpp"
+#include <iostream>
 #include "Acervo_Pessoas.hpp"
 
 class Conexao_bd{
@@ -16,7 +17,7 @@ class Conexao_bd{
          * @brief Insere um livro na tabela apropriada
          * @param livro livro que deseja inserir
          */
-        static void inserirlivro(Livro &livro);
+        static void inserirlivro(const Livro &livro);
 
         /**
          * @brief remove um livro na tabela apropriada
@@ -28,10 +29,26 @@ class Conexao_bd{
          * @brief Insere um usuario na tabela apropriada
          * @param usuario Usuario que deseja inserir
          */
-        static void inserirUsuario(Usuario &usuario);
+        static void inserirUsuario(const Usuario &usuario);
 
         //static void removerUsuario(Usuario &Usuario);
         //Definimos em uma reunião que Usuario não seria removido, só teria a conta desativada
+
+        static void InserirEmprestimo(const Emprestimo& emprestimo);
+
+        static void inserirPedido(const SolicitacaoCompra& pedido);
+
+        static void atualizarLivro(const Livro& livro);
+
+        static void atualizarUsuario(const Usuario& usuario);
+
+        static void atualizarEmprestimo(const Emprestimo& emprestimo);
+        
+        static void atualizarPedido(const SolicitacaoCompra& pedido);
+
+        static void carregarUsuarios(Acervo_Pessoas& acervoPessoas);
+
+        static std::unique_ptr<Usuario> verificarUsuario(const std::string login);
 
         /**
          * @brief Alimenta as listas dos Acervos e o que for necessário com o banco de dados
