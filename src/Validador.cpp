@@ -45,9 +45,9 @@ bool Validador::validar_dados(std::string titulo, std::string autor, std::string
     return true; //passou em td? ent agr libera p chamar o construtor de livro e criar o objeto livro msm(no qt la)
 }
 
-//validar dados do funcionario
+//validar dados dos Usuarios
 bool Validador::validar_dados(int id, std::string login, std::string senha, std::string nome){
-    if(id!=12 && id!=13){ //p cada um especifico la acho q tem q conferir na propria classe, ou ent ja fixar o id direto pq
+    if((id < 10) || (id > 14)){ //p cada um especifico la acho q tem q conferir na propria classe, ou ent ja fixar o id direto pq
         return false; //vai ter q informar msm p usuario o q e cada um no id, ou ent o id pode contar talvez a qtd de usuarios do
     }                   //sistema, e cada um teria um proprio? ?
     else if(!is_texto_valido(login)){
@@ -59,7 +59,7 @@ bool Validador::validar_dados(int id, std::string login, std::string senha, std:
     else if(!is_texto_valido(nome)){
         return false;
     }
-    return true; //pode criar o funcionario
+    return true; //pode criar o Usuario
 }
 
 //validadar dados de solicitacao compra
@@ -106,5 +106,50 @@ bool Validador::is_id_pedido_valido(int id_pedido, const std::vector <Solicitaca
         }
     }
     return pedido_existe;
+}
+
+bool Validador::validar_emprestimo(const Emprestimo& emprestimo){
+    if(!validar_ponteiro_usuario(emprestimo.usuario)){
+        return false;
+    }
+    if(!validar_ponteiro_livro(emprestimo.livro)){
+        return false;
+    }
+    if(!validar_emprestimo_id(emprestimo.id_emprestimo)){
+        return false;
+    }
+    return true;
+}
+
+bool Validador::validar_emprestimo_id(const int id){
+   Emprestimo* emprestimo = Gerenciador_Emprestimo::buscar_emprestimo(id);
+   if(emprestimo == nullptr){
+    return false;
+   }
+   return true;
+}
+
+bool Validador::validar_ponteiro_usuario(const std::shared_ptr<Usuario>& usuario){
+    if(!usuario){
+        return false;
+    }
+    return true;
+}
+
+bool Validador::validar_ponteiro_livro(const Livro* livro){
+    if(livro == nullptr){
+        return false;
+    }else{
+        return true;
+    }
+}
+
+bool checar_usuario_ainda_penalizado(Usuario& usuario){
+    std::chrono::system_clock::time_point hoje = std::chrono::system_clock::now();
+    if(usuario.get_data_penalizacao_fim() < hoje){
+        usuario.set_penalizado(false);
+        return false;
+    }
+    return true;
 }
 

@@ -39,6 +39,16 @@ TEST_CASE("Testando os getters de Gerenciador de Pedidos"){
     CHECK(Gerenciador_Pedidos::get_motivos_pedido_nao_concluido().empty() == false);
 }
 
+TEST_CASE("Testando construtor da struct solicitacao compra"){
+    Livro l1("tituloy", "autory", "paisy", "editoray", 1900, "666.6", "1234567891234", 10);
+    REQUIRE(Validador::validar_dados(l1, 20, 10));
+    SolicitacaoCompra pedido(l1, 10, 15, 20);
+    CHECK(pedido.status == "Pendente");
+    CHECK(pedido.quantidade == 10);
+    CHECK(pedido.id_pedido == 15);
+    CHECK(pedido.livro.get_ISBN() == "1234567891234");
+}
+
 TEST_CASE("Testando metodo solicitar_compra_de_livros"){
     FP_TESTE funcionarioy(13, "1234567891234", "1234567891234", "funcionarioy"); 
     Livro l1("tituloy", "autory", "paisy", "editoray", 1900, "666.6", "1234567891234", 10);
@@ -78,16 +88,21 @@ TEST_CASE("Testando metodo gerar status pedido"){
         CHECK((status == "Aprovado" || status == "Recusado"));
 
         //tentar chamar dnv p gerar status pedido
-        Gerenciador_Pedidos::gerar_status_pedido(id_pedido, funcionarioy.set_pedidos_realizados());
+        REQUIRE_THROWS_WITH(Gerenciador_Pedidos::gerar_status_pedido(id_pedido, funcionarioy.set_pedidos_realizados()), 
+        "Erro: Status do pedido atual invalido, verifique se ja realizou o pedido anteriormente");
         std::string tentativa_gerar_novo_status = funcionarioy.get_pedidos_realizados()[indice_real].status;
         CHECK(status == tentativa_gerar_novo_status);
     }
+
     SUBCASE("Id invalido"){
         size_t tamanho_antes = funcionarioy.get_pedidos_realizados().size();
-        Gerenciador_Pedidos::gerar_status_pedido(18, funcionarioy.set_pedidos_realizados());
+        REQUIRE_THROWS_WITH(Gerenciador_Pedidos::gerar_status_pedido(18, funcionarioy.set_pedidos_realizados()), 
+        "Erro: Este id de pedido nao pentence a esse funcionario");
         size_t tamanho_depois = funcionarioy.get_pedidos_realizados().size();
         CHECK(tamanho_antes == tamanho_depois); //pq so retorna nada la e n gera pedido novo
     }
+    
+    // SUBCASE("Tentar gerar 2 vzs")
 }
 
 TEST_CASE("Testando metodo atualizar status pedido"){
@@ -131,10 +146,13 @@ TEST_CASE("Testando metodo atualizar status pedido"){
 
     SUBCASE("Id invalido"){ 
         size_t tamanho_antes = funcionarioy.get_pedidos_realizados().size();
-        Gerenciador_Pedidos::atualizar_status_pedido(10, "Encerrado", funcionarioy.set_pedidos_realizados());
+        REQUIRE_THROWS_WITH(Gerenciador_Pedidos::atualizar_status_pedido(10, "Encerrado", funcionarioy.set_pedidos_realizados()),
+    "Erro: Este id de pedido nao pentence a esse funcionario");
         size_t tamanho_depois = funcionarioy.get_pedidos_realizados().size();
         CHECK(tamanho_antes == tamanho_depois); 
     }
+
+    // SUBCASE("Tentar chamar 2 vezes p msm pedido")
 }
 
 TEST_CASE("Testando metodo concluir pedido"){
@@ -177,5 +195,10 @@ TEST_CASE("Testando metodo concluir pedido"){
         CHECK(funcionarioy.get_pedidos_realizados()[indice_real].status == "Finalizado");
         CHECK(funcionarioy.get_pedidos_realizados()[indice_real].motivo_pedido_recusado.empty() == false);
         CHECK(acervo.getListaAcervoLivro().size() == 2); //so o livro inical
+    }
+
+    SUBCASE("Id do pedido invalido"){
+        REQUIRE_THROWS_WITH(Gerenciador_Pedidos::concluir_pedido(10, l1, acervo, funcionarioy.set_pedidos_realizados()),
+        "Erro: Este id de pedido nao pentence a esse funcionario");
     }
 }

@@ -40,6 +40,9 @@ bool Usuario::is_penalizado(){
 }
 
 void Usuario::inserir_livro(Livro& livro){
+    if (&livro == nullptr) {
+    throw std::invalid_argument("Livro sem conteudo");
+    }
     Livros_Usuario.push_back(livro);
 }
 
@@ -92,6 +95,21 @@ int Usuario::get_limite_obras(){
         default:
             return 0;
     }
+}
+Data Usuario::get_data_penalizacao_fim(){
+    return Data_penalização_fim;
+}
+
+void Usuario::set_data_penalizacao_fim(Data &data){
+    data = this -> Data_penalização_fim;
+}
+
+void Usuario::inserir_historico_emprestimo(Emprestimo &emprestimo){
+    Historico_emprestimos.emplace(emprestimo.id_emprestimo, emprestimo);
+}
+
+std::map<int, Emprestimo> Usuario::get_historico_emprestimos(){
+    return Historico_emprestimos;
 }
 
 Usuario::~Usuario() {}

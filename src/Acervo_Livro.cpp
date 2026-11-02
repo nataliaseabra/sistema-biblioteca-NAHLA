@@ -12,18 +12,18 @@ Acervo_Livro::Acervo_Livro(Livro &livro)
 
 const std::map<std::string, Livro> &Acervo_Livro::getListaAcervoLivro() const
 {
-    return this->ListaAcervoLivros;
+    return Acervo_Livro::ListaAcervoLivros;
 }
 void Acervo_Livro::RemoverLivroAcervo(std::string ISBN)
 {
-    auto it = this->ListaAcervoLivros.find(ISBN);
-    this->ListaAcervoLivros.erase(it);
+    auto it = Acervo_Livro::ListaAcervoLivros.find(ISBN);
+    Acervo_Livro::ListaAcervoLivros.erase(it);
 }
 
 void Acervo_Livro::InserirLivroAcervo(Livro &livro)
 {
     Acervo_Livro::QuantidadeExemplaresAcervo += livro.get_quantidade_exemplares_total();
-    this->ListaAcervoLivros.insert({livro.get_ISBN(), livro});
+    Acervo_Livro::ListaAcervoLivros.insert({livro.get_ISBN(), livro});
 }
 
 void Acervo_Livro::ExibirListaAcervo()
@@ -35,7 +35,7 @@ void Acervo_Livro::ExibirListaAcervo()
 const Livro *Acervo_Livro::BuscarLivro(std::string ISBN) const
 {
     auto it = Acervo_Livro::ListaAcervoLivros.find(ISBN);
-    if (it != this->ListaAcervoLivros.end())
+    if (it != Acervo_Livro::ListaAcervoLivros.end())
     {
         return &(it->second);
     }
@@ -57,18 +57,18 @@ void Acervo_Livro::DiminuirQtdTotal(int qtd)
 
 void Acervo_Livro::AcrescentarQtdExemplares(std::string ISBN, int qtd)
 {
-    auto it = ListaAcervoLivros.find(ISBN);
+    auto it = Acervo_Livro::ListaAcervoLivros.find(ISBN);
 
-    if (it != ListaAcervoLivros.end())
+    if (it != Acervo_Livro::ListaAcervoLivros.end())
     {
         it->second.set_quantidade_exemplares_total(it->second.get_quantidade_exemplares_total() + qtd);
     }
 }
 void Acervo_Livro::DiminuirQtdExemplares(std::string ISBN, int qtd)
 {
-    auto it = ListaAcervoLivros.find(ISBN);
+    auto it = Acervo_Livro::ListaAcervoLivros.find(ISBN);
 
-    if (it != ListaAcervoLivros.end())
+    if (it != Acervo_Livro::ListaAcervoLivros.end())
     {
         int qtd_atual = it->second.get_quantidade_exemplares_total();
         if (qtd_atual - qtd > 0)
@@ -92,9 +92,9 @@ void Acervo_Livro::DiminuirQtdExemplares(std::string ISBN, int qtd)
 }
 void Acervo_Livro::AcrescentarQtdDisponivel(std::string ISBN, int qtd)
 {
-    auto it = ListaAcervoLivros.find(ISBN);
+    auto it = Acervo_Livro::ListaAcervoLivros.find(ISBN);
 
-    if (it != ListaAcervoLivros.end())
+    if (it != Acervo_Livro::ListaAcervoLivros.end())
     {
         int qtd_atual = it->second.get_quantidade_disponivel(); // it != ListaAcervoLivros.end()
         if (it->second.get_quantidade_exemplares_total() >= qtd_atual + qtd)
@@ -113,11 +113,11 @@ void Acervo_Livro::AcrescentarQtdDisponivel(std::string ISBN, int qtd)
 }
 void Acervo_Livro::DiminuirQtdDisponivel(std::string ISBN, int qtd)
 {
-    auto it = ListaAcervoLivros.find(ISBN);
+    auto it = Acervo_Livro::ListaAcervoLivros.find(ISBN);
 
-    if (it != ListaAcervoLivros.end())
+    if (it != Acervo_Livro::ListaAcervoLivros.end())
     {
-        int qtd_atual = it->second.get_quantidade_exemplares_total();
+        int qtd_atual = it->second.get_quantidade_disponivel();
         if (qtd_atual - qtd >= 0)
         {
             it->second.set_quantidade_disponivel(it->second.get_quantidade_disponivel() - qtd);
@@ -134,6 +134,6 @@ void Acervo_Livro::DiminuirQtdDisponivel(std::string ISBN, int qtd)
 }
 void Acervo_Livro::LimparAcervo()
 {
-    ListaAcervoLivros.clear();
-    QuantidadeExemplaresAcervo = 0;
+    Acervo_Livro::ListaAcervoLivros.clear();
+    Acervo_Livro::QuantidadeExemplaresAcervo = 0;
 }

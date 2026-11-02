@@ -66,6 +66,35 @@ public:
      * @param quantidade quantidade de exemplares que deseja pedir
      */
     static bool validar_dados(Livro &livro, double preco_unitario, int quantidade); // int idpedido, * @param idpedido id do pedido do funcionario
+
+    /**
+     * @brief Metodo estatico que valida o ponteiro de usuário que funções de empréstimo recebem.
+     * @param usuario O ponteiro de usuário a ser verificado.
+     * @return Retorna se o ponteiro é válido (true) ou não (false).
+     *  */
+    static bool validar_ponteiro_usuario(const std::shared_ptr<Usuario>& usuario);
+
+    /**
+     * @brief Metodo estatico que valida o ponteiro de livro que funções de empréstimo recebem.
+     * @param livro O ponteiro de livro a ser verificado.
+     * @return Retorna se o ponteiro é válido (true) ou não (false).
+     */
+    static bool validar_ponteiro_livro(const Livro* livro);
+
+    /**
+     * @brief Metodo estatico que valida o empréstimo que é passado como parâmetro de algumas funções de usuário.
+     * @param emprestimo O empréstimo a ser checado.
+     * @return Se o empréstimo é válido (true) ou não (false).
+     */
+    static bool validar_emprestimo(const Emprestimo& emprestimo);
+
+    /**
+     * @brief Metodo estatico que valida o id de empréstimo, se certificando de que ele existe de fato.
+     * @param id O id do empréstimo que está sendo passado como parâmetro para funções de empréstimo.
+     * @return Se o ID existe (true) ou não (false).
+     */
+    static bool validar_emprestimo_id(const int id);
+
 };
 
 #endif

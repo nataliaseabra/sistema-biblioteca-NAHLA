@@ -10,7 +10,8 @@ CXXFLAGS = -std=c++11 -Wall -Wextra -fPIC \
            -I$(INCLUDE_DIR) \
            -I$(BUILD_DIR) \
            -I$(RAYLIB_DIR)/include \
-           -I$(RAYGUI_DIR)
+           -I$(RAYGUI_DIR) \
+		    -I$(INCLUDE_DIR)/Telas
 
 DFLAGS = -MMD -MP
 # -fPIC flag para que ele possa carregas as bibliotecas do qt em diferentes regiões da memória.
@@ -35,7 +36,7 @@ dependencias:
 INCLUDE_DIR = include
 SRC_DIR = src
 BUILD_DIR = build
-
+SCREEN_DIR = $(SRC_DIR)/Telas
 # =========================
 # ALVOS
 # =========================
@@ -48,9 +49,53 @@ build:
 	mkdir -p $(BUILD_DIR)
 #Cria a pasta build e caso ela ja tenha sido criada não tem problema
 
+
+# ===========================
+# OBJETOS TELAS 
+# =========================== 
+OBJETOS_SCREEN = $(BUILD_DIR)/FuncoesUteis.o $(BUILD_DIR)/TelaBibliotecario.o  $(BUILD_DIR)/TelaGerenciarEmprestimos.o 
+$(BUILD_DIR)/TelaLivroEspecifico.o $(BUILD_DIR)/TelaLogin.o $(BUILD_DIR)/TelaMeuPerfil.o $(BUILD_DIR)/TelaMeusEmprestimos.o $(BUILD_DIR)/TelaMeusPedidos.o $(BUILD_DIR)/TelaProfessor.o $(BUILD_DIR)/TelaUsuario.o $(BUILD_DIR)/TelaPedirLivro.o
+
+$(BUILD_DIR)/FuncoesUteis.o: $(SCREEN_DIR)/FuncoesUteis.cpp 
+	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/FuncoesUteis.cpp -o $(BUILD_DIR)/FuncoesUteis.o
+
+$(BUILD_DIR)/TelaBibliotecario.o: $(SCREEN_DIR)/TelaBibliotecario.cpp 
+	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaBibliotecario.cpp -o $(BUILD_DIR)/TelaBibliotecario.o
+
+$(BUILD_DIR)/TelaGerenciarEmprestimos.o: $(SCREEN_DIR)/TelaGerenciarEmprestimos.cpp 
+	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaGerenciarEmprestimos.cpp -o $(BUILD_DIR)/TelaGerenciarEmprestimos.o
+
+$(BUILD_DIR)/TelaLivroEspecifico.o: $(SCREEN_DIR)/TelaLivroEspecifico.cpp 
+	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaLivroEspecifico.cpp -o $(BUILD_DIR)/TelaLivroEspecifico.o
+
+$(BUILD_DIR)/TelaLogin.o: $(SCREEN_DIR)/TelaLogin.cpp 
+	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaLogin.cpp -o $(BUILD_DIR)/TelaLogin.o
+
+$(BUILD_DIR)/TelaMeuPerfil.o: $(SCREEN_DIR)/TelaMeuPerfil.cpp 
+	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaMeuPerfil.cpp -o $(BUILD_DIR)/TelaMeuPerfil.o
+
+$(BUILD_DIR)/TelaMeusEmprestimos.o: $(SCREEN_DIR)/TelaMeusEmprestimos.cpp 
+	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaMeusEmprestimos.cpp -o $(BUILD_DIR)/TelaMeusEmprestimos.o
+
+$(BUILD_DIR)/TelaMeusPedidos.o: $(SCREEN_DIR)/TelaMeusPedidos.cpp 
+	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaMeusPedidos.cpp -o $(BUILD_DIR)/TelaMeusPedidos.o
+
+$(BUILD_DIR)/TelaProfessor.o: $(SCREEN_DIR)/TelaProfessor.cpp 
+	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaProfessor.cpp -o $(BUILD_DIR)/TelaProfessor.o
+
+$(BUILD_DIR)/TelaUsuario.o: $(SCREEN_DIR)/TelaUsuario.cpp 
+	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaUsuario.cpp -o $(BUILD_DIR)/TelaUsuario.o
+
+$(BUILD_DIR)/TelaPedirLivro.o: $(SCREEN_DIR)/TelaPedirLivro.cpp
+	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaPedirLivro.cpp -o $(BUILD_DIR)/TelaPedirLivro.o
+
+
 # ===========================
 # OBJETOS C++
 # ===========================
+OBJETOS_NORMAIS = $(BUILD_DIR)/main.o $(BUILD_DIR)/Acervo_Livro.o $(BUILD_DIR)/Acervo_Pessoas.o $(BUILD_DIR)/Bibliotecario.o $(BUILD_DIR)/Funcionario_Premium.o $(BUILD_DIR)/Gerenciador_Emprestimo.o $(BUILD_DIR)/Gerenciador_Pedidos.o $(BUILD_DIR)/Livro.o $(BUILD_DIR)/Professor.o $(BUILD_DIR)/Usuario.o $(BUILD_DIR)/Validador.o
+
+
 $(BUILD_DIR)/main.o: $(SRC_DIR)/main.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SRC_DIR)/main.cpp -o $(BUILD_DIR)/main.o
 
@@ -93,10 +138,11 @@ $(BUILD_DIR)/Validador.o: $(SRC_DIR)/Validador.cpp
 # ============================
 # EXECUTÁVEL 
 # ============================
-OBJETOS_NORMAIS = $(BUILD_DIR)/main.o $(BUILD_DIR)/Acervo_Livro.o $(BUILD_DIR)/Acervo_Pessoas.o $(BUILD_DIR)/Bibliotecario.o $(BUILD_DIR)/Funcionario_Premium.o $(BUILD_DIR)/Gerenciador_Emprestimo.o $(BUILD_DIR)/Gerenciador_Pedidos.o $(BUILD_DIR)/Livro.o $(BUILD_DIR)/Professor.o $(BUILD_DIR)/Usuario.o $(BUILD_DIR)/Validador.o
 
-$(EXECUTAVEL): $(OBJETOS_NORMAIS) $(RAYLIB_LIB)
-	$(CXX) $(OBJETOS_NORMAIS) $(RAYLIB_LIB) -o $(EXECUTAVEL) \
+
+
+$(EXECUTAVEL): $(OBJETOS_NORMAIS) $(OBJETOS_SCREEN) $(RAYLIB_LIB)
+	$(CXX) $(OBJETOS_NORMAIS) $(OBJETOS_SCREEN) $(RAYLIB_LIB) -o $(EXECUTAVEL) \
 	    -lGL -lm -lpthread -ldl -lrt -lX11
 # ==========================
 # TESTES
@@ -107,7 +153,7 @@ $(EXECUTAVEL): $(OBJETOS_NORMAIS) $(RAYLIB_LIB)
 ## ==========================
 .PHONY: relatorio
 relatorio: 
-	gcovr -r . --html --html-details -o relatorio.html
+	gcovr -r . --html --html-details -o relatorio.html --exclude '.*doctest\.h'
 ## ==========================
 ## DIRETORIO TESTES
 ## ==========================
@@ -279,7 +325,6 @@ teste-Validador: $(BUILD_DIR)/Test_Validador
 
 clean:
 	rm -f $(BUILD_DIR)/*
-	rm -f $(BUILD_DIR)/.??*
 	rm -f $(EXECUTAVEL)
 	rm -f relatorio*
 	find . -type f \( \

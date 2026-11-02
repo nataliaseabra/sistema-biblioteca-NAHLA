@@ -11,17 +11,19 @@
 #include "Usuario.hpp"
 #include "Livro.hpp"
 
+class Acervo_Livro;
+
 /**
  * @struct Emprestimo
  * @brief Struct que armazena as informações sobre um empréstimo
  */
 struct Emprestimo{
-    int id_emprestimo;///< O ID do empréstimo (único).
+    int id_emprestimo = 0;///< O ID do empréstimo (único).
     std::shared_ptr<Usuario> usuario = nullptr;
     Livro* livro = nullptr;
     std::chrono::system_clock::time_point data_Emprestimo; //< Data na qual o livro foi emprestado.
-    std::chrono::system_clock::time_point data_Devolucao; //< É a data na qual o livro deveria para ser devolvido.
-    std::chrono::system_clock::time_point data_Devolucao_Real; ///< É a data em que houve a real devolução do livro.
+    std::chrono::system_clock::time_point data_Devolucao; //< É a data prevista para a devolução do livro.
+    std::chrono::system_clock::time_point data_Devolucao_Real; ///< É a data em que o livro realmente foi devolvido.
     bool ativo = true; ///< Indica se o empréstimo está em ativo (true) ou não (false).
     bool livro_danificado = false; ///< Indica se o livro deste empréstimo foi danificado (true) ou não (false).
 
@@ -54,19 +56,28 @@ class Gerenciador_Emprestimo{
      * @brief Realiza o processo de empréstimo de um livro.
      * @param usuario O usuário que entrou com o pedido de empréstimo.
      * @param livro O livro que a ser emprestado.
+     * @param acervo O objeto de acervo para que sejam realizadas nele as devidas alterações de estoque.
      * @return Retorna o ID do empréstimo realizado ( > 0), ou retorna (0) se o livro não está disponível 
      * e o usuário entrou pra lista de espera ou retorna (-1) caso não tenha sido possível realizar o empréstimo 
      * nem entrar na lista de espera.
      */
-    static int pegar_livro_emprestado(std::shared_ptr<Usuario>& usuario, Livro& livro);
+    static int pegar_livro_emprestado(std::shared_ptr<Usuario>& usuario, Livro& livro, Acervo_Livro& acervo);
+
+    /**
+     * @brief Realiza a busca de empréstimo por meio de seu id.
+     * @param id O id em questão cujo empréstimo deseja-se encontrar.
+     * @return Um ponteiro do empréstimo encontrado (se não encontrá-lo retorna-se nullptr).
+     */
+    static Emprestimo* buscar_emprestimo(int id);
 
     /**
      * @brief Realiza o processo de renovação de um empréstimo.
-     * @param emprestimo O empréstimo que está sendo renovado
+     * @param emprestimo O empréstimo que está sendo renovado.
+     * @param acervo O objeto de acervo para que sejam realizadas nele as devidas alterações de estoque.
      * @return Retorna o ID do novo empréstimo realizado ( > 0), ou retorna (0) se o livro não está disponível
      *  e o usuário entrou pra lista de espera ou retorna (-1) caso não tenha sido possível realizar o empréstimo.
      */
-    static int renovar_emprestimo(Emprestimo& emprestimo);
+    static int renovar_emprestimo(Emprestimo& emprestimo, Acervo_Livro& acervo);
 
     /**
      * @brief Verifica se o usuário, após ter seu pedido de empréstimo negado por falta de unidades de livro, deseja entrar na lista de espera.
@@ -84,9 +95,16 @@ class Gerenciador_Emprestimo{
     static void entrar_lista_espera(std::shared_ptr<Usuario>& usuario, Livro& livro);
 
     /**
+     * @brief Permite a um usuário sair da lista de espera de um livro que não está em estoque.
+     * @param usuario O usuario que desejar sair da lista de livro.
+     * @param livro O livro a ser reservado.
+     */
+    static void sair_lista_espera(std::shared_ptr<Usuario>& usuario, Livro& livro);
+
+    /**
      * @brief Checa se o livro está reservado previamente.
      * @param livro O livro cujo estado de reserva deve ser checado.
-     * @return O estado da lista de espera, se está vazia (true) ou não (false).
+     * @return O estado da lista de espera, se está livre (true) ou não (false).
      */
     static bool lista_espera_livro_livre(Livro& livro);
 
@@ -100,9 +118,10 @@ class Gerenciador_Emprestimo{
     /**
      * @brief Registra a devolução do livro pelo aluno, mudando a quantidade de exemplares no estoque, e retirando-o da posse do aluno.
      * @param emprestimo O empréstimo que está sendo finalizado.
+     * @param acervo O objeto de acervo para que sejam realizadas nele as devidas alterações de estoque.
      * @return O status da devolução: se foi finalizada (true), se não (false).
      */
-    static bool devolver_emprestimo(Emprestimo& emprestimo);
+    static bool devolver_emprestimo(Emprestimo& emprestimo, Acervo_Livro& acervo);
 
     /**
      * @brief Calcula a data de devolução de um empréstimo.
@@ -141,9 +160,12 @@ class Gerenciador_Emprestimo{
     /**
      * @brief Função que garante o andamento da lista de espera do livro,
      *  e que chama o próximo usuário da lista para realizar seu empréstimo.
-     * @param emprestimo O empréstimo anterior ao que vai ser criado
+     * @param emprestimo O empréstimo anterior ao que possivelmente vai ser criado.
+     * @param acervo O objeto de acervo para que sejam realizadas nele as devidas alterações de estoque.
+     * @return Retorna o ID do novo empréstimo caso ele seja realizado (> 0) e 
+     * retorna -1 caso não haja empréstimos a serem feitos para esse determinado livro.
      */
-    static void chamar_proximo_emprestimo(Emprestimo& emprestimo);
+    static int chamar_proximo_emprestimo(Emprestimo& emprestimo, Acervo_Livro& acervo);
 };
 
 #endif
