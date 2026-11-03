@@ -49,6 +49,8 @@ class Conexao_bd{
 
         static void carregarUsuarios(Acervo_Pessoas& acervoPessoas);
 
+        static void carregarLivros();
+
         static std::unique_ptr<Usuario> verificarUsuarioUFMG(const std::string login);
 
         static std::unique_ptr<Usuario> verificarUsuarioNAHLA(const std::string login);
@@ -59,5 +61,7 @@ class Conexao_bd{
                                         //Ainda não o implementei
 
         static void inicializarBanco();
+
+        static Livro lerLivro(sqlite3_stmt* stmt);
 };
 #endif

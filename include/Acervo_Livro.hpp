@@ -28,6 +28,10 @@ public:
     /** @return Retorna um inteiro representando a quantidade para visualização */
     int getQuantidadeExemplaresAcervo();
 
+    
+    /** @brief Construtor de AcervoLivros para inicialização */
+    Acervo_Livro();
+    
     /** @brief Construtor de AcervoLivros para inicialização */
     /** @param Livro Parâmetro do tipo Livro para inicializar o construtor da classe */
     Acervo_Livro(Livro &Livro);

@@ -1,7 +1,13 @@
 #include "Acervo_Livro.hpp"
 #include "Validador.hpp"
+#include <iostream>
+#include <iomanip>
+#include <string>
 int Acervo_Livro::QuantidadeExemplaresAcervo = 0;
 std::map<std::string, Livro> Acervo_Livro::ListaAcervoLivros;
+
+Acervo_Livro::Acervo_Livro(){}
+
 Acervo_Livro::Acervo_Livro(Livro &livro)
 {
 
@@ -31,8 +37,47 @@ void Acervo_Livro::InserirLivroAcervo(Livro &livro)
 
 void Acervo_Livro::ExibirListaAcervo()
 {
+    //   std::string titulo; ///< Título da obra 
+    //     std::string autor; ///< Autor da obra
+    //     std::string pais; ///< Pais de emissão do livro
+    //     std::string editora; ///< Editora do livro
+    //     int ano; ///< Ano de publicação do livro
+    //     std::string CDD; ///< CDD do livro(sistema de endereçamento do livro por assunto)
+    //     std::string ISBN; ///< ISBN do livro(é identificador único de busca)
+    //     int quantidade_exemplares_total; ///< Quantidade total daquele exemplar
+    //     int quantidade_disponivel; ///< Quantidade desse exemplar que estão disponíveis
+    //     double preco_unitario; ///< Preço de um exemplar do livro
+    std::cout << "\n========================= ACERVO DE LIVROS =========================\n";
+    std::cout << std::left
+          << std::setw(20) << "TITULO"
+          << std::setw(22) << "AUTOR"
+          << std::setw(15) << "PAIS"
+          << std::setw(18) << "EDITORA"
+          << std::setw(8)  << "ANO"
+          << std::setw(10) << "CDD"
+          << std::setw(16) << "ISBN"
+          << std::setw(10) << "TOTAL"
+          << std::setw(12) << "DISPONIVEL"
+          << std::setw(10) << "PRECO"
+          << '\n';
+    std::cout << "------------------------------------------------------------------------------------------\n";
 
-    // Ainda necessita ser verificado como será implementado com o qt
+   for(auto& it: Acervo_Livro::ListaAcervoLivros){
+        std::cout<<std::left
+              << std::setw(20) << it.second.get_titulo()
+              << std::setw(22) << it.second.get_autor()
+              << std::setw(15) << it.second.get_pais()
+              << std::setw(18) << it.second.get_editora()
+              << std::setw(8)  << it.second.get_ano()
+              << std::setw(10) << it.second.get_CDD()
+              << std::setw(16) << it.second.get_ISBN()
+              << std::setw(10) << it.second.get_quantidade_exemplares_total()
+              << std::setw(12) << it.second.get_quantidade_disponivel()
+              << std::fixed << std::setprecision(2)
+              << it.second.get_preco_unitario()
+              << '\n';
+   }
+   std::cout << "\n======================================\n";
 }
 
 const Livro *Acervo_Livro::BuscarLivro(std::string ISBN) const

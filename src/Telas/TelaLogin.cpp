@@ -7,8 +7,8 @@
 #include "Acervo_Pessoas.hpp"
 #include <cctype>
 #include <cstring>
-
-
+#include <utility>
+std::unique_ptr<Usuario> TelaLogin::usuariologado = nullptr;
 char TelaLogin::login[13] = "";
 char TelaLogin::senha[30] = "";
 bool TelaLogin::mostrarsenha = false;
@@ -105,7 +105,7 @@ void TelaLogin::drawLogin(Telas* telaAtual){
             MensagemContaDesativada = false;
             MensagemSenhaIncorreta = false;
             std::string loginString(login); 
-            const std::unique_ptr<Usuario> auxUsuario = Conexao_bd::verificarUsuarioNAHLA(loginString);
+            std::unique_ptr<Usuario> auxUsuario = Conexao_bd::verificarUsuarioNAHLA(loginString);
             if(auxUsuario == nullptr){
                 MensagemUsuarioInexistente = true;
                 tempoInicial = GetTime();
@@ -114,11 +114,13 @@ void TelaLogin::drawLogin(Telas* telaAtual){
                     if(auxUsuario->get_senha() == senhaString){
                         if(auxUsuario->is_ativo()){
                             Acervo_Pessoas acervoaux(*auxUsuario);
-                            if(auxUsuario->get_id() == 10 || auxUsuario->get_id() == 11 || auxUsuario->get_id() == 14)
+                            usuariologado = std::move(auxUsuario);
+                            if(usuariologado->get_id() == 10 || usuariologado->get_id() == 11 || usuariologado->get_id() == 14)
+                                
                                 *telaAtual = TelaUsuario;
-                            else if(auxUsuario->get_id() == 12)
+                            else if(usuariologado->get_id() == 12)
                                 *telaAtual = TelaProfessor;
-                            else if(auxUsuario->get_id() == 13)
+                            else if(usuariologado->get_id() == 13)
                                 *telaAtual = TelaBibliotecario;
                         }else{
                             MensagemContaDesativada = true;
@@ -164,6 +166,9 @@ void TelaLogin::drawLogin(Telas* telaAtual){
         //}
 }
 
+const std::unique_ptr<Usuario>& TelaLogin::getUsuarioLogado(){
+    return TelaLogin::usuariologado;
+}
 const char* TelaLogin::getLogin() const
 {
     return login;

@@ -46,7 +46,13 @@ void DrawGrid2D(int espacamento)
 }
 int main()
 {   
+    //Acervos
+    Acervo_Livro acervoLivro;
+    Acervo_Pessoas acervoPessoas;
+
     Conexao_bd::inicializarBanco();
+    Conexao_bd::carregarUsuarios(acervoPessoas);
+    Conexao_bd::carregarLivros();
     InitWindow(800, 600, "NAHLA - Login");
     SetTargetFPS(60);
 
@@ -79,7 +85,7 @@ int main()
                 // desenharTelaLogin(&telaAtual); //OBS: tem q ter isso no hpp da tela, ta? 
                 break;
             case TelaUsuario: //PRIORIDADE
-                TelaUsuario::drawTelaUsuario(&telaAtual);
+                TelaUsuario::drawTelaUsuario(&telaAtual, acervoLivro, acervoPessoas);
                 break;
             case TelaProfessor:
                 TelaProfessor::drawTelaProfessor(&telaAtual);

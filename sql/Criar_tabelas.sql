@@ -39,6 +39,11 @@ CREATE TABLE IF NOT EXISTS livros (
     preco_unitario REAL DEFAULT 0
 );
 
+
+INSERT OR IGNORE INTO livros (ISBN, titulo, autor, pais, editora, ano, CDD) 
+VALUES
+    ("9788535910663","Dom Casmurro","Machado de Assis","Brasil","Garnier",1899,"869.93"),
+    ("1234567891234","titulox","autorx","paix","editorax",1900,"625.4");
 --voce pega o usuario no acervo e acessa a lista dele para guardar o livro com esse isbn, e vice versa
 CREATE TABLE IF NOT EXISTS emEspera (
     livro_isbn TEXT NOT NULL,

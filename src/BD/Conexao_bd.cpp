@@ -597,6 +597,53 @@ void Conexao_bd::carregarUsuarios(Acervo_Pessoas& acervoPessoas) {
 
     NAHLAbd.fechar();
 }
+Livro Conexao_bd::lerLivro(sqlite3_stmt* stmt) {
+        std::string ISBN = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
+        std::string titulo = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
+        std::string autor = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2));
+        std::string pais = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3));
+        std::string editora = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4));
+        int ano = sqlite3_column_int(stmt, 5);
+        std::string CDD = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 6));
+        int quantidade_exemplares_total = sqlite3_column_int(stmt, 7);
+        int quantidade_disponivel = sqlite3_column_int(stmt, 8);
+        double preco_unitario = sqlite3_column_double(stmt, 9);
+
+        Livro livro(titulo, autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total);
+        livro.set_quantidade_disponivel(quantidade_disponivel);
+        livro.set_preco_unitario(preco_unitario);
+    return livro;
+}
+
+void Conexao_bd::carregarLivros(){
+    NAHLAbd.abrir();
+    sqlite3_stmt* stmt = nullptr;
+
+    const char* sql =
+        "SELECT * "
+        "FROM livros;";
+    
+    sqlite3_prepare_v2(
+        NAHLAbd.getConexao(),
+        sql,
+        -1,
+        &stmt,
+        nullptr
+    );
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        Livro primeiroLivro = lerLivro(stmt);
+
+        Acervo_Livro acervo_livro(primeiroLivro);
+        
+        while (sqlite3_step(stmt) == SQLITE_ROW) {
+            Livro livro = lerLivro(stmt);
+            acervo_livro.InserirLivroAcervo(livro);
+        }
+    }
+
+    sqlite3_finalize(stmt);
+    NAHLAbd.fechar();
+}
 
 std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioUFMG(const std::string login){
     NAHLAbd.abrir();
