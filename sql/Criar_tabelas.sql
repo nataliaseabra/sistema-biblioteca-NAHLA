@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS usuariosUFMG (
     login TEXT PRIMARY KEY,
     id INTEGER NOT NULL,
-    nome TEXT NOT NULL,
+    nome TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS usuariosNAHLA (
@@ -11,10 +11,10 @@ CREATE TABLE IF NOT EXISTS usuariosNAHLA (
     nome TEXT NOT NULL,
     penalizado INT NOT NULL DEFAULT 0,
     data_penalizacao_fim TEXT,
-    conta_ativa INT NOT NULL DEFAULT 1
+    conta_ativa INT NOT NULL DEFAULT 1,
 
 
- FOREIGN KEY (login) REFERENCES usuariosUFMG(login),
+ FOREIGN KEY (login) REFERENCES usuariosUFMG(login)
 
 );
 
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS emEspera (
 
  FOREIGN KEY (usuario_login) REFERENCES usuariosNAHLA(login),
  FOREIGN KEY (livro_isbn) REFERENCES livros(isbn)
-)
+);
 
 CREATE TABLE IF NOT EXISTS emprestimos (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

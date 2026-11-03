@@ -1,8 +1,10 @@
 #include "Acervo_Livro.hpp"
+#include "Validador.hpp"
 int Acervo_Livro::QuantidadeExemplaresAcervo = 0;
 std::map<std::string, Livro> Acervo_Livro::ListaAcervoLivros;
 Acervo_Livro::Acervo_Livro(Livro &livro)
 {
+
     auto resultado = Acervo_Livro::ListaAcervoLivros.insert({livro.get_ISBN(), livro});
     if (resultado.second == true)
     {
@@ -16,6 +18,7 @@ const std::map<std::string, Livro> &Acervo_Livro::getListaAcervoLivro() const
 }
 void Acervo_Livro::RemoverLivroAcervo(std::string ISBN)
 {
+
     auto it = Acervo_Livro::ListaAcervoLivros.find(ISBN);
     Acervo_Livro::ListaAcervoLivros.erase(it);
 }
@@ -57,6 +60,13 @@ void Acervo_Livro::DiminuirQtdTotal(int qtd)
 
 void Acervo_Livro::AcrescentarQtdExemplares(std::string ISBN, int qtd)
 {
+    if(!Validador::is_texto_valido(ISBN)){
+        throw std::invalid_argument("ISBN invalido.");
+    }
+
+    if(qtd<=0)
+        throw std::out_of_range("Quantidade inválida.");
+
     auto it = Acervo_Livro::ListaAcervoLivros.find(ISBN);
 
     if (it != Acervo_Livro::ListaAcervoLivros.end())

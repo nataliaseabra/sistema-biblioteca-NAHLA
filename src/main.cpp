@@ -4,6 +4,8 @@
 
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
+#undef RAYGUI_IMPLEMENTATION
+#include "Conexao_bd.hpp"
 #include "../include/Telas/FuncoesUteis.hpp"
 #include "../include/Telas/TelaBibliotecario.hpp"
 #include "../include/Telas/TelaGerenciarEmprestimos.hpp"
@@ -43,20 +45,12 @@ void DrawGrid2D(int espacamento)
     }
 }
 int main()
-{
-
-
-
-
-
-
-
-
-/////////////////////////////////////////////////////////////////////////////////
+{   
+    Conexao_bd::inicializarBanco();
     InitWindow(800, 600, "NAHLA - Login");
     SetTargetFPS(60);
 
-     Telas telaAtual = TelaLogin;
+    Telas telaAtual = TelaLogin;
    
 
     char matricula[30] = "";

@@ -7,6 +7,7 @@
 #include "Acervo_Livro.hpp"
 #include <iostream>
 #include "Acervo_Pessoas.hpp"
+using Data = std::chrono::system_clock::time_point;
 
 class Conexao_bd{
     private:
@@ -48,14 +49,15 @@ class Conexao_bd{
 
         static void carregarUsuarios(Acervo_Pessoas& acervoPessoas);
 
-        static std::unique_ptr<Usuario> verificarUsuario(const std::string login);
+        static std::unique_ptr<Usuario> verificarUsuarioUFMG(const std::string login);
 
+        static std::unique_ptr<Usuario> verificarUsuarioNAHLA(const std::string login);
         /**
          * @brief Alimenta as listas dos Acervos e o que for necessário com o banco de dados
          */
         static void alimentarListas();  //Esse código tem que ser rodado no inicio do main.cpp;
                                         //Ainda não o implementei
 
-
+        static void inicializarBanco();
 };
 #endif

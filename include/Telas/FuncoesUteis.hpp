@@ -1,7 +1,7 @@
 #ifndef FUNCOESUTEIS
 #define FUNCOESUTEIS
 #include "raylib.h"
-#include "raygui.h"
+
 
 enum Telas{
     TelaLogin, //isso seria a tela 0 ->henrique
@@ -17,9 +17,6 @@ enum Telas{
 };
 
 
-int ajustarx(int x){
-    return (GetScreenWidth() - x)/2;
-
-}
+int ajustarx(int x);
 
 #endif

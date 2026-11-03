@@ -6,14 +6,16 @@ RAYGUI_DIR = lib
 RAYLIB_LIB = $(RAYLIB_DIR)/lib/libraylib.a
 
 CXX = g++
-CXXFLAGS = -std=c++11 -Wall -Wextra -fPIC \
+CXXFLAGS = -std=c++11 -Wall -fPIC -g -O0\
            -I$(INCLUDE_DIR) \
            -I$(BUILD_DIR) \
            -I$(RAYLIB_DIR)/include \
            -I$(RAYGUI_DIR) \
-		    -I$(INCLUDE_DIR)/Telas
+		    -I$(INCLUDE_DIR)/Telas\
+			-I$(INCLUDE_DIR)/BD
 
 DFLAGS = -MMD -MP
+LDLIBS += -lsqlite3
 # -fPIC flag para que ele possa carregas as bibliotecas do qt em diferentes regiões da memória.
 
 EXECUTAVEL = $(BUILD_DIR)/NAHLA
@@ -28,7 +30,8 @@ dependencias:
 	sudo apt install -y build-essential git cmake \
 	    libasound2-dev libx11-dev libxrandr-dev \
 	    libxi-dev libgl1-mesa-dev libglu1-mesa-dev \
-	    libxcursor-dev libxinerama-dev
+	    libxcursor-dev libxinerama-dev\
+		sqlite3 libsqlite3-dev
 # ==========================
 # DIRETÓRIOS
 # ==========================
@@ -37,6 +40,7 @@ INCLUDE_DIR = include
 SRC_DIR = src
 BUILD_DIR = build
 SCREEN_DIR = $(SRC_DIR)/Telas
+BD_DIR = $(SRC_DIR)/BD
 # =========================
 # ALVOS
 # =========================
@@ -53,8 +57,8 @@ build:
 # ===========================
 # OBJETOS TELAS 
 # =========================== 
-OBJETOS_SCREEN = $(BUILD_DIR)/FuncoesUteis.o $(BUILD_DIR)/TelaBibliotecario.o  $(BUILD_DIR)/TelaGerenciarEmprestimos.o 
-$(BUILD_DIR)/TelaLivroEspecifico.o $(BUILD_DIR)/TelaLogin.o $(BUILD_DIR)/TelaMeuPerfil.o $(BUILD_DIR)/TelaMeusEmprestimos.o $(BUILD_DIR)/TelaMeusPedidos.o $(BUILD_DIR)/TelaProfessor.o $(BUILD_DIR)/TelaUsuario.o $(BUILD_DIR)/TelaPedirLivro.o
+OBJETOS_SCREEN = $(BUILD_DIR)/FuncoesUteis.o $(BUILD_DIR)/TelaBibliotecario.o  $(BUILD_DIR)/TelaGerenciarEmprestimos.o $(BUILD_DIR)/TelaLivroEspecifico.o $(BUILD_DIR)/TelaLogin.o $(BUILD_DIR)/TelaMeuPerfil.o $(BUILD_DIR)/TelaMeusEmprestimos.o $(BUILD_DIR)/TelaMeusPedidos.o $(BUILD_DIR)/TelaProfessor.o $(BUILD_DIR)/TelaUsuario.o $(BUILD_DIR)/TelaPedirLivro.o
+
 
 $(BUILD_DIR)/FuncoesUteis.o: $(SCREEN_DIR)/FuncoesUteis.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/FuncoesUteis.cpp -o $(BUILD_DIR)/FuncoesUteis.o
@@ -130,6 +134,21 @@ $(BUILD_DIR)/Validador.o: $(SRC_DIR)/Validador.cpp
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SRC_DIR)/Validador.cpp -o $(BUILD_DIR)/Validador.o
 
 
+# ===========================
+# OBJETOS BD 
+# =========================== 
+OBJETOS_BD = $(BUILD_DIR)/Banco_de_dados.o $(BUILD_DIR)/Conexao_bd.o $(BUILD_DIR)/Conversor_Data.o
+
+$(BUILD_DIR)/Banco_de_dados.o: $(BD_DIR)/Banco_de_dados.cpp 
+	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(BD_DIR)/Banco_de_dados.cpp -o $(BUILD_DIR)/Banco_de_dados.o
+
+$(BUILD_DIR)/Conexao_bd.o: $(BD_DIR)/Conexao_bd.cpp 
+	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(BD_DIR)/Conexao_bd.cpp -o $(BUILD_DIR)/Conexao_bd.o
+
+$(BUILD_DIR)/Conversor_Data.o: $(BD_DIR)/Conversor_Data.cpp 
+	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(BD_DIR)/Conversor_Data.cpp -o $(BUILD_DIR)/Conversor_Data.o
+
+
 # ============================
 # DECLARAÇÃO PARA LER OS .D
 # ============================
@@ -141,8 +160,8 @@ $(BUILD_DIR)/Validador.o: $(SRC_DIR)/Validador.cpp
 
 
 
-$(EXECUTAVEL): $(OBJETOS_NORMAIS) $(OBJETOS_SCREEN) $(RAYLIB_LIB)
-	$(CXX) $(OBJETOS_NORMAIS) $(OBJETOS_SCREEN) $(RAYLIB_LIB) -o $(EXECUTAVEL) \
+$(EXECUTAVEL): $(OBJETOS_NORMAIS) $(OBJETOS_SCREEN) $(OBJETOS_BD) 
+	$(CXX) $(OBJETOS_NORMAIS) $(OBJETOS_SCREEN) $(OBJETOS_BD) $(LDLIBS) $(RAYLIB_LIB) -o $(EXECUTAVEL) \
 	    -lGL -lm -lpthread -ldl -lrt -lX11
 # ==========================
 # TESTES

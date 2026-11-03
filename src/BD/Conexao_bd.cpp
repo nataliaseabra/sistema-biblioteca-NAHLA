@@ -1,13 +1,23 @@
 #include "Conexao_bd.hpp"
 #include "Conversor_Data.hpp"
 #include "Acervo_Livro.hpp"
+Banco_de_dados Conexao_bd::NAHLAbd;
+void Conexao_bd::inicializarBanco(){
+
+    NAHLAbd.abrir();
+
+   NAHLAbd.executarArquivo("sql/Criar_tabelas.sql");
+
+    NAHLAbd.fechar();
+}
+
 
 void Conexao_bd::inserirlivro(const Livro& livro){
     NAHLAbd.abrir();
 
     const char* sql =
-        "INSERT INTO livros (autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total)"
-        "VALUES (?, ?, ?, ?, ?, ?, ?);";
+        "INSERT INTO livros (autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total, titulo) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?);";
 
 
     sqlite3_stmt* comando = nullptr;
@@ -19,6 +29,12 @@ void Conexao_bd::inserirlivro(const Livro& livro){
         &comando,
         nullptr
     );
+
+      if (resultado != SQLITE_OK) {
+        sqlite3_finalize(comando);
+        NAHLAbd.fechar();
+        return;
+    }
 
     sqlite3_bind_text(
         comando, 1, livro.get_autor().c_str(), -1, SQLITE_TRANSIENT
@@ -45,10 +61,17 @@ void Conexao_bd::inserirlivro(const Livro& livro){
     );
 
     sqlite3_bind_int(
-        comando, 7, livro.get_quantidade_disponivel()
+        comando, 7, livro.get_quantidade_exemplares_total()
     );
 
-    sqlite3_step(comando);
+    sqlite3_bind_text(
+        comando, 8, livro.get_titulo().c_str(), -1, SQLITE_TRANSIENT
+    );
+
+    int resultado_step = sqlite3_step(comando);
+    if (resultado_step != SQLITE_DONE) {
+        // Tratar erro de inserção
+    }
 
     sqlite3_finalize(comando);
     NAHLAbd.fechar();
@@ -71,7 +94,15 @@ void Conexao_bd::removerlivro(Livro& livro){
         &comando,
         nullptr
     );
+    if (resultado != SQLITE_OK) {
+    std::cerr << "Erro ao preparar remocao: "
+              << sqlite3_errmsg(NAHLAbd.getConexao())
+              << '\n';
 
+    sqlite3_finalize(comando);
+    NAHLAbd.fechar();
+    return;
+    }
     sqlite3_bind_text(
         comando,
         1,
@@ -80,7 +111,12 @@ void Conexao_bd::removerlivro(Livro& livro){
         SQLITE_TRANSIENT
     );
 
-    sqlite3_step(comando);
+    int resultado_step = sqlite3_step(comando);
+    if (resultado_step != SQLITE_DONE) {
+        std::cerr << "Erro ao remover livro: "
+        << sqlite3_errmsg(NAHLAbd.getConexao())
+        << '\n';
+        }
 
     sqlite3_finalize(comando);
     NAHLAbd.fechar();
@@ -91,7 +127,7 @@ void Conexao_bd::inserirUsuario(const Usuario& usuario){
     NAHLAbd.abrir();
 
     const char* sql =
-        "INSERT INTO usuarioNAHLA (id, login, senha, nome, penalizado, conta_ativa)"
+        "INSERT INTO usuariosNAHLA (id, login, senha, nome, penalizado, conta_ativa) "
         "VALUES (?, ?, ?, ?, ?, ?);";
 
 
@@ -329,10 +365,10 @@ void Conexao_bd::atualizarUsuario(const Usuario& usuario) {
     sqlite3_stmt* stmt = nullptr;
 
     const char* sql =
-        "UPDATE usuarios SET "
+        "UPDATE usuariosNAHLA SET "
         "id = ?, "
         "senha = ?, "
-        "nome = ? "
+        "nome = ?, "
         "data_penalizacao_fim = ? "
         "WHERE login = ?;";
 
@@ -371,7 +407,7 @@ void Conexao_bd::atualizarEmprestimo(const Emprestimo& emprestimo) {
         "data_devolucao_real = ?, "
         "ativo = ?, "
         "livro_danificado = ? "
-        "WHERE id_emprestimo = ?;";
+        "WHERE id = ?;";
 
     sqlite3_prepare_v2(
         NAHLAbd.getConexao(),
@@ -518,7 +554,7 @@ void Conexao_bd::carregarUsuarios(Acervo_Pessoas& acervoPessoas) {
 
     const char* sql =
         "SELECT id, login, senha, nome "
-        "FROM usuarios;";
+        "FROM usuariosNAHLA;";
 
     sqlite3_prepare_v2(
         NAHLAbd.getConexao(),
@@ -562,22 +598,31 @@ void Conexao_bd::carregarUsuarios(Acervo_Pessoas& acervoPessoas) {
     NAHLAbd.fechar();
 }
 
-std::unique_ptr<Usuario> Conexao_bd::verificarUsuario(const std::string login){
+std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioUFMG(const std::string login){
     NAHLAbd.abrir();
     sqlite3_stmt* stmt = nullptr;
 
     const char* sql =
-        "SELECT 1 "
-        "FROM usuariosUFMG"
+        "SELECT * "
+        "FROM usuariosUFMG "
         "WHERE login = ?";
 
-     sqlite3_prepare_v2(
+     int resultado = sqlite3_prepare_v2(
         NAHLAbd.getConexao(),
         sql,
         -1,
         &stmt,
         nullptr
     );
+
+    if(resultado != SQLITE_OK){
+        std::cerr << "Erro ao preparar UFMG: "
+                  << sqlite3_errmsg(NAHLAbd.getConexao())
+                  << '\n';
+
+        NAHLAbd.fechar();
+        return nullptr;
+    }
 
     sqlite3_bind_text(
         stmt, 1,
@@ -588,30 +633,112 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuario(const std::string login){
 
     int check = sqlite3_step(stmt);
 
-    sqlite3_finalize(stmt);
-
-       
     if(check == SQLITE_DONE){
+        sqlite3_finalize(stmt);
+        NAHLAbd.fechar();
+        return nullptr;
+    }
+    else if (check == SQLITE_ROW) {
+    std::string loginencontrado = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
+    int idencontrado = sqlite3_column_int(stmt, 1); 
+    std::string nomeencontrado = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2)); 
+
+    std::unique_ptr<Usuario> usuarioencontrado(new Usuario(idencontrado,loginencontrado,loginencontrado,nomeencontrado));
+    
+    sqlite3_finalize(stmt);
+    NAHLAbd.fechar();
+    return usuarioencontrado;
+    }
+    else { 
+    std::cerr << "Erro ao consultar usuario UFMG: "<< std::endl;
+    
+    sqlite3_finalize(stmt);
+    NAHLAbd.fechar();
+    return nullptr;
+    }
+    
+}
+
+
+std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioNAHLA(const std::string login){
+    NAHLAbd.abrir();
+    sqlite3_stmt* stmt = nullptr;
+
+    const char* sql =
+        "SELECT * "
+        "FROM usuariosNAHLA "
+        "WHERE login = ?";
+
+     int resultado = sqlite3_prepare_v2(
+        NAHLAbd.getConexao(),
+        sql,
+        -1,
+        &stmt,
+        nullptr
+    );
+
+    if(resultado != SQLITE_OK){
+         std::cerr << "ERRO AO PREPARAR: "
+                  << sqlite3_errmsg(NAHLAbd.getConexao())
+                  << '\n';
+
         NAHLAbd.fechar();
         return nullptr;
     }
 
-        const char* sql =
-        "SELECT *"
-        "FROM usuariosUFMG"
-        "WHERE login = ?";
+    sqlite3_bind_text(
+        stmt, 1,
+        login.c_str(),
+        -1,
+        SQLITE_TRANSIENT
+    );
 
-         std::string login = reinterpret_cast<const char*>(
-            sqlite3_column_text(stmt, 0)
-        );
-        int id = sqlite3_column_int(stmt, 1); 
+    int check = sqlite3_step(stmt);
 
-         std::string nome = reinterpret_cast<const char*>(
-            sqlite3_column_text(stmt, 2)
-        ); 
+     std::cerr << "LOGIN CONSULTADO: " << login << '\n';
+    std::cerr << "RESULTADO SQLITE: " << check << '\n';
 
-        std::unique_ptr<Usuario> usuarioencontrado = std::make_unique<Usuario>(id,login,login,nome);
 
-NAHLAbd.fechar();
-return usuarioencontrado;
+    if(check == SQLITE_ROW){
+        std::cerr << "USUARIO JA EXISTE NO NAHLA!\n";
+        std::string loginexistente = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
+        int idexistente = sqlite3_column_int(stmt, 1); 
+        std::string senhaexistente = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2));
+        std::string nomeexistente = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3)); 
+        bool penalizadoexistente = sqlite3_column_int(stmt, 4);
+        Data data_penalizacao_fim_existente{};
+        if(sqlite3_column_type(stmt, 5) != SQLITE_NULL){
+           data_penalizacao_fim_existente = Conversor_Data::converterStringParaData(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5)));
+        }
+         bool conta_ativa_existente = sqlite3_column_int(stmt, 6);
+        std::unique_ptr<Usuario> auxexistente(new Usuario(idexistente,loginexistente,senhaexistente,nomeexistente));
+        auxexistente->set_penalizado(penalizadoexistente);
+        auxexistente->set_data_penalizacao_fim(data_penalizacao_fim_existente);
+        auxexistente->set_conta_ativa(conta_ativa_existente);
+
+        sqlite3_finalize(stmt);
+        NAHLAbd.fechar();
+        return auxexistente;
+    }
+    else if(check == SQLITE_DONE){
+        std::cerr << "USUARIO NAO ENCONTRADO NO NAHLA!\n";
+        sqlite3_finalize(stmt);
+        NAHLAbd.fechar();
+        std::unique_ptr<Usuario> aux =  Conexao_bd::verificarUsuarioUFMG(login);
+        if(aux == nullptr)
+            return nullptr;
+        else{
+            Conexao_bd::inserirUsuario(*aux);
+            return aux;
+        }
+    }
+    else{
+        std::cerr << "ERRO NA CONSULTA: "
+                  << sqlite3_errmsg(NAHLAbd.getConexao())
+                  << '\n';
+    }
+    sqlite3_finalize(stmt);
+    NAHLAbd.fechar();
+return nullptr;
+
 }
