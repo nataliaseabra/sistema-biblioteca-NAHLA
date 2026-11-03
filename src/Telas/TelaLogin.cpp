@@ -114,7 +114,12 @@ void TelaLogin::drawLogin(Telas* telaAtual){
                     if(auxUsuario->get_senha() == senhaString){
                         if(auxUsuario->is_ativo()){
                             Acervo_Pessoas acervoaux(*auxUsuario);
-                            *telaAtual = TelaUsuario;
+                            if(auxUsuario->get_id() == 10 || auxUsuario->get_id() == 11 || auxUsuario->get_id() == 14)
+                                *telaAtual = TelaUsuario;
+                            else if(auxUsuario->get_id() == 12)
+                                *telaAtual = TelaProfessor;
+                            else if(auxUsuario->get_id() == 13)
+                                *telaAtual = TelaBibliotecario;
                         }else{
                             MensagemContaDesativada = true;
                             tempoInicial = GetTime();    
