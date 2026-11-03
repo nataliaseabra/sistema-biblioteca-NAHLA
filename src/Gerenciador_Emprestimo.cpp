@@ -36,7 +36,7 @@ bool Gerenciador_Emprestimo::permitir_emprestimo(std::shared_ptr<Usuario>& usuar
 }
 
 int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usuario, Livro& livro, Acervo_Livro& acervo){
-    if(!Validador::validar_ponteiro_usuario){
+    if(!Validador::validar_ponteiro_usuario(usuario)){
         throw std::invalid_argument("Erro: Esse usuário não existe.");
     }
     if(permitir_emprestimo(usuario) && (estoque_contem_livro(livro))){
@@ -72,6 +72,7 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
             return -1;
         }
         if(!estoque_contem_livro(livro)){
+            entrar_lista_espera(usuario, livro); // ADICIONA À LISTA DE ESPERA
             std::cout << "Não foi possível completar seu empréstimo. Verifique se há livros disponíveis.";
             return 0;
         }
