@@ -16,7 +16,7 @@ int Gerenciador_Pedidos::obter_indice_pelo_id(int id_pedido, const std::vector <
             return static_cast<int>(i);
         }
     }
-    // return -1; 
+    return -1; 
 }
 
 //verificar se a solicitacaocompra e valida antes c o metodo do validador dela. Se chamar id valido aq vai dar pau pq n existe pedido ainda p comparar id!
@@ -41,7 +41,7 @@ int Gerenciador_Pedidos::solicitar_compra_de_livros(Livro& livro, double preco_u
 void Gerenciador_Pedidos::gerar_status_pedido(const int id_pedido, std::vector<SolicitacaoCompra>& pedidos_funcionario){
     if(Validador::is_id_pedido_valido(id_pedido, pedidos_funcionario) == false){ //pega do ultimo pq vai ter maior id ja q vetor smp add pelo final 
         throw std::runtime_error("Erro: Este id de pedido nao pentence a esse funcionario");
-        return; //indicar erro la pq pedido n pertence a esse funcionario
+        // return; //indicar erro la pq pedido n pertence a esse funcionario
     }
 
     int indice_real = obter_indice_pelo_id(id_pedido, pedidos_funcionario);
