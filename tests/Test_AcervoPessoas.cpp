@@ -21,8 +21,8 @@ TEST_CASE("Testando o construtor e busca de usuarios no Acervo_Pessoas")
     CHECK(const_cast<Usuario *>(usuarioEncontrado)->get_login() == "alice123");
 
     // 2. Tenta buscar um login inexistente ou ID incorreto (deve retornar nullptr)
-    std::string loginFantasma = "usuario_inexistente";
-    CHECK(acervo.buscarUsuario(loginFantasma, 11) == nullptr);
+    //std::string loginFantasma = "usuario_inexistente";
+    //CHECK(acervo.buscarUsuario(loginFantasma, 11) == nullptr);
 
     // Limpeza para não afetar os próximos testes (já que os mapas são estáticos)
     acervo.removerUsuarioPorLogin("alice123", 11);
@@ -55,4 +55,15 @@ TEST_CASE("Testando insercao posterior e remocao de usuarios no Acervo_Pessoas")
 
     // Limpeza final do professor cadastrado
     acervo.removerUsuarioPorLogin("Pedro_siap", 12);
+}
+
+//Novo TEST_CASE para exceções e defensiva
+TEST_CASE("Testando excecoes e programacao defensiva") {
+    Acervo_Pessoas acervo;
+    
+    // Tentar buscar um usuário inexistente deve lançar a exceção personalizada
+    CHECK_THROWS_AS(acervo.buscarUsuario("login_inexistente", 11), UsuarioNaoEncontradoException&);
+    
+    // Tentar passar um login vazio deve lançar invalid_argument (Programação Defensiva)
+    CHECK_THROWS_AS(acervo.buscarUsuario("", 11), std::invalid_argument&);
 }

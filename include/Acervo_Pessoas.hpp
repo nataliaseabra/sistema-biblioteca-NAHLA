@@ -3,18 +3,49 @@
 
 #include <string>
 #include <map>
+#include <stdexcept>
 #include "Usuario.hpp"
 #include "Professor.hpp" 
 #include "Bibliotecario.hpp"
 
 /**
  * @file Acervo_Pessoas.hpp
- * @brief Definição da classe Acervo_Pessoas para gerenciamento de usuários no sistema utilizando mapas.
+ * @brief Definição da classe Acervo_Pessoas para gerenciamento de usuários e exceções customizadas.
  */
+
+ /**
+ * @class UsuarioNaoEncontradoException
+ * @brief Exceção customizada lançada quando um usuário não é encontrado no acervo.
+ * @details Herda de std::runtime_error para indicar erros ocorridos durante a execução.
+ */
+class UsuarioNaoEncontradoException : public std::runtime_error {
+public:
+
+/**
+ * @brief Construtor da exceção de usuário não encontrado.
+ * @param msg Mensagem descritiva do erro.
+*/
+    explicit UsuarioNaoEncontradoException(const std::string& msg) : std::runtime_error(msg) {}
+};
+
+/**
+ * @class IDInvalidoException
+ * @brief Exceção customizada lançada quando um ID fornecido é inválido ou desconhecido.
+ * @details Utilizada na programação defensiva para validar tipos de usuários incorretos.
+ */
+class IDInvalidoException : public std::runtime_error {
+public:
+/**
+     * @brief Construtor da exceção de ID inválido.
+     * @param msg Mensagem descritiva do erro.
+     */
+    explicit IDInvalidoException(const std::string& msg) : std::runtime_error(msg) {}
+};
 
 /**
  * @class Acervo_Pessoas
- * @brief Gerencia coleções de usuários utilizando mapas estáticos organizados por perfis/IDs.
+ * @brief Gerencia coleções de usuários utilizando mapas estáticos organizados por perfis/IDs
+ * @brief Incorporando programação defensiva e tratamento de exceções.
  */
 class Acervo_Pessoas {
 
