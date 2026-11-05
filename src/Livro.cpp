@@ -77,7 +77,7 @@ double Livro::get_preco_unitario() const{
 }
 
 void Livro::set_preco_unitario(double novo_preco){
-    if(novo_preco > 0){ //acho q n tem livro d graça, ne? ;-;
+    if(novo_preco >= 0){ //acho q n tem livro d graça, ne? ;-;
         preco_unitario = novo_preco;
     }
     else{

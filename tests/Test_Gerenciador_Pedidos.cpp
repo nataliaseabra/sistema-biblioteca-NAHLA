@@ -146,7 +146,7 @@ TEST_CASE("Testando metodo atualizar status pedido"){
 
     SUBCASE("Id invalido"){ 
         size_t tamanho_antes = funcionarioy.get_pedidos_realizados().size();
-        REQUIRE_THROWS_WITH(Gerenciador_Pedidos::atualizar_status_pedido(10, "Encerrado", funcionarioy.set_pedidos_realizados()),
+        REQUIRE_THROWS_WITH(Gerenciador_Pedidos::atualizar_status_pedido(999, "Encerrado", funcionarioy.set_pedidos_realizados()),
     "Erro: Este id de pedido nao pentence a esse funcionario");
         size_t tamanho_depois = funcionarioy.get_pedidos_realizados().size();
         CHECK(tamanho_antes == tamanho_depois); 

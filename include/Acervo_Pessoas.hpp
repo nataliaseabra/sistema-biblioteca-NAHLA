@@ -50,8 +50,8 @@ public:
 class Acervo_Pessoas {
 
 private:
-    static std::map<std::string, Usuario> alunos;        ///< Armazena a lista de alunos/usuários comuns (IDs 11 e 14).
-    static std::map<std::string, Usuario> funcionarios;  ///< Armazena a lista de funcionários comuns (outros IDs).
+    static std::map<std::string, Usuario> alunos;        ///< Armazena a lista de alunos/usuários comuns (IDs 11 e 10).
+    static std::map<std::string, Usuario> funcionarios;  ///< Armazena a lista de funcionários comuns (14).
     static std::map<std::string, Professor> professores; ///< Armazena a lista de professores cadastrados (ID 12).
     static std::map<std::string, Bibliotecario> bibliotecarios; ///< Armazena a lista de bibliotecários cadastrados (ID 13).
 
