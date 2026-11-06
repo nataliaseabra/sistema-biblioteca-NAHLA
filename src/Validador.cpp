@@ -1,4 +1,5 @@
 #include "Validador.hpp"
+#include <string>
 
 std::string Validador::remover_espacos(std::string str){
     auto inicio = std::find_if_not(str.begin(), str.end(), [](unsigned char ch){return std::isspace(ch);});
@@ -38,7 +39,7 @@ bool Validador::validar_dados(std::string titulo, std::string autor, std::string
     else if(!is_texto_valido(ISBN)){ //msm d cima, n sei, google falou q acho q livros antigos tem 10 e novos 13, mas n sei como tratar isso
         return false;
     }
-    else if(quantidade_exemplares_total <= 0){ //acho q o livro q bibliotecario for adicionar no acervo tem q ter ao
+    else if(quantidade_exemplares_total < 0){ //acho q o livro q bibliotecario for adicionar no acervo tem q ter ao
 // menos 1 exemplar ne
         return false;
     }
@@ -62,7 +63,7 @@ bool Validador::validar_dados(int id, std::string login, std::string senha, std:
     return true; //pode criar o Usuario
 }
 
-//validadar dados de solicitacao compra
+//validar dados de solicitacao compra
 bool Validador::validar_dados(Livro& livro, double preco_unitario, int quantidade){ //, int idpedido(acho q n existe ainda, como valida, genio?)
     std::string titulo = livro.get_titulo();
     std::string autor = livro.get_autor();
@@ -151,5 +152,45 @@ bool checar_usuario_ainda_penalizado(Usuario& usuario){
         return false;
     }
     return true;
+}
+
+bool Validador::is_inteiro(const char* texto){
+    try {
+        std::string str_text = texto; //converte so p eu poder usar os negocinhos d conversao da string ;)
+        size_t parou; //onde o stoi parou de ler(se tiver algo q n e inteiro ele vai so ate nele)
+
+        std::stoi(str_text, &parou); 
+
+        return parou == str_text.size();
+    }
+    catch (...) {
+        return false;
+    }
+}
+
+bool Validador::is_double(const char* texto){
+    try {
+        std::string str_texto = texto;
+        size_t parou;
+
+        std::stod(str_texto, &parou); //tenta converter o double
+
+        return parou == str_texto.size();
+    }
+    catch (...) {
+        return false;
+    }
+}
+
+std::string Validador::trocar_virgula_pra_ponto(const char* texto){
+    std::string str_texto = texto;
+
+    for (char& c : str_texto) {
+        if (c == ',') {
+            c = '.';
+        }
+    }
+
+    return str_texto;
 }
 

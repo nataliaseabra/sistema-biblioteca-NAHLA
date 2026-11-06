@@ -120,7 +120,6 @@ TEST_CASE("Testando livro danificado"){
     Acervo_Livro acervo(iniciar_acervo);
     Professor professorx(12, "1234567891234", "1234", "professorx");
     Bibliotecario bibliotecarioy(13, "1234567891234", "1234567891234", "bibliotecarioy");
-    ///MUDEI AQ DPS DO LELE
     Emprestimo emprestimo;
     emprestimo.id_emprestimo = 1;
     emprestimo.usuario = std::make_shared<Bibliotecario>(bibliotecarioy);

@@ -95,6 +95,26 @@ public:
      */
     static bool validar_emprestimo_id(const int id);
 
+    /**
+     * @brief Metodo estatico que verifica se determinado valor informado e inteiro
+     * @param texto o texto que deseja verificar se e inteiro
+     * @return retorna a indicacao se aquilo e ou nao um inteiro
+     */
+    static bool is_inteiro(const char* texto);
+
+    /**
+     * @brief Metodo estatico que verifica se determinado valor informado e double
+     * @param texto o texto que deseja verificar se e inteiro
+     * @return retorna indicando se o texto informado e ou nao um double
+     */
+    static bool is_double(const char* texto);
+
+    /**
+     * @brief Metodo estatico que troca virgula para ponto(para poder converter para double)
+     * @param texto o texto q contem a virgula para mudar
+     * @return retorna a string gerada comm a virgula alterada para ponto, se houver alguma, se não tiver, retorna a string original
+     */
+    static std::string trocar_virgula_pra_ponto(const char* texto);
 };
 
 #endif

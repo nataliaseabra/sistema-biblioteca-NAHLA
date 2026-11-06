@@ -5,7 +5,7 @@
 
 class TelaMeusPedidos{
     public:
-    void drawTelaMeusPedidos(Telas* telaAtual);
+    static void drawTelaMeusPedidos(Telas* telaAtual);
 };
 
 #endif
