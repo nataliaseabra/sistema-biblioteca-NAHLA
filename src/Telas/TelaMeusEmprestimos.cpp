@@ -46,5 +46,7 @@ void TelaMeusEmprestimos::drawTelaMeusEmprestimos(Telas* telaAtual, Usuario* usu
 
         y += 35;
     }
-    }catch (...);
+    }catch (...){
+        
+    };
 }
