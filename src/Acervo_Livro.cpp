@@ -3,6 +3,7 @@
 #include <iostream>
 #include <iomanip>
 #include <string>
+#include <stdexcept>
 int Acervo_Livro::QuantidadeExemplaresAcervo = 0;
 std::map<std::string, Livro> Acervo_Livro::ListaAcervoLivros;
 
@@ -24,8 +25,11 @@ const std::map<std::string, Livro> &Acervo_Livro::getListaAcervoLivro() const
 }
 void Acervo_Livro::RemoverLivroAcervo(std::string ISBN)
 {
-
+    
     auto it = Acervo_Livro::ListaAcervoLivros.find(ISBN);
+
+    if(it == Acervo_Livro::ListaAcervoLivros.end())
+        throw std::invalid_argument("Erro. ISBN do livro informado não existe");
     Acervo_Livro::ListaAcervoLivros.erase(it);
 }
 
@@ -83,6 +87,7 @@ void Acervo_Livro::ExibirListaAcervo()
 const Livro *Acervo_Livro::BuscarLivro(std::string ISBN) const
 {
     auto it = Acervo_Livro::ListaAcervoLivros.find(ISBN);
+
     if (it != Acervo_Livro::ListaAcervoLivros.end())
     {
         return &(it->second);
@@ -96,23 +101,31 @@ int Acervo_Livro::getQuantidadeExemplaresAcervo()
 }
 void Acervo_Livro::AcrescentarQtdTotal(int qtd)
 {
+    if(qtd<=0)
+        throw std::out_of_range("Quantidade inválida.");
     Acervo_Livro::QuantidadeExemplaresAcervo += qtd;
 }
 void Acervo_Livro::DiminuirQtdTotal(int qtd)
 {
+    if(qtd<=0)
+        throw std::out_of_range("Quantidade inválida.");
     Acervo_Livro::QuantidadeExemplaresAcervo -= qtd;
 }
 
 void Acervo_Livro::AcrescentarQtdExemplares(std::string ISBN, int qtd)
 {
     if(!Validador::is_texto_valido(ISBN)){
-        throw std::invalid_argument("ISBN invalido.");
+        throw std::invalid_argument("ISBN inválido.");
     }
 
     if(qtd<=0)
         throw std::out_of_range("Quantidade inválida.");
 
     auto it = Acervo_Livro::ListaAcervoLivros.find(ISBN);
+
+    
+    if(it == Acervo_Livro::ListaAcervoLivros.end())
+        throw std::invalid_argument("Erro. ISBN do livro informado não existe.");
 
     if (it != Acervo_Livro::ListaAcervoLivros.end())
     {
@@ -121,6 +134,11 @@ void Acervo_Livro::AcrescentarQtdExemplares(std::string ISBN, int qtd)
 }
 void Acervo_Livro::DiminuirQtdExemplares(std::string ISBN, int qtd)
 {
+    if(!Validador::is_texto_valido(ISBN)){
+        throw std::invalid_argument("ISBN inválido.");
+    }
+    if(qtd<=0)
+        throw std::out_of_range("Quantidade inválida.");
     auto it = Acervo_Livro::ListaAcervoLivros.find(ISBN);
 
     if (it != Acervo_Livro::ListaAcervoLivros.end())
@@ -137,17 +155,25 @@ void Acervo_Livro::DiminuirQtdExemplares(std::string ISBN, int qtd)
         }
         else
         {
+            throw std::runtime_error("Erro. Quantidade a ser retirada é maior que a existente no acervo.");
             // tem q indicar erro pq n pd tirar mais do q tem no acervo
         }
     }
     else
     {
+        throw std::invalid_argument("Erro. ISBN do livro informado não existe.");
         // indicar erro pq livro n ta no acervo
     }
 }
 void Acervo_Livro::AcrescentarQtdDisponivel(std::string ISBN, int qtd)
 {
     auto it = Acervo_Livro::ListaAcervoLivros.find(ISBN);
+
+    if(qtd<=0)
+        throw std::out_of_range("Quantidade inválida.");
+
+    if(it == Acervo_Livro::ListaAcervoLivros.end())
+        throw std::invalid_argument("Erro. ISBN do livro informado não existe.");
 
     if (it != Acervo_Livro::ListaAcervoLivros.end())
     {
@@ -158,11 +184,13 @@ void Acervo_Livro::AcrescentarQtdDisponivel(std::string ISBN, int qtd)
         }
         else
         {
+            throw std::runtime_error("Erro. A quantidade de livros disponíveis excede a existente no acervo.")
             // indicar erro pq n pode ter mais disponiveis do q a qtd de livros daquele exemplar
         }
     }
     else
     {
+        throw std::invalid_argument("Erro. ISBN do livro informado não existe.");
         // indicar erro pq o livro n ta no acervo
     }
 }
@@ -179,11 +207,13 @@ void Acervo_Livro::DiminuirQtdDisponivel(std::string ISBN, int qtd)
         }
         else
         {
+            throw std::runtime_error("Erro. Quantidade a ser retirada é maior que a existente no acervo.");
             // indicar erro pq n pd ficar negativo
         }
     }
     else
     {
+        throw std::invalid_argument("Erro. ISBN do livro informado não existe.");
         // indicar erro pq o livro n ta no acervo
     }
 }
