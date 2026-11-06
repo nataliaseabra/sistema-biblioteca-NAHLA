@@ -29,6 +29,7 @@ void TelaMeusEmprestimos::drawTelaMeusEmprestimos(Telas* telaAtual, Usuario* usu
         "Historico de emprestimos",
         100, 415, 22, DARKBLUE
     );
+    
     const auto& historico = usuario_logado->get_historico_emprestimos();
 
     int y = 420;

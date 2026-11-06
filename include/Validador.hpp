@@ -86,14 +86,28 @@ public:
      * @param emprestimo O empréstimo a ser checado.
      * @return Se o empréstimo é válido (true) ou não (false).
      */
-    static bool validar_emprestimo(const Emprestimo& emprestimo);
-
+    static bool validar_parametros_emprestimo(const Emprestimo& emprestimo);
+    
     /**
-     * @brief Metodo estatico que valida o id de empréstimo, se certificando de que ele existe de fato.
+     * @brief Metodo estatico que valida o id de empréstimo, se certificando de que ele é maior do que zero (válido).
+     * @param id O id do empréstimo que está sendo passado como parâmetro para funções de empréstimo.
+     * @return Se o ID é > 0 (true) ou não (false).
+     */
+    static bool validar_emprestimo_id(const int id);
+    
+    /**
+     * @brief Metodo estatico que valida o id de empréstimo, se certificando de que ele existe de fato na lista de empréstimos do sistema.
      * @param id O id do empréstimo que está sendo passado como parâmetro para funções de empréstimo.
      * @return Se o ID existe (true) ou não (false).
      */
-    static bool validar_emprestimo_id(const int id);
+    static bool validar_emprestimo_existe(const int id);
+
+    /**
+     * @brief Metodo estatico que checa se o usuário que fez login possui penalizações ou não, atualizando seu status caso necessário.
+     * @param usuario O usuário que fez login.
+     * @return Se usuário deve permanecer penalizado (true) ou não (false).
+     */
+    static bool checar_usuario_ainda_penalizado(Usuario& usuario);
 
     /**
      * @brief Metodo estatico que verifica se determinado valor informado e inteiro

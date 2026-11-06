@@ -3,6 +3,7 @@
 #include "Validador.hpp"
 
 #include <chrono>
+#include <algorithm>
 #include <map>
 #include <thread>
 #include <vector>
@@ -61,7 +62,6 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
 
             if (!(lista_espera_livro_livre(livro)) && (usuario == livro.get_lista_espera().front())){//depois que o empréstimo foi feito, caso o usuário tenha vindo na lista de espera, retiramos ele de lá
                 livro.remover_usuario_lista_espera(usuario);
-
             }
 
             return emprestimo.id_emprestimo;
@@ -76,11 +76,12 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
             std::cout << "Não foi possível completar seu empréstimo. Verifique se há livros disponíveis.";
             return 0;
         }
-        return -1; // deu erro total e o empréstimo não foi realizado
     }
+    return -1; // deu erro total e o empréstimo não foi realizado
 }
 
 Emprestimo* Gerenciador_Emprestimo::buscar_emprestimo(int id){
+    //e se o id for maior que a quantidade de empréstimos realizados de vdd?
     auto it = emprestimos.find(id);
     if (it == emprestimos.end()){
         return nullptr;
@@ -112,16 +113,31 @@ void Gerenciador_Emprestimo::entrar_lista_espera(std::shared_ptr<Usuario>& usuar
 }
 
 void Gerenciador_Emprestimo::sair_lista_espera(std::shared_ptr<Usuario>& usuario, Livro& livro){
-    if(!Validador::validar_ponteiro_usuario){
+    if(!Validador::validar_ponteiro_usuario(usuario)){
         throw std::invalid_argument("Erro: Esse usuário não existe.");
     }
-    livro.remover_usuario_lista_espera(usuario);
+    bool encontrado = false;
+    for(const std::shared_ptr<Usuario>& usuario_encontrado : livro.get_lista_espera()){
+        if(usuario == usuario_encontrado){
+            encontrado = true;
+            break;
+        }
+    }
+    if(encontrado){
+        livro.remover_usuario_lista_espera(usuario);
+        return;
+    }
+    return;
 }
 
 int Gerenciador_Emprestimo::renovar_emprestimo(Emprestimo& emprestimo, Acervo_Livro& acervo){
-    // if(!Validador::validar_emprestimo(emprestimo)){
-    //     throw std::invalid_argument("Erro: Esse empréstimo não existe.");
-    // }
+    if(!Validador::validar_parametros_emprestimo(emprestimo)){
+        throw std::invalid_argument("Erro: Esse empréstimo não é válido.");
+    }
+    if(!Validador::validar_emprestimo_existe(emprestimo.id_emprestimo)){
+        throw std::invalid_argument("Erro: Empréstimo não encontrado.");
+    }
+
     bool lista_vazia = lista_espera_livro_livre(*emprestimo.livro);
 
     if(!devolver_emprestimo(emprestimo, acervo)){
@@ -141,9 +157,13 @@ int Gerenciador_Emprestimo::renovar_emprestimo(Emprestimo& emprestimo, Acervo_Li
 }
 
 bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo, Acervo_Livro& acervo){
-    // if(!Validador::validar_emprestimo(emprestimo)){
-    //     throw std::invalid_argument("Erro: Esse empréstimo não existe.");
-    // }
+    if(!Validador::validar_parametros_emprestimo(emprestimo)){
+        throw std::invalid_argument("Erro: Esse empréstimo não é válido.");
+    }
+    if(!Validador::validar_emprestimo_existe(emprestimo.id_emprestimo)){
+        throw std::invalid_argument("Erro: Empréstimo não encontrado.");
+    }
+
     if(status_emprestimo(emprestimo)){
         acervo.AcrescentarQtdDisponivel(emprestimo.livro->get_ISBN(), 1);
 
@@ -153,16 +173,14 @@ bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo, Acervo_
 
         gerar_data_hoje(emprestimo);
 
-        chamar_proximo_emprestimo(emprestimo, acervo);
-
         if(checar_atraso(emprestimo)){
             criar_penalizacao(*emprestimo.usuario, emprestimo);
-            emprestimo.ativo = false;
-            return true;
-        }else{
-            emprestimo.ativo = false;
-            return true;
         }
+        emprestimo.ativo = false;
+
+        chamar_proximo_emprestimo(emprestimo, acervo);
+
+        return true;
     }else{
         return false;
     }
@@ -173,17 +191,10 @@ bool Gerenciador_Emprestimo::lista_espera_livro_livre(Livro& livro){
 }
 
 bool Gerenciador_Emprestimo::estoque_contem_livro(Livro& livro){
-    if(livro.get_quantidade_disponivel() > 0){
-        return true;
-    }else{
-        return false;
-    }
+    return(livro.get_quantidade_disponivel() > 0);
 }
 
 int Gerenciador_Emprestimo::chamar_proximo_emprestimo(Emprestimo& emprestimo, Acervo_Livro& acervo){
-    // if(!Validador::validar_emprestimo(emprestimo)){
-    //     throw std::invalid_argument("Erro: Esse empréstimo não existe.");
-    // }
     emprestimo.livro->atualizar_lista_espera();
 
     if(emprestimo.livro->get_lista_espera().empty()){
@@ -192,7 +203,7 @@ int Gerenciador_Emprestimo::chamar_proximo_emprestimo(Emprestimo& emprestimo, Ac
     std::vector<std::shared_ptr<Usuario>> usuario_lista = emprestimo.livro->get_lista_espera();
     std::shared_ptr<Usuario> proximo_usuario = usuario_lista.front();
 
-    if(!proximo_usuario){//ponteiro nulo (nullptr)
+    if(!proximo_usuario){
         return -1;
     }
     return (pegar_livro_emprestado(proximo_usuario, *emprestimo.livro, acervo));
@@ -212,17 +223,18 @@ void Gerenciador_Emprestimo::calcular_data_devolucao(Emprestimo& emprestimo){
 }
 
 void Gerenciador_Emprestimo::gerar_data_hoje(Emprestimo& emprestimo){
-    // if(!Validador::validar_emprestimo(emprestimo)){
-    //     throw std::invalid_argument("Erro: Esse empréstimo não existe.");
-    // }
     std::chrono::system_clock::time_point hoje = std::chrono::system_clock::now();
     emprestimo.data_Devolucao_Real = hoje;
 }
 
 bool Gerenciador_Emprestimo::checar_atraso(const Emprestimo& emprestimo){
-    // if(!Validador::validar_emprestimo(emprestimo)){
-    //     throw std::invalid_argument("Erro: Esse empréstimo não existe.");
-    // }
+    if(!Validador::validar_parametros_emprestimo(emprestimo)){
+        throw std::invalid_argument("Erro: Esse empréstimo não é válido.");
+    }
+    if(!Validador::validar_emprestimo_existe(emprestimo.id_emprestimo)){
+        throw std::invalid_argument("Erro: Empréstimo não encontrado.");
+    }
+
     if(emprestimo.data_Devolucao < emprestimo.data_Devolucao_Real){
         return true;
     }else{
@@ -231,19 +243,26 @@ bool Gerenciador_Emprestimo::checar_atraso(const Emprestimo& emprestimo){
 }
 
 bool Gerenciador_Emprestimo::status_emprestimo(Emprestimo& emprestimo){
+    if(!Validador::validar_parametros_emprestimo(emprestimo)){
+        throw std::invalid_argument("Erro: Esse empréstimo não é válido.");
+    }
+    if(!Validador::validar_emprestimo_existe(emprestimo.id_emprestimo)){
+        throw std::invalid_argument("Erro: Empréstimo não encontrado.");
+    }
+
     return emprestimo.ativo;
 }
 
 void Gerenciador_Emprestimo::criar_penalizacao(Usuario& usuario, Emprestimo& emprestimo){
-    if(!Validador::validar_ponteiro_usuario){
-        throw std::invalid_argument("Erro: Esse usuário não existe.");
+    if(!Validador::validar_parametros_emprestimo(emprestimo)){
+        throw std::invalid_argument("Erro: Esse empréstimo não é válido.");
     }
-    // if(!Validador::validar_emprestimo(emprestimo)){
-    //     throw std::invalid_argument("Erro: Esse empréstimo não existe.");
-    // }
-    usuario.set_penalizado(true); //sempre que chamada a função deve penalizar o usuario primeiro
-
+    if(&usuario != emprestimo.usuario.get()){
+        throw std::invalid_argument("Erro: Esse empréstimo não pertence a esse usuário.");
+    }
     if(checar_atraso(emprestimo)){
+        usuario.set_penalizado(true);
+
         auto duracao_penalizacao = emprestimo.data_Devolucao_Real - emprestimo.data_Devolucao;
 
         std::chrono::system_clock::time_point hoje = std::chrono::system_clock::now();
@@ -251,9 +270,9 @@ void Gerenciador_Emprestimo::criar_penalizacao(Usuario& usuario, Emprestimo& emp
         std::chrono::system_clock::time_point data_penalizacao = hoje + duracao_penalizacao;
 
         usuario.set_data_penalizacao_fim(data_penalizacao);
-    
+        
     }
-    //else if(emprestimo.livro_danificado){
-    // ....
-    //}
+        //else if(emprestimo.livro_danificado){
+        // ....
+        //}
 }
