@@ -25,7 +25,7 @@ struct Emprestimo; //forward declaration
  */
 class Usuario {
     private:
-        std::map<int, Emprestimo> Historico_emprestimos; ///< Historico de emprestimos de usuário, id como chave
+        std::list<Emprestimo> Historico_emprestimos; ///< Historico de emprestimos de usuário, id como chave
         Data Data_penalização_fim;///<Data do fim da penalização
         std::list<Livro> Livros_em_espera;///< Lista de livros que o usuario esta em espera.
         int id;///< Identificador do usuário.
@@ -158,7 +158,7 @@ class Usuario {
          * @brief Obtém o historico de emprestimos de Usuário.
          * @return o histórico de emprestimo.
          */
-        std::map<int, Emprestimo> get_historico_emprestimos();
+        std::list<Emprestimo> get_historico_emprestimos();
 
 };
 
