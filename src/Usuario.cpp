@@ -1,4 +1,6 @@
 #include "Usuario.hpp"
+#include "Validador.hpp"
+#include <stdexcept>
 
 Usuario::Usuario(int id, std::string login, std::string senha, std::string nome) : 
     id(id), 
@@ -20,7 +22,11 @@ std::string Usuario::get_login() const{
 }
 
 void Usuario::set_senha(std::string senha){
-    this -> senha = senha;
+    if (!Validador::is_texto_valido(senha)){
+        throw std::invalid_argument("senha invalida");
+    } else {
+        this -> senha = senha;
+    }
 }
 
 std::string Usuario::get_senha() const{
@@ -40,9 +46,6 @@ bool Usuario::is_penalizado() const{
 }
 
 void Usuario::inserir_livro(Livro& livro){
-    if (&livro == nullptr) {
-    throw std::invalid_argument("Livro sem conteudo");
-    }
     Livros_em_espera.push_back(livro);
 }
 
@@ -101,14 +104,14 @@ Data Usuario::get_data_penalizacao_fim() const{
 }
 
 void Usuario::set_data_penalizacao_fim(Data &data){
-    data = this -> Data_penalização_fim;
+    this -> Data_penalização_fim = data;
 }
 
 void Usuario::inserir_historico_emprestimo(Emprestimo &emprestimo){
-    Historico_emprestimos.emplace(emprestimo.id_emprestimo, emprestimo);
+    Historico_emprestimos.push_back(emprestimo);
 }
 
-std::map<int, Emprestimo> Usuario::get_historico_emprestimos(){
+std::list<Emprestimo> Usuario::get_historico_emprestimos(){
     return Historico_emprestimos;
 }
 
