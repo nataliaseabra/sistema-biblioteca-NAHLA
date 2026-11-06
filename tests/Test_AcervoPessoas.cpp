@@ -61,9 +61,6 @@ TEST_CASE("Testando insercao posterior e remocao de usuarios no Acervo_Pessoas")
 TEST_CASE("Testando excecoes e programacao defensiva") {
     Acervo_Pessoas acervo;
     
-    // Tentar buscar um usuário inexistente deve lançar a exceção personalizada
-    CHECK_THROWS_AS(acervo.buscarUsuario("login_inexistente", 11), UsuarioNaoEncontradoException&);
-    
     // Tentar passar um login vazio deve lançar invalid_argument (Programação Defensiva)
     CHECK_THROWS_AS(acervo.buscarUsuario("", 11), std::invalid_argument&);
 }

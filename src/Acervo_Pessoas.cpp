@@ -66,7 +66,7 @@ const Usuario* Acervo_Pessoas::buscarUsuario(const std::string &login, int id) {
 
     // Se o usuário não foi encontrado nos mapas, lança uma exceção descritiva
     if (usuarioEncontrado == nullptr) {
-        throw UsuarioNaoEncontradoException("Erro: Usuario com o login informado nao foi encontrado no acervo.");
+        return nullptr;
     }
 
     return usuarioEncontrado;

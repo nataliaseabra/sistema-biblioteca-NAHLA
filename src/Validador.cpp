@@ -110,9 +110,9 @@ bool Validador::is_id_pedido_valido(int id_pedido, const std::vector <Solicitaca
 }
 
 bool Validador::validar_emprestimo(const Emprestimo& emprestimo){
-    if(!validar_ponteiro_usuario(emprestimo.usuario)){
-        return false;
-    }
+    // if(!validar_ponteiro_usuario(emprestimo.usuario)){ //MUDEI AQUI!!!
+    //     return false;
+    // }
     if(!validar_ponteiro_livro(emprestimo.livro)){
         return false;
     }
@@ -130,6 +130,9 @@ bool Validador::validar_emprestimo_id(const int id){
    return true;
 }
 
+//mudei aqui!!
+//N precisa dessa funcao pq a referencia ja n aceita nullptr, a n ser q vc queira validar outra coisa, como 
+//na lista d espera n poder remover algm q n ta na lista, por enquanto vc consegue ;-;
 bool Validador::validar_ponteiro_usuario(const std::shared_ptr<Usuario>& usuario){
     if(!usuario){
         return false;

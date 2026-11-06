@@ -58,8 +58,8 @@ int main()
     InitWindow(800, 600, "NAHLA");
     SetTargetFPS(60);
 
-    Telas telaAtual = TelaLogin;
-    // Telas telaAtual = TelaPedirLivro;
+    // Telas telaAtual = TelaUsuario;
+    Telas telaAtual = TelaPedirLivro;
    
     while (!WindowShouldClose())
     {
@@ -69,41 +69,52 @@ int main()
 
         switch(telaAtual){
             case  TelaLogin:
-                TelaLogin::drawLogin(&telaAtual);                                                            
+                TelaLogin::drawLogin(&telaAtual); {                                                          
                 break;
-            case TelaUsuario: //PRIORIDADE
+            }
+            case TelaUsuario: {//PRIORIDADE
                 TelaUsuario::drawTelaUsuario(&telaAtual, acervoLivro, acervoPessoas);
                 break;
-            case TelaProfessor:
+            }
+            case TelaProfessor:{
                 TelaProfessor::drawTelaProfessor(&telaAtual);
                 break;
-            case TelaBibliotecario:
+            }
+            case TelaBibliotecario: {
                 Bibliotecario* bibliotecario_logado = dynamic_cast<Bibliotecario*>(TelaLogin::getUsuarioLogado().get());
                 TelaBibliotecario::drawTelaBibliotecario(&telaAtual, bibliotecario_logado); 
                 break;
-            case TelaMeuPerfil: ///PRIORIDADE 2
+            }
+            case TelaMeuPerfil:{ ///PRIORIDADE 2
                 TelaMeuPerfil::drawTelaMeuPerfil(&telaAtual);
                 break;
-            case TelaMeusEmprestimos:
+            }
+            case TelaMeusEmprestimos: {
                 Usuario* usuario = TelaLogin::getUsuarioLogado().get();
                 TelaMeusEmprestimos::drawTelaMeusEmprestimos(&telaAtual, usuario);
                 break;
-            case TelaLivroEspecifico:
+            }
+            case TelaLivroEspecifico: {
                 TelaLivroEspecifico::drawTelaLivroEspecifico(&telaAtual);
                 break;
-            case TelaPedirLivro:
+            }
+            case TelaPedirLivro: {
                 Funcionario_Premium* funcionario = dynamic_cast<Funcionario_Premium*>(TelaLogin::getUsuarioLogado().get());
                 TelaPedirLivro::drawTelaPedirLivro(&telaAtual, funcionario);
                 break;
-            case TelaMeusPedidos:
+            }
+            case TelaMeusPedidos: {
                 TelaMeusPedidos::drawTelaMeusPedidos(&telaAtual);
                 break;
-            case TelaGerenciarEmprestimos:
+            }
+            case TelaGerenciarEmprestimos: {
                 Bibliotecario* bibliotecario = dynamic_cast<Bibliotecario*>(TelaLogin::getUsuarioLogado().get());
                 TelaGerenciarEmprestimos::drawTelaGerenciarEmprestimos(&telaAtual, bibliotecario);
                 break;
-            default:
+            }
+            default: {
                 break;
+            }
         }
        
         EndDrawing();

@@ -17,6 +17,7 @@ bool TelaPedirLivro::editando_ISBN = false;
 bool TelaPedirLivro::editando_livro = false;
 bool TelaPedirLivro::editando_quantidade = false;
 bool TelaPedirLivro::editando_ano = false;
+bool TelaPedirLivro::editando_preco = false;
 int TelaPedirLivro::id_pedido = 0; 
 char TelaPedirLivro::titulo_digitado[100] = "";
 char TelaPedirLivro::autor_digitado[100] = "";
@@ -32,7 +33,7 @@ bool TelaPedirLivro::mostrar_modal = false;
 
 void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* funcionario_logado){
     //o q vai escrever, x, y, tamanho fonte em pixels, cor 
-    DrawText("Solicitar compra de um livro", ajustarx(MeasureText("Solicitar compra de um livro", 30)), 50, 30, DARKBLUE); 
+    DrawText("Solicitar compra de um livro", ajustarx(MeasureText("Solicitar compra de um livro", 30)), 20, 30, DARKBLUE); 
     //n sei se quer q deixa darkblue ou 
         //ent preto, talvez??
     DrawText("Preço do livro:", 50, 110, 20, DARKGRAY);
@@ -47,7 +48,7 @@ void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* f
         editando_quantidade = true; //esse vai p 150 no y, ta?? 
     }
 
-    DrawText("Titulo:", 20, 210, 20, DARKGRAY);
+    DrawText("Titulo:", 50, 210, 20, DARKGRAY);
     if(GuiTextBox((Rectangle){200, 200, 400, 35}, titulo_digitado, 100, editando_titulo)){
         editando_titulo = true;
     }

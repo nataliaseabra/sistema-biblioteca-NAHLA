@@ -184,7 +184,7 @@ void Acervo_Livro::AcrescentarQtdDisponivel(std::string ISBN, int qtd)
         }
         else
         {
-            throw std::runtime_error("Erro. A quantidade de livros disponíveis excede a existente no acervo.")
+            throw std::runtime_error("Erro. A quantidade de livros disponíveis excede a existente no acervo.");
             // indicar erro pq n pode ter mais disponiveis do q a qtd de livros daquele exemplar
         }
     }

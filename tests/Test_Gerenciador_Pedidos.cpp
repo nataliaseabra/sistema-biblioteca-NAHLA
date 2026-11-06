@@ -124,7 +124,8 @@ TEST_CASE("Testando metodo atualizar status pedido"){
 
             //tentar chamar dnv p atualizar status
             if(status == "Concluido"){ //retornou nada la
-                Gerenciador_Pedidos::atualizar_status_pedido(id_pedido, "Encerrado", funcionarioy.set_pedidos_realizados());
+                REQUIRE_THROWS_WITH(Gerenciador_Pedidos::atualizar_status_pedido(id_pedido, "Encerrado", funcionarioy.set_pedidos_realizados()), 
+                "Erro: Status do pedido invalido, verifique se o status do pedido ja foi gerado anteriormente");
                 std::string tentativa_gerar_novo_status = funcionarioy.get_pedidos_realizados()[indice_real].status;
                 CHECK(status == tentativa_gerar_novo_status);
             }
@@ -198,7 +199,7 @@ TEST_CASE("Testando metodo concluir pedido"){
     }
 
     SUBCASE("Id do pedido invalido"){
-        REQUIRE_THROWS_WITH(Gerenciador_Pedidos::concluir_pedido(10, l1, acervo, funcionarioy.set_pedidos_realizados()),
+        REQUIRE_THROWS_WITH(Gerenciador_Pedidos::concluir_pedido(999, l1, acervo, funcionarioy.set_pedidos_realizados()),
         "Erro: Este id de pedido nao pentence a esse funcionario");
     }
 }
