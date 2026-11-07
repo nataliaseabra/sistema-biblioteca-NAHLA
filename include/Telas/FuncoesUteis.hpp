@@ -1,5 +1,6 @@
 #ifndef FUNCOESUTEIS
 #define FUNCOESUTEIS
+#include "raygui.h"
 #include "raylib.h"
 
 
@@ -16,7 +17,24 @@ enum Telas{
     TelaGerenciarEmprestimos //tela 9 ->leticia
 };
 
-
+enum class SecaoTelaInicial {
+    Inicio,
+    Acervo,
+    MeusPedidos, 
+    PedirLivro,
+    GerenciarEmprestimos
+};
+extern int opcaodropdown;
+extern bool editandodropdown;
+extern bool dropdownaberto;
+extern bool exibirconfirmacao;
+extern int opcaoMenu;
+extern SecaoTelaInicial secaoAtual;
+void desenharHeader(Telas* telaAtual);
+void desenharMenuUsuario();
+void desenharMenuProfessor();
+void desenharMenuBibliotecario();
 int ajustarx(int x);
+int ajustarConteudoX(int larguraElemento);
 
 #endif
