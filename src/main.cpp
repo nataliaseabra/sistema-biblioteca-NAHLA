@@ -86,7 +86,7 @@ int main()
                 break;
             }
             case TelaMeuPerfil:{ ///PRIORIDADE 2
-                TelaMeuPerfil::drawTelaMeuPerfil(&telaAtual);
+                TelaMeuPerfil::drawTelaMeuPerfil(&telaAtual, &(*(TelaLogin::getUsuarioLogado())));
                 break;
             }
             case TelaMeusEmprestimos: {
