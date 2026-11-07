@@ -19,7 +19,6 @@
 #include "../include/Telas/TelaUsuario.hpp"
 #include "../include/Telas/TelaPedirLivro.hpp"
 
-
 void DrawGrid2D(int espacamento)
 {
     int largura = GetScreenWidth();
@@ -55,19 +54,27 @@ int main()
     Conexao_bd::inicializarBanco();
     Conexao_bd::carregarUsuarios(acervoPessoas);
     Conexao_bd::carregarLivros();
-    InitWindow(800, 600, "NAHLA");
-    SetTargetFPS(60);
+    InitWindow(GetScreenWidth(), GetScreenHeight(), "NAHLA");
+    SetTargetFPS(60);   
 
-    // Telas telaAtual = TelaUsuario;
-    Telas telaAtual = TelaPedirLivro;
-   
+     // Telas telaAtual = TelaUsuario;
+    Telas telaAtual = TelaUsuario;
+
     while (!WindowShouldClose())
     {
         BeginDrawing();
         ClearBackground(RAYWHITE);
-        DrawGrid2D(50); 
+        
 
-        switch(telaAtual){
+    //     TelaProfessor, //tela 2
+    // TelaBibliotecario, //tela 3
+    // TelaMeuPerfil, //tela 4
+    // TelaMeusEmprestimos, //tela 5
+    // TelaLivroEspecifico, //tela 6
+    // TelaPedirLivro, //tela 7 ; tela p pedir livro qnd ele ainda n existe(so disponivel p func premium)
+    // TelaMeusPedidos, //tela 8
+    // TelaGerenciarEmprestimos
+  switch(telaAtual){
             case  TelaLogin:
                 TelaLogin::drawLogin(&telaAtual); {                                                          
                 break;
@@ -116,7 +123,7 @@ int main()
                 break;
             }
         }
-       
+        DrawGrid2D(50); 
         EndDrawing();
     }
 

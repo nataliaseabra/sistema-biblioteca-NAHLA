@@ -8,8 +8,19 @@
 class TelaUsuario{
     private:
         static bool exibir;
-    public:
-    static void drawTelaUsuario(Telas* telaAtual, Acervo_Livro& acervoLivro, Acervo_Pessoas& acervoPessoas); 
 
+        //Dropdown (Seleção conta)
+        //Menu
+        //Menu//Acervo
+        static char textoBusca[128] ;
+        static bool editandoBusca;
+
+
+        public:
+        static void drawTelaUsuario(Telas* telaAtual, Acervo_Livro& acervoLivro, Acervo_Pessoas& acervoPessoas);
+
+        static void desenharInicio(Telas* telaAtual);
+        static void desenharAcervo(Telas* telaAtual, Acervo_Livro& acervoLivro);
+        static void desenharConteudoUsuario(Telas* telaAtual, Acervo_Livro acervoLivro, Acervo_Pessoas acervoPessoas);
 };
 #endif
