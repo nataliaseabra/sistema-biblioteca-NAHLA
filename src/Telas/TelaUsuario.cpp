@@ -5,6 +5,9 @@
 #include "FuncoesUteis.hpp"
 #include "Acervo_Livro.hpp"
 #include "Livro.hpp"
+#include "TelaPedirLivro.hpp"
+#include "TelaMeusPedidos.hpp"
+#include "TelaGerenciarEmprestimos.hpp"
 bool TelaUsuario::exibir = true;
 char TelaUsuario::textoBusca[128] = "";
 bool TelaUsuario::editandoBusca = false;
@@ -32,6 +35,8 @@ void TelaUsuario::desenharInicio(Telas* telaAtual){
     
     if (GuiButton({ajustarConteudoX(230), 290, 250, 50}, "Meus emprestimos")) {
         *telaAtual = TelaMeusEmprestimos;
+        desenharHeader(telaAtual);
+        desenharMenuUsuario();
     }
 }
 
@@ -76,8 +81,9 @@ void TelaUsuario::desenharAcervo(Telas* telaAtual,Acervo_Livro& acervoLivro ){
     }
 }
 
-void TelaUsuario::desenharConteudoUsuario(Telas* telaAtual, Acervo_Livro acervoLivro, Acervo_Pessoas acervoPessoas){
- switch (secaoAtual)
+void TelaUsuario::desenharConteudoUsuario(Telas* telaAtual, Acervo_Livro acervoLivro){
+    desenharHeader(telaAtual);
+    switch (secaoAtual)
     {
     case SecaoTelaInicial::Inicio:
         desenharInicio(telaAtual);
@@ -86,6 +92,12 @@ void TelaUsuario::desenharConteudoUsuario(Telas* telaAtual, Acervo_Livro acervoL
     case SecaoTelaInicial::Acervo:
         desenharAcervo(telaAtual, acervoLivro);
         break;
+    // case SecaoTelaInicial::PedirLivro:
+    //     TelaPedirLivro::drawTelaPedirLivro(telaAtual,);
+    case SecaoTelaInicial::MeusEmprestimos:
+        *telaAtual = TelaMeusEmprestimos;
+    // case SecaoTelaInicial::GerenciarEmprestimos:
+    //     TelaGerenciarEmprestimos::drawTelaGerenciarEmprestimos()
     
     default:
         break;
@@ -97,11 +109,12 @@ void TelaUsuario::desenharConteudoUsuario(Telas* telaAtual, Acervo_Livro acervoL
     exibir = false;
     }
 }
-void TelaUsuario::drawTelaUsuario(Telas* telaAtual, Acervo_Livro& acervoLivro, Acervo_Pessoas& acervoPessoas){
+void TelaUsuario::drawTelaUsuario(Telas* telaAtual, Acervo_Livro& acervoLivro){
     //////////////////////////////////////////////////////////////////////////////////  HEADER
-    desenharConteudoUsuario(telaAtual, acervoLivro, acervoPessoas);
-    desenharHeader(telaAtual);
-    desenharMenuProfessor();
+   
+    desenharConteudoUsuario(telaAtual, acervoLivro);
+    desenharMenuUsuario();
+    //desenharMenuBibliotecario();
 }
 
 

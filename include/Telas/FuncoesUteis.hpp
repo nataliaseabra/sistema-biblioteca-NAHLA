@@ -17,9 +17,10 @@ enum Telas{
     TelaGerenciarEmprestimos //tela 9 ->leticia
 };
 
-enum class SecaoTelaInicial {
+enum SecaoTelaInicial {
     Inicio,
     Acervo,
+    MeusEmprestimos,
     MeusPedidos, 
     PedirLivro,
     GerenciarEmprestimos

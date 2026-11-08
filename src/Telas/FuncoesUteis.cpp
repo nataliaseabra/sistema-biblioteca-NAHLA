@@ -89,7 +89,10 @@ void desenharMenuUsuario(){
           break;
      
      case 1: 
-          secaoAtual = SecaoTelaInicial::Acervo;  
+          secaoAtual = SecaoTelaInicial::Acervo;
+          break;  
+     case 2: 
+          secaoAtual = SecaoTelaInicial::MeusEmprestimos;
      default:
           break;
      }     
@@ -97,6 +100,7 @@ void desenharMenuUsuario(){
 }
 
 void desenharMenuProfessor(){
+   
     // Fundo do menu
     DrawRectangle(0, 70, 280, GetScreenHeight() - 70, WHITE);
 
@@ -120,6 +124,14 @@ void desenharMenuProfessor(){
      
      case 1: 
           secaoAtual = SecaoTelaInicial::Acervo;  
+          break;
+     case 2:
+          secaoAtual = SecaoTelaInicial::MeusEmprestimos;
+          break;
+     case 3: 
+          secaoAtual = SecaoTelaInicial::MeusPedidos;
+     case 4: 
+          secaoAtual = SecaoTelaInicial::PedirLivro;
      default:
           break;
      }     
@@ -137,7 +149,7 @@ void desenharMenuBibliotecario(){
     DrawText("NAVEGACAO", 20, 95, 15, GRAY);
 
      GuiToggleGroup(
-    {20, 130, 240, 55},
+    {20, 130, 500, 55},
     "Inicio\nAcervo\nMeus emprestimos\nMeus Pedidos\nPedir Livro\nGerenciar Emprestimos",
     &opcaoMenu
 );
@@ -150,6 +162,15 @@ void desenharMenuBibliotecario(){
      
      case 1: 
           secaoAtual = SecaoTelaInicial::Acervo;  
+          break;
+     case 2:
+          secaoAtual = SecaoTelaInicial::MeusEmprestimos;
+     case 3: 
+          secaoAtual = SecaoTelaInicial::MeusPedidos;
+     case 4: 
+          secaoAtual = SecaoTelaInicial::PedirLivro;
+     case 5: 
+          secaoAtual = SecaoTelaInicial::GerenciarEmprestimos;
      default:
           break;
      }     

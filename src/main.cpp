@@ -79,7 +79,7 @@ int main()
                 break;
             }
             case TelaUsuario: {//PRIORIDADE
-                TelaUsuario::drawTelaUsuario(&telaAtual, acervoLivro, acervoPessoas);
+                TelaUsuario::drawTelaUsuario(&telaAtual, acervoLivro);
                 break;
             }
             case TelaProfessor:{
