@@ -14,6 +14,8 @@ int Gerenciador_Emprestimo::id_atual = 1;
 
 std::map<int, Emprestimo> Gerenciador_Emprestimo::emprestimos;
 
+std::map<std::string, std::vector<std::string>> Gerenciador_Emprestimo::reservas;
+
 bool Gerenciador_Emprestimo::permitir_emprestimo(std::shared_ptr<Usuario>& usuario){
     if(!Validador::validar_ponteiro_usuario(usuario)){
         throw std::invalid_argument("Erro: Esse usuário não existe.");
@@ -51,6 +53,7 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
             Emprestimo emprestimo {}; 
             emprestimo.usuario = usuario;
             emprestimo.livro = &livro;
+            emprestimo.isbn = livro.get_ISBN();
             emprestimo.id_emprestimo = Gerenciador_Emprestimo::id_atual;
             Gerenciador_Emprestimo::id_atual++;
 
@@ -62,6 +65,8 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
 
             if (!(lista_espera_livro_livre(livro)) && (usuario == livro.get_lista_espera().front())){//depois que o empréstimo foi feito, caso o usuário tenha vindo na lista de espera, retiramos ele de lá
                 livro.remover_usuario_lista_espera(usuario);
+                std::vector<std::string>& lista = reservas[usuario->get_login()];
+                lista.erase(std::remove(lista.begin(), lista.end(), livro.get_ISBN()), lista.end());
             }
 
             return emprestimo.id_emprestimo;
@@ -105,7 +110,7 @@ void Gerenciador_Emprestimo::entrar_lista_espera(std::shared_ptr<Usuario>& usuar
     if(permitir_emprestimo(usuario)){
         livro.adicionar_usuario_lista_espera(usuario);
 
-        std::cout << "Reserva efetuada com sucesso!" << std::endl;
+        reservas[usuario->get_login()].push_back(livro.get_ISBN());
 
     }else{
         std::cout << "Erro ao efetuar empréstimo, cheque se você cumpre todas as condições necessárias" << std::endl;
@@ -125,6 +130,8 @@ void Gerenciador_Emprestimo::sair_lista_espera(std::shared_ptr<Usuario>& usuario
     }
     if(encontrado){
         livro.remover_usuario_lista_espera(usuario);
+        std::vector<std::string>& lista = reservas[usuario->get_login()];
+        lista.erase(std::remove(lista.begin(), lista.end(), livro.get_ISBN()), lista.end());
         return;
     }
     return;
@@ -165,10 +172,6 @@ bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo, Acervo_
     }
 
     if(status_emprestimo(emprestimo)){
-        acervo.AcrescentarQtdDisponivel(emprestimo.livro->get_ISBN(), 1);
-
-        emprestimo.livro->set_quantidade_disponivel(emprestimo.livro->get_quantidade_disponivel() + 1);
-        
         emprestimo.usuario->remover_livro(emprestimo.livro->get_ISBN());
 
         gerar_data_hoje(emprestimo);
@@ -178,8 +181,13 @@ bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo, Acervo_
         }
         emprestimo.ativo = false;
 
-        chamar_proximo_emprestimo(emprestimo, acervo);
+        if(emprestimo.livro_inutilizavel == false){ 
+            acervo.AcrescentarQtdDisponivel(emprestimo.livro->get_ISBN(), 1);
 
+            emprestimo.livro->set_quantidade_disponivel(emprestimo.livro->get_quantidade_disponivel() + 1);
+            
+            chamar_proximo_emprestimo(emprestimo, acervo); 
+        }
         return true;
     }else{
         return false;
@@ -272,7 +280,24 @@ void Gerenciador_Emprestimo::criar_penalizacao(Usuario& usuario, Emprestimo& emp
         usuario.set_data_penalizacao_fim(data_penalizacao);
         
     }
-        //else if(emprestimo.livro_danificado){
-        // ....
-        //}
+}
+
+std::vector<Emprestimo> Gerenciador_Emprestimo::emprestimos_do_usuario(const std::string& login){
+    std::vector<Emprestimo> versao_final;
+    for(const auto& it : emprestimos){
+        const Emprestimo& emprestimo = it.second;
+
+        if(emprestimo.usuario != nullptr && emprestimo.usuario->get_login() == login){
+            versao_final.push_back(emprestimo);
+        }
+    }
+    return versao_final;
+}
+
+std::vector<std::string> Gerenciador_Emprestimo::reservas_do_usuario(const std::string& login){
+    auto it = reservas.find(login);
+    if(it == reservas.end()){
+        return std::vector<std::string>();
+    }
+    return it->second;
 }

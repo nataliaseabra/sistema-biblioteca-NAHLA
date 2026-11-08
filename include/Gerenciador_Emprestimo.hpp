@@ -8,6 +8,8 @@
 
 #include <chrono>
 #include <map>
+#include <vector>
+#include <string>
 #include "Usuario.hpp"
 #include "Livro.hpp"
 
@@ -19,13 +21,15 @@ class Acervo_Livro;
  */
 struct Emprestimo{
     int id_emprestimo = 0;///< O ID do empréstimo (único).
-    std::shared_ptr<Usuario> usuario = nullptr;
-    Livro* livro = nullptr;
+    std::shared_ptr<Usuario> usuario = nullptr; ///< O usuário que realizou o empréstimo.
+    Livro* livro = nullptr; ///< O livro que foi emprestado.
+    std::string isbn; ///< O ISBN do livro que foi emprestado.
     std::chrono::system_clock::time_point data_Emprestimo; //< Data na qual o livro foi emprestado.
     std::chrono::system_clock::time_point data_Devolucao; //< É a data prevista para a devolução do livro.
     std::chrono::system_clock::time_point data_Devolucao_Real; ///< É a data em que o livro realmente foi devolvido.
     bool ativo = true; ///< Indica se o empréstimo está em ativo (true) ou não (false).
     bool livro_danificado = false; ///< Indica se o livro deste empréstimo foi danificado (true) ou não (false).
+    bool livro_inutilizavel = false; ///< Indica que o livro esta inutilizavel.
 
 };
 
@@ -43,6 +47,12 @@ class Gerenciador_Emprestimo{
      * alem de sua respectiva data de devolução.
      */
     static std::map<int, Emprestimo> emprestimos;
+
+    /**
+     * @brief Um map que armazena todas as reservas.
+     * Consultamos pela chave, que é o login do usuario, e encontramos o vetor de ISBNs dos livros que ele reservou.
+     */
+    static std::map<std::string, std::vector<std::string>> reservas;
 
     public:
     /**
@@ -166,6 +176,22 @@ class Gerenciador_Emprestimo{
      * retorna -1 caso não haja empréstimos a serem feitos para esse determinado livro.
      */
     static int chamar_proximo_emprestimo(Emprestimo& emprestimo, Acervo_Livro& acervo);
+
+    /**
+    * @brief Função que auxilia na implementação das telas na obtenção dos empréstimos 
+    * com os dados mais atualizados de cada usuário.
+    * @param login Login do usuário que está usando o sistema.
+    * @return As cópias dos empréstimos atualizados desse usuário.
+    */
+    static std::vector<Emprestimo> emprestimos_do_usuario(const std::string& login);
+
+    /**
+     * @brief Função que auxilia na implementação das telas, por meio da obtenção 
+     * das reservas de um determinado usuário.
+     * @param login Login do usuário que está usando o sistema.
+     * @return Um vetor com as cópias atualizadas dos ISBNs dos livros reservados pelo usuário.
+     */
+    static std::vector<std::string> reservas_do_usuario(const std::string& login);
 };
 
 #endif
