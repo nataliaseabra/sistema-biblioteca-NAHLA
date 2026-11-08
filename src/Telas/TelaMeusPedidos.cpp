@@ -17,7 +17,7 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual) {
     DrawRectangle(0, 0, GetScreenWidth(), 60, corAzulTopo);
 
     // Nome da Biblioteca à esquerda 
-    DrawText(GuiIconText(ICON_BOOK_OPEN, " NAHLA — Biblioteca"), 20, 18, 20, WHITE);
+    DrawText(GuiIconText(ICON_LOCK_OPEN, " NAHLA — Biblioteca"), 20, 18, 20, WHITE);
 
     // String com o código do boneco e a setinha para baixo 
     std::string minhaConta = "\U0001F464 Minha conta \u2228";
@@ -34,14 +34,14 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual) {
     // MENU LATERAL (Lado Esquerdo)
     int larguraMenu = 260;
     
-    // Botão de Início
+    // Botão de Início (Ajuste para a tela/seção correta do seu enum)
     if (GuiButton((Rectangle){30, 100, (float)larguraMenu, 50}, "Início")) {
-        *telaAtual = TelaInicio; // Ajuste para o nome do seu enum de Início
+        *telaAtual = TelaUsuario; // Exemplo: se "Início" leva para a tela principal do usuário
     }
 
-    // Botão Acervo 
+    // Botão Acervo (Ajuste para a tela correspondente se houver, ou remova se for seção interna)
     if (GuiButton((Rectangle){30, 170, (float)larguraMenu, 50}, "Acervo")) {
-        *telaAtual = TelaAcervo; // Ajuste para o nome do seu enum de Acervo
+        // *telaAtual = ...; // Defina para qual tela do enum `Telas` o Acervo aponta
     }
 
     // Botão Pedidos 
