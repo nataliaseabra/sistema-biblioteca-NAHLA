@@ -1,27 +1,28 @@
 #include "TelaProfessor.hpp"
 #include "raygui.h"
 #include "raylib.h"
+#include "TelaUsuario.hpp"
+#include "Acervo_Livro.hpp"
 
-
-void TelaProfessor::drawTelaProfessor(Telas* telaAtual){
-
-
-     Rectangle meuPerfil {ajustarx(300) + 305, 300, 35,35}; // mudar x e y; parametros depois
-     if(GuiButton(meuPerfil, "Meu Perfil")) {
-          *telaAtual = TelaMeuPerfil;
-     }
-
-     Rectangle meusEmprestimos {ajustarx(300) + 600, 300, 35,35}; // mudar x e y; parametros depois
-     if(GuiButton(meusEmprestimos, "Meus Emprestimos")) {
-          *telaAtual = TelaMeusEmprestimos;
-     }
-
-     Rectangle meusPedidos {ajustarx(300) + 600, 300, 35,35}; // mudar x e y; parametros depois
-     if(GuiButton(meusPedidos, "Meus Pedidos")) {
+void TelaProfessor::desenharConteudoProfessor(Telas* telaAtual, Acervo_Livro acervoLivro){
+     TelaUsuario::desenharConteudoUsuario(telaAtual, acervoLivro);
+     switch (secaoAtual)
+     {
+     case SecaoTelaInicial::MeusPedidos:
           *telaAtual = TelaMeusPedidos;
+          break;
+     
+     case SecaoTelaInicial::PedirLivro:
+          *telaAtual = TelaPedirLivro;
+          break;
+     
+     default:
+          break;
      }
+}
 
-     Rectangle solicitarCompra {ajustarx(300) + 600, 300, 35,35}; // mudar x e y; parametros depois
-     if(GuiButton(solicitarCompra, "Solicitar compra de livros")) {
-     }
+void TelaProfessor::drawTelaProfessor(Telas* telaAtual, Acervo_Livro& acervoLivro){
+     desenharMenuProfessor();
+     TelaProfessor::desenharConteudoProfessor(telaAtual, acervoLivro);
+     desenharHeader(telaAtual);
 }

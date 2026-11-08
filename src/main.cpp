@@ -83,7 +83,7 @@ int main()
                 break;
             }
             case TelaProfessor:{
-                TelaProfessor::drawTelaProfessor(&telaAtual);
+                TelaProfessor::drawTelaProfessor(&telaAtual, acervoLivro);
                 break;
             }
             case TelaBibliotecario: {
