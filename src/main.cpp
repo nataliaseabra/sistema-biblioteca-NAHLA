@@ -59,7 +59,6 @@ int main()
 
      // Telas telaAtual = TelaUsuario;
     Telas telaAtual = TelaUsuario;
-
     while (!WindowShouldClose())
     {
         BeginDrawing();
