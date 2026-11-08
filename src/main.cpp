@@ -59,7 +59,7 @@ int main()
     SetTargetFPS(60);
 
     // Telas telaAtual = TelaUsuario;
-    Telas telaAtual = TelaPedirLivro;
+    Telas telaAtual = TelaLogin;
    
     while (!WindowShouldClose())
     {

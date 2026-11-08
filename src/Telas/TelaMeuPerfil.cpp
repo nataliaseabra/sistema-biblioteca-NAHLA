@@ -11,13 +11,13 @@ void TelaMeuPerfil::drawTelaMeuPerfil(Telas* telaAtual, Usuario* usuario_logado)
     DrawText(
         "Tela Meu Perfil",
         ajustarx(MeasureText("Tela Meu Perfil", 30)),
-        70, 30, DARKBLUE
+        40, 30, DARKBLUE
     );
 
-    // Verificação de segurança caso o usuário venha nulo
+    // Verificação de segurança 
     if (usuario_logado == nullptr) {
-        DrawText("Erro: Nenhum usuário logado.", 100, 150, 20, RED);
-        if (GuiButton((Rectangle){100, 200, 200, 40}, "Voltar ao Login")) {
+        DrawText("Erro: Nenhum usuário logado.", 100, 100, 20, RED);
+        if (GuiButton((Rectangle){100, 140, 200, 40}, "Voltar ao Login")) {
             *telaAtual = TelaLogin; // Ajuste conforme a tela de login do grupo
         }
         return;
@@ -27,29 +27,39 @@ void TelaMeuPerfil::drawTelaMeuPerfil(Telas* telaAtual, Usuario* usuario_logado)
     std::string textoNome = "Nome: " + usuario_logado->get_nome();
     std::string textoLogin = "Login: " + usuario_logado->get_login();
 
-    DrawText(textoNome.c_str(), 100, 160, 20, BLACK);
-    DrawText(textoLogin.c_str(), 100, 200, 20, BLACK);
+    DrawText(textoNome.c_str(), 100, 90, 18, BLACK);
+    DrawText(textoLogin.c_str(), 100, 120, 18, BLACK);
 
-    // Seção Histórico de Livros
-    DrawText(
-        "Historico de livros",
-        100, 260, 22, DARKBLUE
-    );
-    
-    DrawText(
-        "(Quais livros ja pegou na vida na biblioteca, vai acessar atraves do historico emprestimo)",
-        100, 290, 14, GRAY
-    );
+    // Seção Histórico de Empréstimo (Percorre a lista do usuário)
+    DrawText("Historico de Emprestimos:", 100, 165, 20, DARKBLUE);
 
-    // Botão para acessar o histórico de empréstimos
-    if (GuiButton((Rectangle){100, 330, 300, 40}, "Ver Historico de Emprestimos")) {
-        // Redireciona para a tela de empréstimos já criada pela Leticia
-        *telaAtual = TelaMeusEmprestimos; // Substitua pelo nome exato do enum correspondente no seu projeto
+    // Obtém a lista de empréstimos diretamente do objeto usuario_logado
+    std::list<Emprestimo> historico = usuario_logado->get_historico_emprestimos();
+
+    if (historico.empty()) {
+        DrawText("Nenhum emprestimo registrado no historico.", 100, 195, 14, GRAY);
+    } else {
+        int posY = 195;
+        for (const auto& emprestimo : historico) {
+            
+            // Verificação de segurança para garantir que o ponteiro do livro não é nulo
+            std::string nomeLivro = "Livro desconhecido";
+            if (emprestimo.livro != nullptr) {
+                nomeLivro = emprestimo.livro->get_titulo(); // Puxa o título diretamente da classe Livro
+            }
+
+            // Monta o texto que vai aparecer na tela
+            std::string info = "- ID Emprestimo: " + std::to_string(emprestimo.id_emprestimo) + " | " + nomeLivro;
+            
+            DrawText(info.c_str(), 100, (float)posY, 14, BLACK);
+            posY += 25; // Desce a linha para o próximo item sem sobrepor
+        }
     }
 
-    // Botão Sair (Deseja sair da conta? Volta pra login)
-    if (GuiButton((Rectangle){100, 390, 300, 40}, "Sair (Voltar para o Login)")) {
-        // Retorna para a tela de login
-        *telaAtual = TelaLogin; // Substitua pelo nome exato do enum da tela de login
+ 
+    // Botão Sair (Voltar para o Login)
+    
+    if (GuiButton((Rectangle){100, 480, 250, 40}, "Sair (Voltar para o Login)")) {
+        *telaAtual = TelaLogin;
     }
 }
