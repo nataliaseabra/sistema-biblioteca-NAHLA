@@ -4,6 +4,7 @@
 #include "FuncoesUteis.hpp"
 // #include <memory>
 #include "Funcionario_Premium.hpp"
+#include "Livro.hpp"
 //na tela do professor vai ter q converter o usuario logad p rofessor p usar as funcoes do professor nela, ent aq 
 //eu posso so receber um funcionario premium ;)
 class TelaPedirLivro{
@@ -25,6 +26,7 @@ class TelaPedirLivro{
     static bool editando_quantidade;
     static bool editando_ano;
     static int id_pedido; //acho q vou precisar qnd chamar o solicitar compra la
+    static int quantidade_livro_pedido_no_acervo;
 
     static char titulo_digitado[100];
     static char autor_digitado[100];
@@ -32,15 +34,22 @@ class TelaPedirLivro{
     static char editora_digitada[50];
     static char CDD_digitado[15];
     static char ISBN_digitado[15];
-    static char ano_digitado[4]; 
-    static char quantidade_digitada[4];
+    static char ano_digitado[5]; 
+    static char quantidade_digitada[5];
     static char preco_digitado[6]; 
 
-    static bool mostrar_modal;
+    static bool mostrar_caixinha_confirmacao;
+    static bool confirmou;
     static std::string mensagem_erro;
+    static bool exibir_mensagem_erro;
+    static double tempo_inicial;
+    static bool pedido_realizado;
+   
     
     public:
     static void drawTelaPedirLivro(Telas *telaAtual, Funcionario_Premium* funcionario_logado);
+    static void tentarSalvarPedido(Funcionario_Premium* funcionario_logado);
+    static void temporizadorMensagens(float tempo_inicial, float tempo_exibir);
 };
 
 #endif

@@ -25,76 +25,30 @@ char TelaPedirLivro::pais_digitado[50] = "";
 char TelaPedirLivro::editora_digitada[50] = "";
 char TelaPedirLivro::CDD_digitado[15] = "";
 char TelaPedirLivro::ISBN_digitado[15] = "";
-char TelaPedirLivro::ano_digitado[4] = ""; 
-char TelaPedirLivro::quantidade_digitada[4] = "";
+char TelaPedirLivro::ano_digitado[5] = ""; 
+char TelaPedirLivro::quantidade_digitada[5] = "";
 char TelaPedirLivro::preco_digitado[6] = ""; 
 std::string TelaPedirLivro::mensagem_erro = "";
-bool TelaPedirLivro::mostrar_modal = false;
+bool TelaPedirLivro::exibir_mensagem_erro = false;
+bool TelaPedirLivro::mostrar_caixinha_confirmacao = false; //mudar aq!
+bool TelaPedirLivro::confirmou = false;
+int TelaPedirLivro::quantidade_livro_pedido_no_acervo = 0;
+double TelaPedirLivro::tempo_inicial = 0.0;
+bool TelaPedirLivro::pedido_realizado = false;
 
-void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* funcionario_logado){
-    //o q vai escrever, x, y, tamanho fonte em pixels, cor 
-    DrawText("Solicitar compra de um livro", ajustarx(MeasureText("Solicitar compra de um livro", 30)), 20, 30, DARKBLUE); 
-    //n sei se quer q deixa darkblue ou 
-        //ent preto, talvez??
-    DrawText("Preço do livro:", 50, 110, 20, DARKGRAY);
-    // rectangle(x, y, largura, altura)
-    if(GuiTextBox((Rectangle){200, 100, 400, 35}, preco_digitado, 6, editando_preco)){
-        editando_preco = true; //p qnd clicar nele ne
-    }
-    //tava dando 50 de diferenca dentre um texto e outro no login, ai deixa so 10 pixels p mais nos textos p centralizar
-    // c a caixinha la
-    DrawText("Quantidade: ", 50, 160, 20, DARKGRAY);
-    if(GuiTextBox((Rectangle){200, 150, 400, 35}, quantidade_digitada, 4, editando_quantidade)){
-        editando_quantidade = true; //esse vai p 150 no y, ta?? 
-    }
-
-    DrawText("Titulo:", 50, 210, 20, DARKGRAY);
-    if(GuiTextBox((Rectangle){200, 200, 400, 35}, titulo_digitado, 100, editando_titulo)){
-        editando_titulo = true;
-    }
-
-    DrawText("Autor:", 50, 260, 20, DARKGRAY);
-    if(GuiTextBox((Rectangle){200, 250, 400, 35}, autor_digitado, 100, editando_autor)){
-        editando_autor = true;
-    }
-    //TIRAR EXCECAO LA DO LIVRO Q C PRECO ZERO LANCA EXCECAO KKKKKKKK
-    
-    DrawText("Pais:", 50, 310, 20, DARKGRAY);
-    if(GuiTextBox((Rectangle){200, 300, 400, 35}, pais_digitado, 50, editando_pais)){
-        editando_pais = true;
-    }
-
-    DrawText("Editora:", 50, 360, 20, DARKGRAY);
-    if(GuiTextBox((Rectangle){200, 350, 400, 35}, editora_digitada, 50, editando_editora)){
-        editando_editora = true;
-    }
-
-    DrawText("CDD:", 50, 410, 20, DARKGRAY);
-    if(GuiTextBox((Rectangle){200, 400, 400, 35}, CDD_digitado, 15, editando_CDD)){
-        editando_CDD = true;
-    }
-
-    DrawText("ISBN:", 50, 460, 20, DARKGRAY);
-    if(GuiTextBox((Rectangle){200, 450, 400, 35}, ISBN_digitado, 15, editando_ISBN)){
-        editando_ISBN = true;
-    }
-
-    DrawText("Ano:", 50, 510, 20, DARKGRAY);
-    if(GuiTextBox((Rectangle){200, 500, 400, 35}, ano_digitado, 4, editando_ano)){
-        editando_ano = true;
-    }
-
-    if(!Validador::is_inteiro(ano_digitado)){
-        mensagem_erro = "Ano deve ser um numero inteiro";
-    }
-    else if(!Validador::is_inteiro(quantidade_digitada)){
-        mensagem_erro = "A quantidade digitada deve ser um numero inteiro";
-    }
-    else if(!Validador::is_double(preco_digitado)){
-        mensagem_erro = "O preco deve ser um numero real";
+// std::string titulo, std::string autor, std::string pais, std::string editora,
+//      std::string ano_inf, std::string CDD, std::string ISBN, std::string quantidade_pedida_inf, std::string preco_inf
+void TelaPedirLivro::temporizadorMensagens(float tempo_inicial, float tempo_exibir){
+    if(GetTime() - tempo_inicial >= tempo_exibir){
+        exibir_mensagem_erro = false;
     }
     else{
-        size_t parou1 = 0;
+        exibir_mensagem_erro = true;
+    }
+}
+
+void TelaPedirLivro::tentarSalvarPedido(Funcionario_Premium* funcionario_logado){
+     size_t parou1 = 0;
         preco = std::stod(preco_digitado, &parou1);
 
         size_t parou2 = 0;
@@ -102,39 +56,180 @@ void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* f
 
         size_t parou3 = 0;
         quantidade_pedida = std::stoi(quantidade_digitada, &parou3);
-        
+            
 
-        if(!Validador::validar_dados(titulo_digitado, autor_digitado, pais_digitado, editora_digitada, ano, CDD_digitado
-        , ISBN_digitado, 0)){
+        if(!Validador::validar_dados(titulo_digitado, autor_digitado, pais_digitado, editora_digitada, ano, CDD_digitado, 
+        ISBN_digitado, 0)){
+            mensagem_erro = "Dados do livro inválidos, confira se não há campos em branco e se todos os elementos estão corretos";
+            tempo_inicial = GetTime();
+            exibir_mensagem_erro = true;
             return; //cancela a chamada da funcao
         }
-        
+            
         Livro livro_pedido(titulo_digitado, autor_digitado, pais_digitado, editora_digitada, ano, CDD_digitado, ISBN_digitado, 0);
         Acervo_Livro acervo;
-        if(acervo.BuscarLivro(livro_pedido.get_ISBN()) != nullptr){ //ja tem desse livro no acervo
-            int qtd_acervo = livro_pedido.get_quantidade_exemplares_total();
-            mostrar_modal = true;
+        const Livro* livro_existe = acervo.BuscarLivro(livro_pedido.get_ISBN());
+        if(livro_existe != nullptr && !confirmou){ //ja tem desse livro no acervo
+            quantidade_livro_pedido_no_acervo = livro_existe->get_quantidade_exemplares_total(); //acho q acervo ja remove livro se exemplares chegar em 0
+            mostrar_caixinha_confirmacao = true;
+            return; //p n continuar se tiver e mostrar a caixinha
         }
 
+            
         if(!Validador::validar_dados(livro_pedido, preco, quantidade_pedida)){
+            mensagem_erro = "Dados inválidos para solicitar compra";
+            tempo_inicial = GetTime();
+            exibir_mensagem_erro = true;
             return;
         }
-
         int id_pedido = funcionario_logado->solicitar_compra_de_livros(livro_pedido, preco, quantidade_pedida, *funcionario_logado);
         if(id_pedido == -1){
-            mensagem_erro = "Nao foi possivel solicitar a compra";
+            mensagem_erro = "Não foi possível solicitar a compra";
+            tempo_inicial = GetTime();
+            exibir_mensagem_erro = true;
         }
+        else{
+            mensagem_erro = "Pedido realizado com sucesso!"; //reaproveitando ;-;
+            tempo_inicial = GetTime();
+            pedido_realizado = true;
+            exibir_mensagem_erro = true;
+        }
+           
+}
 
-        mensagem_erro = "Pedido realizado com sucesso";
+void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* funcionario_logado){
+    if(pedido_realizado){ //se pedido ja tiver sido feito trava td, menos o botao de voltar ;)
+        GuiSetState(STATE_DISABLED);
+    }
+    //o q vai escrever, x, y, tamanho fonte em pixels, cor 
+    DrawText("Solicitar compra de um livro", ajustarx(MeasureText("Solicitar compra de um livro", 30)), 35, 30, DARKBLUE); 
+    //n sei se quer q deixa darkblue ou 
+        //ent preto, talvez??
+        // DrawText("Login:",(ajustarx(300) - MeasureText("Login:",20)) - 20, 260, 20, BLACK);
+    DrawText("Preço do livro", ajustarx(695) - MeasureText("Preço do livro", 20), 105, 20, DARKGRAY);
+    // rectangle(x, y, largura, altura)
+    if(GuiTextBox((Rectangle){ajustarx(1000), 130, 1000, 40}, preco_digitado, 6, editando_preco)){
+        editando_preco = !editando_preco; //p qnd clicar nele ne, fica igual interruptor p 
+    }
+   
+    DrawText("Quantidade", ajustarx(765) - MeasureText("Quantidade", 20), 175, 20, DARKGRAY);
+    if(GuiTextBox((Rectangle){ajustarx(1000), 200, 1000, 40}, quantidade_digitada, 5, editando_quantidade)){
+        editando_quantidade = !editando_quantidade; //esse vai p 150 no y, ta?? 
+    }
 
-        if(mostrar_modal){ //mostrar uma mini janelinha ;)
+    DrawText("Título", ajustarx(870) - MeasureText("Título", 20), 245, 20, DARKGRAY);
+    if(GuiTextBox((Rectangle){ajustarx(1000), 270, 1000, 40}, titulo_digitado, 100, editando_titulo)){
+        editando_titulo = !editando_titulo;
+    }
+
+    DrawText("Autor", ajustarx(860) - MeasureText("Autor", 20), 315, 20, DARKGRAY);
+    if(GuiTextBox((Rectangle){ajustarx(1000), 340, 1000, 40}, autor_digitado, 100, editando_autor)){
+        editando_autor = !editando_autor;
+    }
+    
+    DrawText("País", ajustarx(895) - MeasureText("País", 20), 385, 20, DARKGRAY);
+    if(GuiTextBox((Rectangle){ajustarx(1000), 410, 1000, 40}, pais_digitado, 50, editando_pais)){
+        editando_pais = !editando_pais;
+    }
+
+    DrawText("Editora", ajustarx(825) - MeasureText("Editora", 20), 455, 20, DARKGRAY);
+    if(GuiTextBox((Rectangle){ajustarx(1000), 480, 1000, 40}, editora_digitada, 50, editando_editora)){
+        editando_editora = !editando_editora;
+    }
+
+    DrawText("CDD", ajustarx(900) - MeasureText("CDD", 20), 525, 20, DARKGRAY);
+    if(GuiTextBox((Rectangle){ajustarx(1000), 550, 1000, 40}, CDD_digitado, 15, editando_CDD)){
+        editando_CDD = !editando_CDD;
+    }
+
+    DrawText("ISBN", ajustarx(885) - MeasureText("ISBN", 20), 595, 20, DARKGRAY);
+    if(GuiTextBox((Rectangle){ajustarx(1000), 620, 1000, 40}, ISBN_digitado, 15, editando_ISBN)){
+        editando_ISBN = !editando_ISBN;
+    }
+
+    DrawText("Ano", ajustarx(910) - MeasureText("Ano", 20), 665, 20, DARKGRAY);
+    if(GuiTextBox((Rectangle){ajustarx(1000), 690, 1000, 40}, ano_digitado, 5, editando_ano)){
+        editando_ano = !editando_ano;
+    }
+
+    
+
+    if(GuiButton((Rectangle){ajustarx(-600), 760, 200, 40}, "Solicitar compra")){
+        if(!Validador::validar_dados(titulo_digitado, autor_digitado, pais_digitado, editora_digitada, ano, CDD_digitado, 
+        ISBN_digitado, 0)){
+            mensagem_erro = "Dados inseridos inválidos. Confira se todos os campos foram preenchidos";
+            tempo_inicial = GetTime();
+            exibir_mensagem_erro = true;        
+        }
+        else if(!Validador::is_inteiro(ano_digitado)){
+            mensagem_erro = "Ano deve ser um número inteiro";
+            tempo_inicial = GetTime();
+            exibir_mensagem_erro = true;
+        }
+        else if(!Validador::is_inteiro(quantidade_digitada)){
+            mensagem_erro = "A quantidade digitada deve ser um numero inteiro";
+            tempo_inicial = GetTime();
+            exibir_mensagem_erro = true;
+        }
+        else if(!Validador::is_double(preco_digitado)){
+            mensagem_erro = "O preço deve ser um número real";
+            tempo_inicial = GetTime();
+            exibir_mensagem_erro = true;
+        }
+        else{
+            tentarSalvarPedido(funcionario_logado); 
+        }
+    }
+    
+    GuiSetState(STATE_NORMAL); //p poder clicar no botao de voltar
+
+    if(GuiButton((Rectangle){ajustarx(1000), 760, 200, 40}, "Voltar")){
+        if(funcionario_logado){
+            if(funcionario_logado->get_id()==12){
+                *telaAtual = TelaProfessor;
+            }
+            else if(funcionario_logado->get_id()==13){
+                *telaAtual = TelaBibliotecario;
+            }
+        }
+        *telaAtual = TelaBibliotecario;
+    }
+
+    if(mostrar_caixinha_confirmacao){ //mostrar uma mini janelinha ;)
             // DrawRectangle(0, 0, )
 
             //retangulo e o nome da tela
-            GuiPanel((Rectangle){300, 300, 500, 250}, NULL);
+            //x, y, largura, altura
+        GuiPanel((Rectangle){ajustarx(550), ajustary(380), 550, 380}, NULL);
 
+        DrawText("ATENÇÃO", ajustarxModal(ajustarx(550), 550, MeasureText("ATENÇÃO", 25)), 390, 25, RED);
+        //o q vai escrever, x, y, tamanho fonte em pixels, cor
+        //esse textformat volta la nos primordios do c p poder colocar no lugar q quero p desenhar na tela
+        DrawText(TextFormat("Já existem %d exemplares deste livro.", quantidade_livro_pedido_no_acervo), 775, 450, 20, DARKGRAY);
+        DrawText("Deseja prosseguir com a compra?", 800, 500, 20, DARKGRAY);
+
+        //GuiButton((Rectangle){ajustarx(-600), 760, 200, 40}, "Solicitar compra"
+        if(GuiButton((Rectangle){750, 650, 100, 40}, "Sim")){
+            confirmou = true; //ativa p n chamar dnv caixinha
+            tentarSalvarPedido(funcionario_logado);
+            confirmou = false; //desativa tbm
+        }
+
+        if(GuiButton((Rectangle){1070, 650, 100, 40}, "Não")){
+            mostrar_caixinha_confirmacao = false;
         }
     }
-    //chamar o validar inteiro la p 
 
+    if(exibir_mensagem_erro){
+        //desenhar a msg de erro em um modal? ou so na tela cru msm
+        if(mensagem_erro == "Pedido realizado com sucesso!"){
+            DrawText(mensagem_erro.c_str(), ajustarx(MeasureText(mensagem_erro.c_str(), 25)), 810, 25, DARKGREEN);
+        }
+        else{
+        temporizadorMensagens(tempo_inicial, 4);
+        DrawText(mensagem_erro.c_str(), ajustarx(MeasureText(mensagem_erro.c_str(), 25)), 810, 25, RED); //p conseguir converter string em algo q raylib consiga ler 
+        }
+    }
+
+   
 }

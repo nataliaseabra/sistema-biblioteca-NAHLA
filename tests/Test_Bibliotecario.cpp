@@ -118,39 +118,39 @@ TEST_CASE("Testando livro danificado"){
     Acervo_Livro::LimparAcervo();
     Livro iniciar_acervo("tituloy", "autory", "paisy", "editoray", 1900, "342.1", "1234567891234", 10);
     Acervo_Livro acervo(iniciar_acervo);
-    Professor professorx(12, "1234567891234", "1234", "professorx");
+    // Professor professorx(12, "1234567891234", "1234", "professorx");
+    std::shared_ptr<Professor> professorx = std::make_shared<Professor>(12, "1234567891234", "1234", "professorx");
     Bibliotecario bibliotecarioy(13, "1234567891234", "1234567891234", "bibliotecarioy");
-    Emprestimo emprestimo;
-    emprestimo.id_emprestimo = 1;
-    emprestimo.usuario = std::make_shared<Bibliotecario>(bibliotecarioy);
-    emprestimo.livro = &iniciar_acervo;
+    std::shared_ptr<Usuario> professorxu= std::dynamic_pointer_cast<Usuario>(professorx); 
+    int id_emprestimo = bibliotecarioy.realizar_emprestimo(professorxu, iniciar_acervo, acervo);
+    Emprestimo* emprestimo = Gerenciador_Emprestimo::buscar_emprestimo(id_emprestimo);
+    emprestimo->livro_danificado = true;
     SUBCASE("Livro Amassado"){
-        CHECK(professorx.is_penalizado() == false);
-        bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), professorx, acervo, "Amassado", emprestimo);
-        CHECK(professorx.is_penalizado() == true);
+        CHECK(professorxu->is_penalizado() == false);
+        bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), *professorxu, acervo, "Amassado", *emprestimo);
+        CHECK(professorxu->is_penalizado() == true);
     }
     SUBCASE("Livro Molhado"){
-        CHECK(professorx.is_penalizado() == false);
-        bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), professorx, acervo, "Molhado", emprestimo);
-        CHECK(professorx.is_penalizado() == true);
+        CHECK(professorx->is_penalizado() == false);
+        bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), *professorxu, acervo, "Molhado",*emprestimo);
+        CHECK(professorx->is_penalizado() == true);
     }
     SUBCASE("Livro Paginas faltando"){
-        CHECK(professorx.is_penalizado() == false);
-        bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), professorx, acervo, "Paginas faltando", emprestimo);
-        CHECK(professorx.is_penalizado() == true);
+        CHECK(professorx->is_penalizado() == false);
+        bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), *professorxu, acervo, "Paginas faltando", *emprestimo);
+        CHECK(professorx->is_penalizado() == true);
     }
     SUBCASE("Livro Inutilizavel"){
         CHECK(acervo.getListaAcervoLivro().size() == 1);
-        CHECK(professorx.is_penalizado() == false);
-        CHECK(professorx.is_ativo() == true);
+        CHECK(professorx->is_penalizado() == false);
+        CHECK(professorx->is_ativo() == true);
         CHECK(iniciar_acervo.get_quantidade_exemplares_total() == 10);
-        CHECK(iniciar_acervo.get_quantidade_disponivel() == 10);
+        CHECK(iniciar_acervo.get_quantidade_disponivel() == 9); //pegou emprestado la em cima
 
-        acervo.DiminuirQtdDisponivel(iniciar_acervo.get_ISBN(), 1); //p simular a acao de devolver o livro, q ja faz isso
-        iniciar_acervo.set_quantidade_disponivel(iniciar_acervo.get_quantidade_disponivel()-1);
-        bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), professorx, acervo, "Inutilizavel", emprestimo);
-        CHECK(professorx.is_penalizado() == false); //n penaliza, vai so desativar a conta dele
-        CHECK(professorx.is_ativo() == false);
+        emprestimo->livro_inutilizavel = true;
+        bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), *professorxu, acervo, "Inutilizavel", *emprestimo);
+        CHECK(professorx->is_penalizado() == false); //n penaliza, vai so desativar a conta dele
+        CHECK(professorx->is_ativo() == false);
         const Livro* livro_acervo = acervo.BuscarLivro(iniciar_acervo.get_ISBN()); 
 
         CHECK(livro_acervo->get_quantidade_exemplares_total() == 9); //so modifica o objeto do acervo ;-; e aq so remove da qtd total
@@ -159,10 +159,10 @@ TEST_CASE("Testando livro danificado"){
     }
 
     SUBCASE("Testando livro com estado invalido"){
-        CHECK(professorx.is_penalizado() == false);
-        REQUIRE_THROWS_WITH(bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), professorx, acervo, "     ", emprestimo),
+        CHECK(professorx->is_penalizado() == false);
+        REQUIRE_THROWS_WITH(bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), *professorxu, acervo, "     ", *emprestimo),
     "Erro: Estado do livro invalido");
-        CHECK(professorx.is_penalizado() == false);
+        CHECK(professorx->is_penalizado() == false);
     }
 }
 
@@ -216,14 +216,6 @@ TEST_CASE("Testando metodo devolver livro"){
         bibliotecariox.devolver_emprestimo(professorx, acervo, "Regular", *e);
         CHECK(e->ativo == false);
     }
-    // SUBCASE("Nao conseguiu devolver o emprestimo por usuario ter ficado nulo"){
-    //     int id = bibliotecariox.realizar_emprestimo(professorx, iniciar_acervo);
-    //     Emprestimo* e = Gerenciador_Emprestimo::buscar_emprestimo(id);
-    //     // e->usuario = nullptr; //o q acontece c o emprestimo? vai ficar em andamento p smp? talvez chamar algo p percorrer
-    //     // o map removendo os emprestimos c donos nulos??
-    //     REQUIRE_THROWS_WITH(bibliotecariox.devolver_emprestimo(professorx, acervo, "Regular", *e), "Erro: Usuario invalido");
-    //     CHECK(e->ativo == true);
-    // }
     SUBCASE("Nao conseguir devolver o emprestimo mais de uma vez(invalido)"){
         int id = bibliotecariox.realizar_emprestimo(professorx, iniciar_acervo, acervo);
         Emprestimo* e = Gerenciador_Emprestimo::buscar_emprestimo(id);

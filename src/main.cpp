@@ -88,7 +88,7 @@ int main()
             }
             case TelaBibliotecario: {
                 Bibliotecario* bibliotecario_logado = dynamic_cast<Bibliotecario*>(TelaLogin::getUsuarioLogado().get());
-                TelaBibliotecario::drawTelaBibliotecario(&telaAtual, bibliotecario_logado); 
+                TelaBibliotecario::drawTelaBibliotecario(&telaAtual, bibliotecario_logado, acervoLivro, acervoPessoas); 
                 break;
             }
             case TelaMeuPerfil:{ ///PRIORIDADE 2

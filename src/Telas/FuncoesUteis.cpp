@@ -6,14 +6,22 @@ bool dropdownaberto = false;
 bool exibirconfirmacao = false;
 int opcaoMenu = 0;
 SecaoTelaInicial secaoAtual = SecaoTelaInicial::Inicio;
-int ajustarx(int x){
+float ajustarx(int x){
      return (GetScreenWidth() - x)/2;
+}
+
+float ajustary(int y){
+     return (GetScreenHeight() - y)/2;
 }
 
 int ajustarConteudoX(int larguraElemento) {
     int larguraDisponivel = GetScreenWidth() - 280;
 
     return 280 + (larguraDisponivel - larguraElemento) / 2;
+}
+
+float ajustarxModal(int posxModal, int largura_modal, int largura_elemento){ //se for texto, aq p chamar usa measure text
+    return posxModal + (largura_modal - largura_elemento) / 2;
 }
 
 void desenharHeader(Telas* telaAtual){
@@ -35,7 +43,7 @@ void desenharHeader(Telas* telaAtual){
      DrawText("NAHLA - Biblioteca",20,22,25,WHITE);
 
     if(GuiDropdownBox(
-    {GetScreenWidth() - 160 - 20, 15, 160, 40},
+    (Rectangle){GetScreenWidth() - 160 - 20, 15, 160, 40},
        GuiIconText(ICON_PLAYER, "Minha conta;Meu Perfil;Sair"),
     &opcaodropdown,
     dropdownaberto)){

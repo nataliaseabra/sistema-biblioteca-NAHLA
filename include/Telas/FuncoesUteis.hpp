@@ -14,7 +14,8 @@ enum Telas{
     TelaLivroEspecifico, //tela 6 ->henrique
     TelaPedirLivro, //tela 7 ; ->natalia tela p pedir livro qnd ele ainda n existe(so disponivel p func premium)
     TelaMeusPedidos, //tela 8 ->aline
-    TelaGerenciarEmprestimos //tela 9 ->leticia
+    TelaGerenciarEmprestimos, //tela 9 ->leticia
+    TelaGerenciarBiblioteca //tela 10 
 };
 
 enum SecaoTelaInicial {
@@ -35,7 +36,9 @@ void desenharHeader(Telas* telaAtual);
 void desenharMenuUsuario();
 void desenharMenuProfessor();
 void desenharMenuBibliotecario();
-int ajustarx(int x);
+float ajustarx(int x);
+float ajustary(int y);
 int ajustarConteudoX(int larguraElemento);
+float ajustarxModal(int posxModal, int largura_modal, int largura_elemento);
 
 #endif
