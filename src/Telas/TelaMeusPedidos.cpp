@@ -22,16 +22,9 @@ std::string obterDataAtualPedidos() {
     return "Pedido em " + std::to_string(dia) + " " + mesStr + " " + std::to_string(ano);
 }
 
-void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual) {
+void TelaMeuPerfil::drawTelaMeuPerfil(Telas* telaAtual, Usuario* usuario_logado) {
     // Definindo as cores da interface
-    Color corAzulTopo = { 0, 188, 212, 255 };      
-    Color corFundoCinza = { 225, 225, 225, 255 };  
-    Color corTextoCinza = { 110, 110, 110, 255 };  
-    Color corCardFundo = WHITE;                    
-    Color corCardBorda = { 200, 200, 200, 255 };   
-    Color corAmareloPendente = { 241, 196, 15, 255 };
-    Color corAzulRetirada = { 0, 181, 204, 255 };
-    Color corVerdeConcluido = { 46, 204, 113, 255 };
+
 
     //  FUNDO DA TELA BRANCO
     ClearBackground(WHITE);
@@ -40,7 +33,7 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual) {
     desenharHeader(telaAtual);
 
     // 3. DESENHA O MENU LATERAL DE ACORDO COM O TIPO DE TELA/PERFIL
-    // (Como você está na TelaMeusPedidos, exibe o menu correspondente)
+    // (Como a pessoa está na TelaMeusPedidos, exibe o menu correspondente)
     desenharMenuProfessor(); // Ou desenharMenuUsuario() / desenharMenuBibliotecario() conforme o tipo de usuário
 
     // ÁREA PRINCIPAL: MEUS PEDIDOS (à direita do menu lateral que tem largura 280) ---
