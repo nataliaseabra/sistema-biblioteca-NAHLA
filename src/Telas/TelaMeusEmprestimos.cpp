@@ -18,8 +18,16 @@ bool TelaMeusEmprestimos::aviso_erro = false;
 double TelaMeusEmprestimos::aviso_tempo = 0.0;
 bool TelaMeusEmprestimos::confirmando_devolucao = false;
 int TelaMeusEmprestimos::id_devolucao_pendente = 0;
+int TelaMeusEmprestimos::aba_atual = 0;
 
-static std::string texto_data(Data data){
+const int TelaMeusEmprestimos::coluna_titulo   = 300;
+const int TelaMeusEmprestimos::coluna_data     = 600;
+const int TelaMeusEmprestimos::coluna_renovar  = 760;
+const int TelaMeusEmprestimos::coluna_devolver = 880;
+const int TelaMeusEmprestimos::linha_lista     = 215;
+const int TelaMeusEmprestimos::linha_distancia = 35;
+
+std::string TelaMeusEmprestimos::texto_data(Data data){
     std::time_t t = std::chrono::system_clock::to_time_t(data);   // instante -> segundos desde 1970
     std::tm* info = std::localtime(&t);                           // segundos -> dia, mês, ano
 
@@ -37,8 +45,8 @@ static std::string texto_data(Data data){
     return dia + "/" + mes + "/" + ano;
 }
 
-static std::string get_titulo_do_livro(const Emprestimo& emprestimo, const Acervo_Livro& acervo, bool& encontrado){
-    const Livro* livro = acervo.BuscarLivro(emprestimo.isbn);
+std::string TelaMeusEmprestimos::get_titulo_do_livro(const std::string& ISBN, const Acervo_Livro& acervo, bool& encontrado){
+    const Livro* livro = acervo.BuscarLivro(ISBN);
     if(livro == nullptr){
         encontrado = false;
         return " (Erro: esse livro está fora do acervo)";
@@ -61,24 +69,21 @@ void TelaMeusEmprestimos::renovar(int id_emprestimo){
     }
  
     Acervo_Livro acervo;
-
     if(acervo.BuscarLivro(emprestimo->isbn) == nullptr){
         mostrar_aviso("Erro inesperado: esse livro não pertence mais ao acervo.", true);
         return;
     }
-    
     try{
         int resultado = Gerenciador_Emprestimo::renovar_emprestimo(*emprestimo, acervo);
-
         if(resultado > 0){
             Emprestimo* novo = Gerenciador_Emprestimo::buscar_emprestimo(resultado);
-            std::string texto = "Empréstimo renovado.";
+            std::string texto = "Empréstimo renovado com sucesso!";
             if(novo != nullptr){
                 texto += " Devolver até " + texto_data(novo->data_Devolucao) + ".";
             }
             mostrar_aviso(texto, false);
         }else if(resultado == 0){
-            mostrar_aviso("Há fila para este livro: empréstimo encerrado e você entrou na espera.", false);
+            mostrar_aviso("Há fila para este livro: o empréstimo foi encerrado e você entrou na espera.", false);
         }else{
             mostrar_aviso("Não foi possível renovar o empréstimo.", true);
         }
@@ -87,158 +92,114 @@ void TelaMeusEmprestimos::renovar(int id_emprestimo){
     }
 }
 
-void TelaMeusEmprestimos::drawTelaMeusEmprestimos(Telas* telaAtual, Usuario* usuario_logado){
-    const int LARGURA_CONTEUDO = 920;
-    int base_x = ajustarConteudoX(LARGURA_CONTEUDO);
-    if(base_x < 300){
-        base_x = 300;
-    }
-
-    int coluna_id    = base_x;
-    int coluna_livro = base_x + 140;
-    int coluna_data1 = base_x + 430;
-    int coluna_data2 = base_x + 570;
-    int coluna_botao1 = base_x + 670;
-    int coluna_botao2 = base_x + 790;
-
-    DrawText(
-        "MEUS EMPRESTIMOS", ajustarConteudoX(MeasureText("MEUS EMPRESTIMOS", 30)), 100, 30, DARKBLUE);
-
-        //implementar talvez ESTADO ATUAL = regularizado/penalizado com cores diferentes! (verde/vermelho)
-
-    if(usuario_logado == nullptr){
-        DrawText("Nenhum usuario logado.", coluna_id, 170, 20, MAROON);
-        return;              
-    }
-
-    bool penalizado = Validador::checar_usuario_ainda_penalizado(*usuario_logado);
-
-    if(!aviso_texto.empty() && GetTime() - aviso_tempo <= 4.0){
-        DrawText(aviso_texto.c_str(), coluna_id, 138, 18, aviso_erro ? RED : DARKGREEN);
-    }else if(penalizado){
-        DrawText(TextFormat("Você está penalizado até %s.", texto_data(usuario_logado->get_data_penalizacao_fim()).c_str()),
-                 coluna_id, 138, 18, RED);
-    }
-
-    std::vector<Emprestimo> historico = Gerenciador_Emprestimo::emprestimos_do_usuario(usuario_logado->get_login());
+void TelaMeusEmprestimos::drawTelaEmprestimosAtivos(const std::vector<Emprestimo>& emprestimos){
+    Acervo_Livro acervo;
     Data hoje = std::chrono::system_clock::now();
-    Acervo_Livro acervo;        
-    bool livro_perdido = false;
-    int y = 170;
+    int y = linha_lista;
 
-    DrawText("Meus emprestimos ativos", coluna_id, y, 22, DARKBLUE);
-        y += 40;
-
-        if(confirmando_renovacao || confirmando_devolucao){
-            GuiLock();
+    int quantidade_ativos = 0;
+    for(const Emprestimo& emprestimo : emprestimos){
+        if(!emprestimo.ativo || emprestimo.devolucao_solicitada){
+            continue;
         }
-        
-        int quantidade_ativos = 0;
-        for(const Emprestimo& emprestimo : historico){
-            if(!emprestimo.ativo){
-                continue;
-            }
 
-            bool livro_existe = true;
-            std::string titulo = get_titulo_do_livro(emprestimo, acervo, livro_existe);
-            if(!livro_existe){
-                livro_perdido = true;
-            }
+        bool livro_existe = true;
+        std::string titulo = get_titulo_do_livro(emprestimo.isbn, acervo, livro_existe);
+    
+        bool atrasado = (hoje > emprestimo.data_Devolucao);
+        DrawText((titulo).c_str(), coluna_titulo, y, 18, livro_existe ? BLACK : MAROON);
+        DrawText(texto_data(emprestimo.data_Devolucao).c_str(), coluna_data, y, 18, atrasado ? RED : DARKGRAY);
 
-            bool atrasado = (hoje > emprestimo.data_Devolucao);
-            const char* estado = atrasado ? "Venceu no dia" : "Devolver até";
-
-            DrawText(TextFormat("Emprestimo #%d", emprestimo.id_emprestimo), coluna_id, y, 18, DARKBLUE);
-            DrawText(titulo.c_str(), coluna_livro, y, 18, livro_existe ? BLACK : MAROON);
-            DrawText(TextFormat("%s %s", estado, texto_data(emprestimo.data_Devolucao).c_str()), coluna_data1, y, 18, atrasado ? RED : DARKGRAY);
-
-            bool pode_renovar = (!atrasado && !penalizado && livro_existe && !emprestimo.devolucao_solicitada);
-            if(!pode_renovar){
-                GuiSetState(STATE_DISABLED);
-            }
-            if(GuiButton(Rectangle{(float)coluna_botao1, (float)(y-4), 110, 28}, "Renovar")){
-                id_renovacao_pendente = emprestimo.id_emprestimo;
-                confirmando_renovacao = true;
-            }
-            GuiSetState(STATE_NORMAL);
-
-            if(emprestimo.devolucao_solicitada){
-                DrawText("Em andamento", coluna_botao2, y, 18, MAROON);
-            }else if(GuiButton(Rectangle{(float)coluna_botao2, (float)(y-4), 110, 28}, "Devolver")){
-                id_devolucao_pendente = emprestimo.id_emprestimo;
-                confirmando_devolucao = true;
-            }
+        if(GuiButton(Rectangle{(float)coluna_renovar, (float)y, 110, 28}, "Renovar")){
+            id_renovacao_pendente = emprestimo.id_emprestimo;
+            confirmando_renovacao = true;
+        }
  
-            y += 35;
-            quantidade_ativos++;
+        if(GuiButton(Rectangle{(float)coluna_devolver, (float)y, 110, 28}, "Devolver")){
+            id_devolucao_pendente = emprestimo.id_emprestimo;
+            confirmando_devolucao = true;
         }
 
+        quantidade_ativos++;
+        y += linha_distancia;
+    }
         if(quantidade_ativos == 0){
-            DrawText("Você não tem empréstimos em andamento.", coluna_id, y, 18, GRAY);
-            y += 35;
+            DrawText("Você ainda não possui empréstimos em andamento.", coluna_titulo, y, 18, GRAY);
         }
-    y += 30;
+}
 
+void TelaMeusEmprestimos::drawTelaDevolucoes(const std::vector<Emprestimo>& emprestimos){
+    Acervo_Livro acervo;
+    int y = linha_lista;
 
-    DrawText("Minhas reservas", coluna_id, y, 22, DARKBLUE);
-    y += 40;
+    int quantidade_solicitada = 0;
+    for (const Emprestimo& emprestimo : emprestimos){
+        if(!emprestimo.ativo || !emprestimo.devolucao_solicitada){
+            continue;
+        }
 
-    std::vector<std::string> reservas = Gerenciador_Emprestimo::reservas_do_usuario(usuario_logado->get_login());
+        bool livro_existe = true;
+        std::string titulo = get_titulo_do_livro(emprestimo.isbn, acervo, livro_existe);
+    
+        DrawText(titulo.c_str(), coluna_titulo, y, 18, livro_existe ? BLACK : MAROON);
+        DrawText(("Pedido em " + texto_data(emprestimo.data_Devolucao_Real)).c_str(), coluna_data, y, 18, GRAY);
+        DrawText("Aguardando confirmação do bibliotecário", coluna_renovar, y, 18, ORANGE);
+
+        y += 35;
+        quantidade_solicitada++;
+    }
+    if(quantidade_solicitada == 0){
+        DrawText("Você não tem devoluções em andamento", coluna_titulo, y, 18, GRAY);
+    }
+}
+
+void TelaMeusEmprestimos::drawTelaReservas(const std::vector<std::string>& reservas){
+    Acervo_Livro acervo;
+    int y = linha_lista;
+
+    int listas_espera = 0;
     for(const std::string& isbn : reservas){
-        const Livro* livro = acervo.BuscarLivro(isbn);
-        bool livro_existe = (livro != nullptr);
-        if(!livro_existe){
-            livro_perdido = true;
-        }
-        std::string titulo = livro_existe ? livro->get_titulo() : "(Erro: esse livro está fora do acervo)";
-        std::string autor  = livro_existe ? livro->get_autor() : "";
-
-        DrawText("Reserva", coluna_id, y, 18, DARKBLUE);
-        DrawText(titulo.c_str(), coluna_livro, y, 18, livro_existe ? BLACK : MAROON);
-        DrawText(autor.c_str(), coluna_data1, y, 18, DARKGRAY);
+        bool livro_existe = true;
+        std::string titulo = get_titulo_do_livro(isbn, acervo, livro_existe);
+    
+        DrawText(titulo.c_str(), coluna_titulo, y, 18, livro_existe ? BLACK : MAROON);
+        
         y += 35;
+        listas_espera++;
     }
-    if(reservas.empty()){
-        DrawText("Você não está em nenhuma lista de espera.", coluna_id, y, 18, GRAY);
-        y += 35;
+    if(listas_espera == 0){
+        DrawText("Você ainda não está em nenhuma lista de espera", coluna_titulo, y, 18, GRAY);
     }
-    y += 30;
-
-    DrawText("Histórico de emprestimos finalizados", coluna_id, y, 22, DARKBLUE);
-    y += 40;
+}
+void TelaMeusEmprestimos::drawTelaHistoricoEmprestimos(const std::vector<Emprestimo>& emprestimos){
+    Acervo_Livro acervo;
+    int y = linha_lista;
 
     int quantidade_historico = 0;
-    for(const Emprestimo& emprestimo : historico){
+    for(const Emprestimo& emprestimo : emprestimos){
         if(emprestimo.ativo){
             continue;
         }
-        
         bool livro_existe = true;
-        std::string titulo = get_titulo_do_livro(emprestimo, acervo, livro_existe);
-        if(!livro_existe){
-            livro_perdido = true;
-        }
-        DrawText(TextFormat("Emprestimo #%d", emprestimo.id_emprestimo), coluna_id, y, 18, DARKBLUE);
-        DrawText(titulo.c_str(), coluna_livro, y, 18, BLACK);
-        DrawText(TextFormat("Em %s", texto_data(emprestimo.data_Emprestimo).c_str()), coluna_data1, y, 18, DARKGRAY);
-        DrawText(TextFormat("Devolvido em %s", texto_data(emprestimo.data_Devolucao_Real).c_str()), coluna_data2, y, 18, DARKGRAY);
-        y += 35;
+        std::string titulo = get_titulo_do_livro(emprestimo.isbn, acervo, livro_existe);
+    
+        DrawText(titulo.c_str(), coluna_titulo, y, 18, livro_existe ? BLACK : MAROON);
+        DrawText(("Devolvido em " + texto_data(emprestimo.data_Devolucao_Real)).c_str(), coluna_data, y, 18, GRAY);
+
+        y += linha_distancia;
         quantidade_historico++;
     }
     if(quantidade_historico == 0){
-        DrawText("Você não possui empréstimos finalizados.", coluna_id, y, 18, GRAY);
+        DrawText("Você ainda não possui empréstimos finalizados.", coluna_titulo, y, 18, GRAY);
     }
+}
 
-    GuiUnlock();
-
+void TelaMeusEmprestimos::drawTelaConfirmacao(){
     if(confirmando_renovacao){
         int botao = -1;
-        GuiMessageBox(Rectangle{(float)ajustarConteudoX(360), 250, 360, 160},
-                      "Renovar emprestimo", "Deseja renovar este emprestimo?", "Sim;Nao", &botao);
-
+        GuiMessageBox(Rectangle{(float)ajustarConteudoX(360), 250, 360, 160}, "Renovar Empréstimo", "Deseja renovar este empréstimo?", "Sim;Não", &botao);
         if(botao == 1){
             renovar(id_renovacao_pendente);
-
             confirmando_renovacao = false;
         }else if(botao == 0 || botao == 2){
             confirmando_renovacao = false;
@@ -246,18 +207,61 @@ void TelaMeusEmprestimos::drawTelaMeusEmprestimos(Telas* telaAtual, Usuario* usu
     }
     if(confirmando_devolucao){
         int botao = -1;
-        GuiMessageBox(Rectangle{(float)ajustarConteudoX(360), 250, 360, 160}, "Devolver Emprestimo",
-                      "Deseja solicitar a devolução deste empréstimo?", "Sim;Não", &botao);
- 
+        GuiMessageBox(Rectangle{(float)ajustarConteudoX(360), 250, 360, 160}, "Devolver Empréstimo", "Deseja devolver este empréstimo?", "Sim;Não", &botao);
         if(botao == 1){
             if(Gerenciador_Emprestimo::solicitar_devolucao(id_devolucao_pendente)){
                 mostrar_aviso("Devolução solicitada com sucesso! Por favor leve seu exemplar ao Bibliotecário", false);
             }else{
-                mostrar_aviso("Não foi possível realizar sua devolução.", true);
+                mostrar_aviso("Não foi possível realizar sua devolução. Por favor cheque os critérios", true);
             }
             confirmando_devolucao = false;
         }else if(botao == 0 || botao == 2){
             confirmando_devolucao = false;
         }
     }
+}
+void TelaMeusEmprestimos::drawTelaMeusEmprestimos(Telas* telaAtual, Usuario* usuario_logado){
+    DrawText("MEUS EMPRESTIMOS", coluna_titulo, 125, 30, DARKBLUE);
+
+    if(usuario_logado == nullptr){
+        DrawText("Nenhum usuario logado.", coluna_titulo, 180, 20, MAROON);
+        return;              
+    }
+
+    bool penalizado = Validador::checar_usuario_ainda_penalizado(*usuario_logado);
+
+    if(!aviso_texto.empty() && GetTime() - aviso_tempo <= 4.0){
+        DrawText(aviso_texto.c_str(), coluna_titulo, 180, 18, aviso_erro ? RED : DARKGREEN);
+    }else if(penalizado){
+        DrawText(TextFormat("Você está penalizado até %s.", texto_data(usuario_logado->get_data_penalizacao_fim()).c_str()),
+                 coluna_titulo, 180, 18, RED);
+    }
+
+    std::vector<Emprestimo> emprestimos = Gerenciador_Emprestimo::emprestimos_do_usuario(usuario_logado->get_login());
+    std::vector<std::string> reservas = Gerenciador_Emprestimo::reservas_do_usuario(usuario_logado->get_login());
+
+    if(confirmando_renovacao || confirmando_devolucao){
+        GuiLock();
+    }
+
+    GuiToggleGroup(Rectangle{(float)coluna_titulo, 75, 180, 45}, "EMPRESTIMOS ATIVOS;DEVOLUÇÕES;RESERVAS;HISTÓRICO DE EMPRÉSTIMOS", &aba_atual);
+
+    switch(aba_atual){
+        case 0:
+            drawTelaEmprestimosAtivos(emprestimos);
+            break;
+        case 1: 
+            drawTelaDevolucoes(emprestimos);
+            break;
+        case 2:
+            drawTelaReservas(reservas);
+            break;
+        case 3:
+            drawTelaHistoricoEmprestimos(emprestimos);
+            break;
+        default:
+            break;
+    }
+    GuiUnlock();
+    drawTelaConfirmacao();
 }

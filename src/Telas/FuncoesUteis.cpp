@@ -89,7 +89,11 @@ void desenharMenuUsuario(){
           break;
      
      case 1: 
-          secaoAtual = SecaoTelaInicial::Acervo;  
+          secaoAtual = SecaoTelaInicial::Acervo;
+
+     case 2:
+          secaoAtual = SecaoTelaInicial::MeusEmprestimos;
+          break;
      default:
           break;
      }     
@@ -119,7 +123,12 @@ void desenharMenuProfessor(){
           break;
      
      case 1: 
-          secaoAtual = SecaoTelaInicial::Acervo;  
+          secaoAtual = SecaoTelaInicial::Acervo;
+     
+     case 2:
+          secaoAtual = SecaoTelaInicial::MeusEmprestimos;
+          break;
+
      default:
           break;
      }     
@@ -149,7 +158,12 @@ void desenharMenuBibliotecario(){
           break;
      
      case 1: 
-          secaoAtual = SecaoTelaInicial::Acervo;  
+          secaoAtual = SecaoTelaInicial::Acervo;
+
+     case 2:
+          secaoAtual = SecaoTelaInicial::MeusEmprestimos;
+          break;
+          
      default:
           break;
      }     

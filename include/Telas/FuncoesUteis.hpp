@@ -20,6 +20,7 @@ enum Telas{
 enum class SecaoTelaInicial {
     Inicio,
     Acervo,
+    MeusEmprestimos,
     MeusPedidos, 
     PedirLivro,
     GerenciarEmprestimos
