@@ -34,7 +34,7 @@ bool TelaPedirLivro::mostrar_caixinha_confirmacao = false; //mudar aq!
 bool TelaPedirLivro::confirmou = false;
 double TelaPedirLivro::tempo_inicial = 0.0;
 int TelaPedirLivro::quantidade_livro_pedido_no_acervo = 0;
-bool TelaPedirLivro::pedido_realizado = true;
+bool TelaPedirLivro::pedido_realizado = false;
 
 
 // std::string titulo, std::string autor, std::string pais, std::string editora,
@@ -183,15 +183,24 @@ void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* f
     GuiSetState(STATE_NORMAL); //p poder clicar no botao de voltar
 
     if(GuiButton((Rectangle){ajustarx(1000), 760, 200, 40}, "Voltar")){
+         GuiSetState(STATE_NORMAL);
+         pedido_realizado = false;
         if(funcionario_logado){
+              
             if(funcionario_logado->get_id()==12){
+                opcaoMenu = 0;
                 *telaAtual = TelaProfessor;
             }
             else if(funcionario_logado->get_id()==13){
+                opcaoMenu = 0;
                 *telaAtual = TelaBibliotecario;
             }
         }
-        // *telaAtual = TelaBibliotecario;
+        else{ 
+
+        }
+       // *telaAtual = TelaBibliotecario;
+
     }
 
     if(mostrar_caixinha_confirmacao){ //mostrar uma mini janelinha ;)

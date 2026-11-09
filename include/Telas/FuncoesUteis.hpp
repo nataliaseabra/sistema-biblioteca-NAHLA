@@ -2,6 +2,7 @@
 #define FUNCOESUTEIS
 #include "raygui.h"
 #include "raylib.h"
+#include "Acervo_Livro.hpp"
 
 
 enum Telas{
@@ -25,7 +26,8 @@ enum SecaoTelaInicial {
     MeusPedidos, 
     PedirLivro,
     GerenciarEmprestimos,
-    GerenciarBiblioteca
+    GerenciarBiblioteca,
+    TeladeFora
 };
 extern int opcaodropdown;
 extern bool editandodropdown;
@@ -34,9 +36,9 @@ extern bool exibirconfirmacao;
 extern int opcaoMenu;
 extern SecaoTelaInicial secaoAtual;
 void desenharHeader(Telas* telaAtual);
-void desenharMenuUsuario();
-void desenharMenuProfessor();
-void desenharMenuBibliotecario();
+void desenharMenuUsuario(Telas* telaAtual, Acervo_Livro acervoLivro);
+void desenharMenuProfessor(Telas* telaAtual, Acervo_Livro acervoLivro);
+void desenharMenuBibliotecario(Telas* telaAtual, Acervo_Livro acervoLivro);
 float ajustarx(int x);
 float ajustary(int y);
 int ajustarConteudoX(int larguraElemento);

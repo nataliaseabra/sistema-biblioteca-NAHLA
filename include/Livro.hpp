@@ -157,7 +157,7 @@ class Livro{
          * @brief Metodo para obter a capa do livro(caminho para a imagem da capa)
          * @return retorna a capa do livro
          */
-        std::string get_capa();
+         std::string get_capa() const;
 
         /**
          * @brief Metodo para atualizar a capa do livro

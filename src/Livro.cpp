@@ -151,7 +151,7 @@ int Livro::atualizar_lista_espera(){ //(remover os fantasmas c contas desativada
     return get_lista_espera().size();
 }
 
-std::string Livro::get_capa(){
+ std::string Livro::get_capa() const{
     return capa;
 }
 

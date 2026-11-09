@@ -87,7 +87,7 @@ void TelaGerenciarBiblioteca::drawTelaGerenciarBiblioteca(Telas* telaAtual, Bibl
     // {posX, posY, largura_cada_botao, altura}//500, 95, 300, 45
     GuiToggleGroup((Rectangle){280, 70, 545, 45}, "Catalogar;Consultar estoque;Buscar Usuario", &opcao_botao);//testar 1570(380)
 //;Concluir                            //410 tava bom ja 
-    desenharMenuBibliotecario(); //ja foi c o header e o menu msm
+    desenharMenuBibliotecario(telaAtual, acervoLivro); //ja foi c o header e o menu msm
     switch(opcao_botao){
         case 0: //catalogar
             desenhar_catalogar(acervoLivro, bibliotecario_logado);

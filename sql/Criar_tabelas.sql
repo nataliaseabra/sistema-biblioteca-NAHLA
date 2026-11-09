@@ -36,14 +36,15 @@ CREATE TABLE IF NOT EXISTS livros (
     CDD TEXT,
     quantidade_exemplares_total INTEGER DEFAULT 0,
     quantidade_disponivel INTEGER DEFAULT 0,
-    preco_unitario REAL DEFAULT 0
+    preco_unitario REAL DEFAULT 0,
+    diretoriocapa TEXT
 );
 
 
-INSERT OR IGNORE INTO livros (ISBN, titulo, autor, pais, editora, ano, CDD) 
+INSERT OR IGNORE INTO livros (ISBN, titulo, autor, pais, editora, ano, CDD, diretoriocapa) 
 VALUES
-    ("9788535910663","Dom Casmurro","Machado de Assis","Brasil","Garnier",1899,"869.93"),
-    ("1234567891234","titulox","autorx","paix","editorax",1900,"625.4");
+    ("9788535910663","Dom Casmurro","Machado de Assis","Brasil","Garnier",1899,"869.93","design/imagens/domcasm.png"),
+    ("1234567891234","titulox","autorx","paix","editorax",1900,"625.4","design/imagens/Mindful.png");
 --voce pega o usuario no acervo e acessa a lista dele para guardar o livro com esse isbn, e vice versa
 CREATE TABLE IF NOT EXISTS emEspera (
     livro_isbn TEXT NOT NULL,

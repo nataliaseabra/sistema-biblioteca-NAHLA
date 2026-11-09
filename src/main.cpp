@@ -58,7 +58,10 @@ int main()
     SetTargetFPS(60);   
 
      // Telas telaAtual = TelaUsuario;
-    Telas telaAtual = TelaUsuario;
+    Telas telaAtual = TelaLogin;
+
+
+
     while (!WindowShouldClose())
     {
         BeginDrawing();
@@ -73,47 +76,78 @@ int main()
     // TelaPedirLivro, //tela 7 ; tela p pedir livro qnd ele ainda n existe(so disponivel p func premium)
     // TelaMeusPedidos, //tela 8
     // TelaGerenciarEmprestimos
+
+      if(TelaLogin::getUsuarioLogado() != nullptr && secaoAtual != SecaoTelaInicial::TeladeFora){
+        if(TelaLogin::getUsuarioLogado()->get_id() == 10 || TelaLogin::getUsuarioLogado()->get_id() == 11 || TelaLogin::getUsuarioLogado()->get_id() == 14){
+            desenharMenuUsuario(&telaAtual, acervoLivro);
+        }else if(TelaLogin::getUsuarioLogado()->get_id() == 12){
+            desenharMenuProfessor(&telaAtual, acervoLivro);
+        }else if(TelaLogin::getUsuarioLogado()->get_id() == 13){
+            desenharMenuBibliotecario(&telaAtual, acervoLivro);
+          //  Bibliotecario* bibliotecario = dynamic_cast<Bibliotecario*>(TelaLogin::getUsuarioLogado().get());
+           // TelaBibliotecario::desenharConteudoBibliotecario(&telaAtual, bibliotecario, acervoLivro, acervoPessoas);
+           // desenharMenuBibliotecario();
+        }
+    }
+     desenharHeader(&telaAtual);
   switch(telaAtual){
-            case  TelaLogin:
-                TelaLogin::drawLogin(&telaAtual); {                                                          
+            case  TelaLogin:{
+                 GuiUnlock();
+                 DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), WHITE);
+                TelaLogin::drawLogin(&telaAtual); 
+                GuiLock();                                                           
                 break;
             }
             case TelaUsuario: {//PRIORIDADE
+                 GuiUnlock();
                 TelaUsuario::drawTelaUsuario(&telaAtual, acervoLivro);
                 break;
             }
             case TelaProfessor:{
+                 GuiUnlock();
                 TelaProfessor::drawTelaProfessor(&telaAtual, acervoLivro);
                 break;
             }
             case TelaBibliotecario: {
+                 GuiUnlock();
                 Bibliotecario* bibliotecario_logado = dynamic_cast<Bibliotecario*>(TelaLogin::getUsuarioLogado().get());
                 TelaBibliotecario::drawTelaBibliotecario(&telaAtual, bibliotecario_logado, acervoLivro, acervoPessoas); 
                 break;
             }
             case TelaMeuPerfil:{ ///PRIORIDADE 2
+                 GuiUnlock();
+                secaoAtual = SecaoTelaInicial::TeladeFora;
                 TelaMeuPerfil::drawTelaMeuPerfil(&telaAtual, &(*(TelaLogin::getUsuarioLogado())));
+                  ClearBackground(RAYWHITE);
                 break;
             }
             case TelaMeusEmprestimos: {
+                GuiUnlock();
                 Usuario* usuario = TelaLogin::getUsuarioLogado().get();
                 TelaMeusEmprestimos::drawTelaMeusEmprestimos(&telaAtual, usuario);
+                 ClearBackground(RAYWHITE);
                 break;
             }
             case TelaLivroEspecifico: {
+                 GuiUnlock();
+                secaoAtual = SecaoTelaInicial::TeladeFora;
                 TelaLivroEspecifico::drawTelaLivroEspecifico(&telaAtual);
                 break;
             }
             case TelaPedirLivro: {
+                 GuiUnlock();
                 Funcionario_Premium* funcionario = dynamic_cast<Funcionario_Premium*>(TelaLogin::getUsuarioLogado().get());
                 TelaPedirLivro::drawTelaPedirLivro(&telaAtual, funcionario);
+                ClearBackground(RAYWHITE);
                 break;
             }
             case TelaMeusPedidos: {
+                 GuiUnlock();
                 TelaMeusPedidos::drawTelaMeusPedidos(&telaAtual);
                 break;
             }
             case TelaGerenciarEmprestimos: {
+                 GuiUnlock();
                 Bibliotecario* bibliotecario = dynamic_cast<Bibliotecario*>(TelaLogin::getUsuarioLogado().get());
                 TelaGerenciarEmprestimos::drawTelaGerenciarEmprestimos(&telaAtual, bibliotecario);
                 break;

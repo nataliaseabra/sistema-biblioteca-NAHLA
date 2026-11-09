@@ -115,6 +115,7 @@ void TelaLogin::drawLogin(Telas* telaAtual){
                         if(auxUsuario->is_ativo()){
                             Acervo_Pessoas acervoaux(*auxUsuario);
                             usuariologado = std::move(auxUsuario);
+                            secaoAtual = Inicio;
                             if(usuariologado->get_id() == 10 || usuariologado->get_id() == 11 || usuariologado->get_id() == 14)
                                 
                                 *telaAtual = TelaUsuario;

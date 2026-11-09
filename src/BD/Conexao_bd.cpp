@@ -17,8 +17,8 @@ void Conexao_bd::inserirlivro(const Livro& livro){
     NAHLAbd.abrir();
 
     const char* sql =
-        "INSERT INTO livros (autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total, titulo) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?);";
+        "INSERT INTO livros (autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total, titulo, diretoriocapa) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);";
 
 
     sqlite3_stmt* comando = nullptr;
@@ -69,13 +69,18 @@ void Conexao_bd::inserirlivro(const Livro& livro){
         comando, 8, livro.get_titulo().c_str(), -1, SQLITE_TRANSIENT
     );
 
+    sqlite3_bind_text(
+        comando, 9, livro.get_capa().c_str(), -1, SQLITE_TRANSIENT
+    );
+
+
     int resultado_step = sqlite3_step(comando);
     if (resultado_step != SQLITE_DONE) {
         // Tratar erro de inserção
     }
 
     sqlite3_finalize(comando);
-    NAHLAbd.fechar();
+    NAHLAbd.fechar();     
 
 }
 
@@ -331,7 +336,8 @@ void Conexao_bd::atualizarLivro(const Livro& livro) {
         "CDD = ?, "
         "quantidade_exemplares_total = ?, "
         "quantidade_disponivel = ?, "
-        "preco_unitario = ? "
+        "preco_unitario = ?, "
+        "diretoriocapa = ? "
         "WHERE ISBN = ?;";
 
     sqlite3_prepare_v2(
@@ -352,7 +358,7 @@ void Conexao_bd::atualizarLivro(const Livro& livro) {
     sqlite3_bind_int(stmt, 8, livro.get_quantidade_disponivel());
     sqlite3_bind_double(stmt, 9, livro.get_preco_unitario());
     sqlite3_bind_text(stmt, 10, livro.get_ISBN().c_str(), -1, SQLITE_TRANSIENT);
-
+    sqlite3_bind_text(stmt, 11, livro.get_capa().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_step(stmt);
 
     sqlite3_finalize(stmt);
@@ -609,10 +615,17 @@ Livro Conexao_bd::lerLivro(sqlite3_stmt* stmt) {
         int quantidade_exemplares_total = sqlite3_column_int(stmt, 7);
         int quantidade_disponivel = sqlite3_column_int(stmt, 8);
         double preco_unitario = sqlite3_column_double(stmt, 9);
+        std::string capa = "";
+        if (sqlite3_column_type(stmt, 10) != SQLITE_NULL) {
+        capa = reinterpret_cast<const char*>(
+        sqlite3_column_text(stmt, 10)
+    );
+}
 
         Livro livro(titulo, autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total);
         livro.set_quantidade_disponivel(quantidade_disponivel);
         livro.set_preco_unitario(preco_unitario);
+        livro.set_capa(capa);
     return livro;
 }
 
@@ -714,7 +727,6 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioUFMG(const std::string logi
     }
 }
 
-
 std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioNAHLA(const std::string login){
     NAHLAbd.abrir();
     sqlite3_stmt* stmt = nullptr;
@@ -805,5 +817,4 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioNAHLA(const std::string log
     sqlite3_finalize(stmt);
     NAHLAbd.fechar();
 return nullptr;
-
 }

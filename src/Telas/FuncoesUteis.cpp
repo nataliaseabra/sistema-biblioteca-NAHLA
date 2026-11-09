@@ -1,5 +1,6 @@
 #include "FuncoesUteis.hpp"
 #include "Usuario.hpp"
+#include "TelaUsuario.hpp"
 int opcaodropdown = 0;
 bool editandodropdown = false;
 bool dropdownaberto = false;
@@ -63,6 +64,7 @@ void desenharHeader(Telas* telaAtual){
         
     if (botaoSelecionado == 1) {
         opcaodropdown = 0;
+        secaoAtual = TeladeFora;
         *telaAtual = TelaLogin;
         exibirconfirmacao = false;
     }
@@ -74,7 +76,8 @@ void desenharHeader(Telas* telaAtual){
     }
 }
 
-void desenharMenuUsuario(){
+
+void desenharMenuUsuario(Telas* telaAtual, Acervo_Livro acervoLivro){
       // Fundo do menu
     DrawRectangle(0, 70, 280, GetScreenHeight() - 70, WHITE);
 
@@ -82,7 +85,7 @@ void desenharMenuUsuario(){
     DrawLine(280, 70, 280, GetScreenHeight(), LIGHTGRAY);
 
     // Título
-    DrawText("NAVEGACAO", 20, 95, 15, GRAY);
+    DrawText("Menu Principal", 20, 95, 15, GRAY);
 
      GuiToggleGroup(
     {20, 130, 240, 55},
@@ -94,19 +97,27 @@ void desenharMenuUsuario(){
      {
      case 0:
           secaoAtual = SecaoTelaInicial::Inicio;
+          TelaUsuario::desenharInicio(telaAtual); //testar se da para fazer um if do secaoAtual no usuario 
+          *telaAtual = TelaUsuario;
+          ClearBackground(RAYWHITE);
           break;
      case 1: 
           secaoAtual = SecaoTelaInicial::Acervo;
+          TelaUsuario::desenharAcervo(telaAtual, acervoLivro );
+          *telaAtual = TelaUsuario;
+          ClearBackground(RAYWHITE);
           break;  
      case 2: 
           secaoAtual = SecaoTelaInicial::MeusEmprestimos;
+          *telaAtual = TelaMeusEmprestimos;
+          ClearBackground(RAYWHITE);
      default:
           break;
      }     
 
 }
 
-void desenharMenuProfessor(){
+void desenharMenuProfessor(Telas* telaAtual, Acervo_Livro acervoLivro){
    
     // Fundo do menu
     DrawRectangle(0, 70, 280, GetScreenHeight() - 70, WHITE);
@@ -115,30 +126,40 @@ void desenharMenuProfessor(){
     DrawLine(280, 70, 280, GetScreenHeight(), LIGHTGRAY);
 
     // Título
-    DrawText("NAVEGACAO", 20, 95, 15, GRAY);
+    DrawText("Menu Principal", 20, 95, 15, GRAY);
 
      GuiToggleGroup(
     {20, 130, 240, 55},
     "Inicio\nAcervo\nMeus emprestimos\nMeus Pedidos\nPedir Livro",
     &opcaoMenu
 );
-
-     switch (opcaoMenu)
+    switch (opcaoMenu)
      {
      case 0:
           secaoAtual = SecaoTelaInicial::Inicio;
+          TelaUsuario::desenharInicio(telaAtual);
+          *telaAtual = TelaUsuario;
+          ClearBackground(RAYWHITE);
           break;
      case 1: 
-          secaoAtual = SecaoTelaInicial::Acervo;  
-          break;
-     case 2:
+          secaoAtual = SecaoTelaInicial::Acervo;
+          TelaUsuario::desenharAcervo(telaAtual, acervoLivro );
+          *telaAtual = TelaUsuario;
+          break;  
+     case 2: 
           secaoAtual = SecaoTelaInicial::MeusEmprestimos;
+          *telaAtual = TelaMeusEmprestimos;
+          ClearBackground(RAYWHITE);
           break;
      case 3: 
           secaoAtual = SecaoTelaInicial::MeusPedidos;
+           *telaAtual = TelaMeusPedidos;
+          ClearBackground(RAYWHITE);
           break;
      case 4: 
           secaoAtual = SecaoTelaInicial::PedirLivro;
+          *telaAtual = TelaPedirLivro;
+          ClearBackground(RAYWHITE);
           break;
      default:
           break;
@@ -146,7 +167,7 @@ void desenharMenuProfessor(){
 
 }
 
-void desenharMenuBibliotecario(){
+void desenharMenuBibliotecario(Telas* telaAtual, Acervo_Livro acervoLivro){
    // Fundo do menu
     DrawRectangle(0, 70, 280, GetScreenHeight() - 70, WHITE);
 
@@ -154,33 +175,49 @@ void desenharMenuBibliotecario(){
     DrawLine(280, 70, 280, GetScreenHeight(), LIGHTGRAY);
 
     // Título
-    DrawText("NAVEGACAO", 20, 95, 15, GRAY);
+    DrawText("Menu Principal", 20, 95, 15, GRAY);
 
      GuiToggleGroup(
     {20, 130, 240, 55},
+
     "Inicio\nAcervo\nMeus emprestimos\nMeus Pedidos\nPedir Livro\nGerenciar Emprestimos\nGerenciar Biblioteca",
+
     &opcaoMenu
 );
 
      switch (opcaoMenu)
      {
-     case 0:
+       case 0:
           secaoAtual = SecaoTelaInicial::Inicio;
+          TelaUsuario::desenharInicio(telaAtual);
+          *telaAtual = TelaUsuario;
+          ClearBackground(RAYWHITE);
           break;
      case 1: 
-          secaoAtual = SecaoTelaInicial::Acervo;  
-          break;
-     case 2:
+          secaoAtual = SecaoTelaInicial::Acervo;
+          TelaUsuario::desenharAcervo(telaAtual, acervoLivro );
+          *telaAtual = TelaUsuario;
+          ClearBackground(RAYWHITE);
+          break;  
+     case 2: 
           secaoAtual = SecaoTelaInicial::MeusEmprestimos;
+          *telaAtual = TelaMeusEmprestimos;
+          ClearBackground(RAYWHITE);
           break;
      case 3: 
           secaoAtual = SecaoTelaInicial::MeusPedidos;
+           *telaAtual = TelaMeusPedidos;
+          ClearBackground(RAYWHITE);
           break;
      case 4: 
           secaoAtual = SecaoTelaInicial::PedirLivro;
+          *telaAtual = TelaPedirLivro;
+          ClearBackground(RAYWHITE);
           break;
      case 5: 
           secaoAtual = SecaoTelaInicial::GerenciarEmprestimos;
+          *telaAtual = TelaGerenciarEmprestimos;
+          ClearBackground(RAYWHITE);
           break;
      case 6:
           secaoAtual = SecaoTelaInicial::GerenciarBiblioteca;
