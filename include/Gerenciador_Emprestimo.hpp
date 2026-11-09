@@ -27,6 +27,7 @@ struct Emprestimo{
     std::chrono::system_clock::time_point data_Emprestimo; //< Data na qual o livro foi emprestado.
     std::chrono::system_clock::time_point data_Devolucao; //< É a data prevista para a devolução do livro.
     std::chrono::system_clock::time_point data_Devolucao_Real; ///< É a data em que o livro realmente foi devolvido.
+    bool devolucao_solicitada = false; ///< O usuário pediu para devolver e o bibliotecário ainda não conferiu seu pedido.
     bool ativo = true; ///< Indica se o empréstimo está em ativo (true) ou não (false).
     bool livro_danificado = false; ///< Indica se o livro deste empréstimo foi danificado (true) ou não (false).
     bool livro_inutilizavel = false; ///< Indica que o livro esta inutilizavel.
@@ -168,6 +169,14 @@ class Gerenciador_Emprestimo{
     static void criar_penalizacao(Usuario& usuario, Emprestimo& emprestimo);
 
     /**
+     * @brief Penalizar o usuário quando o livro foi danificado durante o empréstimo
+     * @param usuario Usuário que danificou o livro
+     * @param emprestimo Empréstimo em que o livro foi danificado
+     * @param estado_livro Estado do livro após ocorrido o dano no empréstimo
+     */
+    static void penalizar_livro_danificado(Usuario& usuario, Emprestimo& emprestimo, std::string estado_livro);
+
+    /**
      * @brief Função que garante o andamento da lista de espera do livro,
      *  e que chama o próximo usuário da lista para realizar seu empréstimo.
      * @param emprestimo O empréstimo anterior ao que possivelmente vai ser criado.
@@ -192,6 +201,20 @@ class Gerenciador_Emprestimo{
      * @return Um vetor com as cópias atualizadas dos ISBNs dos livros reservados pelo usuário.
      */
     static std::vector<std::string> reservas_do_usuario(const std::string& login);
+
+    /**
+     * @brief O usuário pede para devolver um empréstimo. O pedido fica pendente até o bibliotecário conferir.
+     * @param id_emprestimo ID do empréstimo que está sendo devolvido.
+     * @return A função retorna se o pedido foi registrado(true) ou, caso o empréstimo não exista ou já tenha sido
+     * devolvido (false).
+     */
+    static bool solicitar_devolucao(int id_emprestimo);
+
+    /**
+     * @brief Função que auxilia na implementação dos testes:
+     * Apaga todos os empréstimos da lista de empréstimos, reservas da lista de reservas e reinicia o id para zero.
+     */
+    static void limpar_dados_emprestimos();
 };
 
 #endif

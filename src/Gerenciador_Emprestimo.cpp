@@ -174,7 +174,9 @@ bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo, Acervo_
     if(status_emprestimo(emprestimo)){
         emprestimo.usuario->remover_livro(emprestimo.livro->get_ISBN());
 
-        gerar_data_hoje(emprestimo);
+        if(!emprestimo.devolucao_solicitada){
+            gerar_data_hoje(emprestimo);
+        }
 
         if(checar_atraso(emprestimo)){
             criar_penalizacao(*emprestimo.usuario, emprestimo);
@@ -300,4 +302,56 @@ std::vector<std::string> Gerenciador_Emprestimo::reservas_do_usuario(const std::
         return std::vector<std::string>();
     }
     return it->second;
+}
+void Gerenciador_Emprestimo::penalizar_livro_danificado(Usuario& usuario, Emprestimo& emprestimo, std::string estado_livro){
+    if(!Validador::validar_parametros_emprestimo(emprestimo)){
+        throw std::invalid_argument("Erro: Esse empréstimo não é válido.");
+    }
+    if(&usuario != emprestimo.usuario.get()){
+        throw std::invalid_argument("Erro: Esse empréstimo não pertence a esse usuário.");
+    }
+    if(emprestimo.livro_danificado){
+        Data hoje = std::chrono::system_clock::now();
+        auto duracao_penalizacao = std::chrono::system_clock::now();
+        if(estado_livro == "Amassado"){
+            duracao_penalizacao = hoje + std::chrono::hours(4*24); //4 dias? n sei, ajuste ai kk
+        }
+        else if(estado_livro == "Molhado"){
+            duracao_penalizacao = hoje + std::chrono::hours(6*24); //6 dias
+        }
+        else if(estado_livro == "Paginas faltando"){
+            duracao_penalizacao = hoje + std::chrono::hours(8*24);
+        }
+        else if(estado_livro == "Inutilizavel"){
+            usuario.set_penalizado(false);
+            auto data_fim = std::chrono::system_clock::time_point{};
+            usuario.set_data_penalizacao_fim(data_fim);
+            return; 
+        }
+        else{
+            return; 
+        }
+
+        if(duracao_penalizacao > usuario.get_data_penalizacao_fim()){
+            usuario.set_data_penalizacao_fim(duracao_penalizacao);
+        }
+        usuario.set_penalizado(true);
+    }
+}
+
+bool Gerenciador_Emprestimo::solicitar_devolucao(int id_emprestimo){
+    Emprestimo* emprestimo = buscar_emprestimo(id_emprestimo);
+    if(emprestimo == nullptr || !emprestimo->ativo || emprestimo->devolucao_solicitada){
+        return false;
+    }
+    emprestimo->devolucao_solicitada = true;
+    gerar_data_hoje(*emprestimo);
+    return true;
+
+}
+
+void Gerenciador_Emprestimo::limpar_dados_emprestimos(){
+    emprestimos.clear();
+    reservas.clear();
+    id_atual = 1;
 }
