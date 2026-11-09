@@ -68,8 +68,8 @@ int main()
         DrawGrid2D(50); 
 
         switch(telaAtual){
-            case  TelaLogin:
-                TelaLogin::drawLogin(&telaAtual); {                                                          
+            case  TelaLogin: {
+                TelaLogin::drawLogin(&telaAtual);                                                           
                 break;
             }
             case TelaUsuario: {//PRIORIDADE

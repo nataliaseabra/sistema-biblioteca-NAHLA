@@ -56,7 +56,6 @@ void TelaMeuPerfil::drawTelaMeuPerfil(Telas* telaAtual, Usuario* usuario_logado)
         }
     }
 
- 
     // Botão Sair (Voltar para o Login)
     
     if (GuiButton((Rectangle){100, 480, 250, 40}, "Sair (Voltar para o Login)")) {
