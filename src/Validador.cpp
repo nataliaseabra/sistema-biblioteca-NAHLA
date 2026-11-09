@@ -79,16 +79,18 @@ bool Validador::validar_dados(Livro& livro, double preco_unitario, int quantidad
         return false; //se o livro for falso, n sei se isso realmente precisa, pq p criar o livro la ja vou chamar o conferir 
         //dados livro antes msm
     }
-    else if(quantidade <= 0){ //tem q pedir no minimo um livro ne ;-;
+    else if(quantidade <= 0){ //
         return false;
     }
     // else if(idpedido < 0){ //@qnd chamar tem q passar pedidos_realizados.size(), n deixar p usuario pq vai errar
     //     return false;
     // }
-    else if(quantidade > 0 && preco_unitario > 0){
-        livro.set_preco_unitario(preco_unitario); //vai alterar o preco unitario do livro
+    else if(preco_unitario < 0){
+        return false;
     }
-    return true; //ai chama p poder criar pedido dps ;)
+
+    livro.set_preco_unitario(preco_unitario); //vai alterar o preco unitario do livro
+    return true;
 }
 
 bool Validador::is_id_pedido_valido(int id_pedido, const std::vector <SolicitacaoCompra>& pedidos_funcionario){

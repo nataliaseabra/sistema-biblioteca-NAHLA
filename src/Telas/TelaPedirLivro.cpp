@@ -32,9 +32,10 @@ std::string TelaPedirLivro::mensagem_erro = "";
 bool TelaPedirLivro::exibir_mensagem_erro = false;
 bool TelaPedirLivro::mostrar_caixinha_confirmacao = false; //mudar aq!
 bool TelaPedirLivro::confirmou = false;
-int TelaPedirLivro::quantidade_livro_pedido_no_acervo = 0;
 double TelaPedirLivro::tempo_inicial = 0.0;
-bool TelaPedirLivro::pedido_realizado = false;
+int TelaPedirLivro::quantidade_livro_pedido_no_acervo = 0;
+bool TelaPedirLivro::pedido_realizado = true;
+
 
 // std::string titulo, std::string autor, std::string pais, std::string editora,
 //      std::string ano_inf, std::string CDD, std::string ISBN, std::string quantidade_pedida_inf, std::string preco_inf
@@ -48,7 +49,7 @@ void TelaPedirLivro::temporizadorMensagens(float tempo_inicial, float tempo_exib
 }
 
 void TelaPedirLivro::tentarSalvarPedido(Funcionario_Premium* funcionario_logado){
-     size_t parou1 = 0;
+        size_t parou1 = 0;
         preco = std::stod(preco_digitado, &parou1);
 
         size_t parou2 = 0;
@@ -69,7 +70,7 @@ void TelaPedirLivro::tentarSalvarPedido(Funcionario_Premium* funcionario_logado)
         Livro livro_pedido(titulo_digitado, autor_digitado, pais_digitado, editora_digitada, ano, CDD_digitado, ISBN_digitado, 0);
         Acervo_Livro acervo;
         const Livro* livro_existe = acervo.BuscarLivro(livro_pedido.get_ISBN());
-        if(livro_existe != nullptr && !confirmou){ //ja tem desse livro no acervo
+        if(livro_existe != nullptr && livro_existe != 0 && !confirmou){ //ja tem desse livro no acervo
             quantidade_livro_pedido_no_acervo = livro_existe->get_quantidade_exemplares_total(); //acho q acervo ja remove livro se exemplares chegar em 0
             mostrar_caixinha_confirmacao = true;
             return; //p n continuar se tiver e mostrar a caixinha
@@ -152,8 +153,6 @@ void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* f
         editando_ano = !editando_ano;
     }
 
-    
-
     if(GuiButton((Rectangle){ajustarx(-600), 760, 200, 40}, "Solicitar compra")){
         if(!Validador::validar_dados(titulo_digitado, autor_digitado, pais_digitado, editora_digitada, ano, CDD_digitado, 
         ISBN_digitado, 0)){
@@ -192,7 +191,7 @@ void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* f
                 *telaAtual = TelaBibliotecario;
             }
         }
-        *telaAtual = TelaBibliotecario;
+        // *telaAtual = TelaBibliotecario;
     }
 
     if(mostrar_caixinha_confirmacao){ //mostrar uma mini janelinha ;)
@@ -211,6 +210,7 @@ void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* f
         //GuiButton((Rectangle){ajustarx(-600), 760, 200, 40}, "Solicitar compra"
         if(GuiButton((Rectangle){750, 650, 100, 40}, "Sim")){
             confirmou = true; //ativa p n chamar dnv caixinha
+            mostrar_caixinha_confirmacao = false;
             tentarSalvarPedido(funcionario_logado);
             confirmou = false; //desativa tbm
         }
@@ -221,7 +221,6 @@ void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* f
     }
 
     if(exibir_mensagem_erro){
-        //desenhar a msg de erro em um modal? ou so na tela cru msm
         if(mensagem_erro == "Pedido realizado com sucesso!"){
             DrawText(mensagem_erro.c_str(), ajustarx(MeasureText(mensagem_erro.c_str(), 25)), 810, 25, DARKGREEN);
         }

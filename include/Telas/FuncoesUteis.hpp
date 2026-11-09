@@ -24,7 +24,8 @@ enum SecaoTelaInicial {
     MeusEmprestimos,
     MeusPedidos, 
     PedirLivro,
-    GerenciarEmprestimos
+    GerenciarEmprestimos,
+    GerenciarBiblioteca
 };
 extern int opcaodropdown;
 extern bool editandodropdown;

@@ -1,6 +1,7 @@
 #include "Conexao_bd.hpp"
 #include "Conversor_Data.hpp"
 #include "Acervo_Livro.hpp"
+#include <memory>
 Banco_de_dados Conexao_bd::NAHLAbd;
 void Conexao_bd::inicializarBanco(){
 
@@ -654,7 +655,7 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioUFMG(const std::string logi
         "FROM usuariosUFMG "
         "WHERE login = ?";
 
-     int resultado = sqlite3_prepare_v2(
+    int resultado = sqlite3_prepare_v2(
         NAHLAbd.getConexao(),
         sql,
         -1,
@@ -691,7 +692,15 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioUFMG(const std::string logi
     std::string nomeencontrado = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2)); 
 
     std::unique_ptr<Usuario> usuarioencontrado(new Usuario(idencontrado,loginencontrado,loginencontrado,nomeencontrado));
-    
+    if(idencontrado == 10 || idencontrado == 11 || idencontrado == 14){
+        usuarioencontrado = std::unique_ptr<Usuario>(new Usuario(idencontrado, loginencontrado, loginencontrado, nomeencontrado));
+    }
+    else if(idencontrado == 12){
+        usuarioencontrado = std::unique_ptr<Usuario>(new Professor(idencontrado, loginencontrado, loginencontrado, nomeencontrado));
+    }
+    else if(idencontrado == 13){
+        usuarioencontrado = std::unique_ptr<Usuario>(new Bibliotecario(idencontrado, loginencontrado, loginencontrado, nomeencontrado));
+    }
     sqlite3_finalize(stmt);
     NAHLAbd.fechar();
     return usuarioencontrado;
@@ -703,7 +712,6 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioUFMG(const std::string logi
     NAHLAbd.fechar();
     return nullptr;
     }
-    
 }
 
 
@@ -758,7 +766,17 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioNAHLA(const std::string log
            data_penalizacao_fim_existente = Conversor_Data::converterStringParaData(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5)));
         }
          bool conta_ativa_existente = sqlite3_column_int(stmt, 6);
-        std::unique_ptr<Usuario> auxexistente(new Usuario(idexistente,loginexistente,senhaexistente,nomeexistente));
+         std::unique_ptr<Usuario> auxexistente;
+        if(idexistente == 10 || idexistente == 11 || idexistente == 14){
+            auxexistente = std::unique_ptr<Usuario>(new Usuario(idexistente, loginexistente, senhaexistente, nomeexistente));
+        }
+        else if(idexistente == 12){
+            auxexistente = std::unique_ptr<Usuario>(new Professor(idexistente, loginexistente, senhaexistente, nomeexistente));
+        }
+        else if(idexistente == 13){
+            auxexistente = std::unique_ptr<Usuario>(new Bibliotecario(idexistente, loginexistente, senhaexistente, nomeexistente));
+        }
+        
         auxexistente->set_penalizado(penalizadoexistente);
         auxexistente->set_data_penalizacao_fim(data_penalizacao_fim_existente);
         auxexistente->set_conta_ativa(conta_ativa_existente);

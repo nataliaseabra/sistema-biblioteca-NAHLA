@@ -24,13 +24,14 @@ struct SolicitacaoCompra{
     std::string motivo_pedido_recusado; ///< Motivo de o pedido ter sido recusado
     std::string motivo_pedido_nao_concluido; ///< Motivo de o pedido nao ter sido concluido
     Funcionario_Premium *dono_pedido = nullptr; ///< Dono do pedido
+    bool ja_catalogado; ///<Para indicar se o pedido já foi catalogado para não acontecer duas vezes
 
 /**
  * @brief Construtor de solicitacao compra
  */
 SolicitacaoCompra(Livro& livro, int quantidade, int idpedido, double preco_unidade): 
 id_pedido(idpedido), livro(livro), quantidade(quantidade), preco_total(quantidade*preco_unidade), 
-    status("Pendente"){};
+    status("Pendente"), ja_catalogado(false){};
 };
 
 
