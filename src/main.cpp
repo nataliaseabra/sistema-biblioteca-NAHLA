@@ -104,7 +104,8 @@ int main()
                 break;
             }
             case TelaMeusPedidos: {
-                TelaMeusPedidos::drawTelaMeusPedidos(&telaAtual);
+                Usuario* usuario = TelaLogin::getUsuarioLogado().get(); //Aline adicionou essa linha
+                TelaMeusPedidos::drawTelaMeusPedidos(&telaAtual,usuario); // adicionei usuario
                 break;
             }
             case TelaGerenciarEmprestimos: {

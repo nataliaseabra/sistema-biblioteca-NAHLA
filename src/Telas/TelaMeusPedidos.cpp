@@ -2,13 +2,15 @@
 #include "raygui.h"
 #include "raylib.h"
 #include "FuncoesUteis.hpp"
+#include "Usuario.hpp"
 #include <string>
 #include <ctime>   // Necessária para pegar a data e hora do sistema
 
-// Variável para controlar qual aba está ativa (0 = Todos, 1 = Pendentes, 2 = Aprovados)
+
+// Variavel para controlar qual aba de filtro esta ativa (0 = Todos, 1 = Pendentes, 2 = Aprovados)
 static int abaSelecionada = 0;
 
-// Função auxiliar para pegar a data atual do computador formatada
+// Funcao auxiliar para pegar a data atual do computador formatada
 std::string obterDataAtualPedidos() {
     std::time_t agora = std::time(nullptr);
     std::tm* tempoLocal = std::localtime(&agora);
@@ -22,110 +24,87 @@ std::string obterDataAtualPedidos() {
     return "Pedido em " + std::to_string(dia) + " " + mesStr + " " + std::to_string(ano);
 }
 
-void TelaMeuPerfil::drawTelaMeuPerfil(Telas* telaAtual, Usuario* usuario_logado) {
-    // Definindo as cores da interface
-
-
-    //  FUNDO DA TELA BRANCO
+void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_logado) {
+    // 1. FUNDO DA TELA BRANCO
     ClearBackground(WHITE);
 
-    // 2. HEADER PADRÃO DO HENRIQUE (Gerencia o dropdown de conta e sair)
+    // 2. HEADER PADRAO DO SISTEMA
     desenharHeader(telaAtual);
 
-    // 3. DESENHA O MENU LATERAL DE ACORDO COM O TIPO DE TELA/PERFIL
-    // (Como a pessoa está na TelaMeusPedidos, exibe o menu correspondente)
-    desenharMenuProfessor(); // Ou desenharMenuUsuario() / desenharMenuBibliotecario() conforme o tipo de usuário
+    // 3. MENU LATERAL
+    DrawRectangle(0, 70, 280, GetScreenHeight() - 70, WHITE);
+    DrawLine(280, 70, 280, GetScreenHeight(), LIGHTGRAY);
 
-    // ÁREA PRINCIPAL: MEUS PEDIDOS (à direita do menu lateral que tem largura 280) ---
-    int posXConteudo = 320; // Posição X ajustada para ficar logo após o menu lateral
+    GuiSetState(STATE_NORMAL);
+    GuiButton((Rectangle){20, 110, 240, 45}, "Inicio");
+    GuiButton((Rectangle){20, 170, 240, 45}, "Acervo");
 
-    // Título Principal 
-    DrawText("Meus pedidos", posXConteudo, 100, 30, BLACK);
-    
-    // Subtítulo (Cinza claro)
-    DrawText("Acompanhe o status das suas solicitações de livros", posXConteudo, 140, 16, corTextoCinza);
+    GuiSetState(STATE_PRESSED);
+    GuiButton((Rectangle){20, 230, 240, 45}, "Pedidos");
+    GuiSetState(STATE_NORMAL);
 
-    // ABAS DE FILTRO (Todos | Pendentes | Aprovados)
-    // Aba Todos 
+    // 4. AREA PRINCIPAL DE CONTEUDO
+    int posXConteudo = 320; 
+
+    DrawText("Meus pedidos", posXConteudo, 100, 28, BLACK);
+    DrawText("Acompanhe o status das suas solicitacoes de livros", posXConteudo, 140, 14, GRAY);
+
+    // ABAS DE FILTRO
     if (abaSelecionada == 0) GuiSetState(STATE_PRESSED);
     else GuiSetState(STATE_NORMAL);
 
-    if (GuiButton((Rectangle){(float)posXConteudo, 180, 110, 40}, "Todos")) {
+    if (GuiButton((Rectangle){(float)posXConteudo, 185, 90, 35}, "Todos")) {
         abaSelecionada = 0; 
     }
 
-    // Aba Pendentes
     if (abaSelecionada == 1) GuiSetState(STATE_PRESSED);
     else GuiSetState(STATE_NORMAL);
     
-    if (GuiButton((Rectangle){(float)posXConteudo + 120, 180, 110, 40}, "Pendentes")) {
+    if (GuiButton((Rectangle){(float)posXConteudo + 105, 185, 90, 35}, "Pendentes")) {
         abaSelecionada = 1;
     }
 
-    // Aba Aprovados
     if (abaSelecionada == 2) GuiSetState(STATE_PRESSED);
     else GuiSetState(STATE_NORMAL);
     
-    if (GuiButton((Rectangle){(float)posXConteudo + 240, 180, 110, 40}, "Aprovados")) {
+    if (GuiButton((Rectangle){(float)posXConteudo + 210, 185, 90, 35}, "Aprovados")) {
         abaSelecionada = 2;
     }
     
-    GuiSetState(STATE_NORMAL); // Restaura o estado normal dos botões
+    GuiSetState(STATE_NORMAL);
 
-
-    // 4. EXIBIÇÃO DOS CONTEÚDOS BASEADA NA ABA SELECIONADA
+    // 5. CONTEUDO DINAMICO
     if (abaSelecionada == 0) {
-        int posYCard = 240;
+        int posYCard = 245;
         int larguraCard = 550;
-        int alturaCard = 90;
+        int alturaCard = 85;
 
-        // PEGANDO A DATA ATUAL DINAMICAMENTE
         std::string dataHoje = obterDataAtualPedidos();
 
-        // LIVRO 1
-        DrawRectangleRounded((Rectangle){(float)posXConteudo, (float)posYCard, (float)larguraCard, (float)alturaCard}, 0.1f, 4, corCardFundo);
-        DrawRectangleRoundedLines((Rectangle){(float)posXConteudo, (float)posYCard, (float)larguraCard, (float)alturaCard}, 0.1f, 4, corCardBorda);
-        
-        DrawRectangle(posXConteudo + 15, posYCard + 12, 45, 65, LIGHTGRAY);
+        // CARD 1
+        DrawRectangle(posXConteudo, posYCard, 550, 85, LIGHTGRAY);
         DrawText("1. Dom Casmurro", posXConteudo + 75, posYCard + 12, 16, BLACK);
-        DrawText("Machado de Assis", posXConteudo + 75, posYCard + 34, 14, corTextoCinza);
-        DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 56, 12, DARKGRAY);
-        
-        DrawRectangleRounded((Rectangle){(float)(posXConteudo + 430), (float)(posYCard + 52), 95, 24}, 0.5f, 4, corAmareloPendente);
-        DrawText("Pendente", posXConteudo + 450, posYCard + 57, 10, BLACK);
+        DrawText("Machado de Assis", posXConteudo + 75, posYCard + 32, 14, GRAY);
+        DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 54, 12, DARKGRAY);
 
-
-        //LIVRO 2 
-        posYCard += 105;
-        DrawRectangleRounded((Rectangle){(float)posXConteudo, (float)posYCard, (float)larguraCard, (float)alturaCard}, 0.1f, 4, corCardFundo);
-        DrawRectangleRoundedLines((Rectangle){(float)posXConteudo, (float)posYCard, (float)larguraCard, (float)alturaCard}, 0.1f, 4, corCardBorda);
-        
-        DrawRectangle(posXConteudo + 15, posYCard + 12, 45, 65, LIGHTGRAY);
+        // Card 2
+        posYCard += 95;
+        DrawRectangle(posXConteudo, posYCard, 550, 85, LIGHTGRAY);
         DrawText("2. Sapiens", posXConteudo + 75, posYCard + 12, 16, BLACK);
-        DrawText("Yuval Noah Harari", posXConteudo + 75, posYCard + 34, 14, corTextoCinza);
-        DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 56, 12, DARKGRAY);
-        
-        DrawRectangleRounded((Rectangle){(float)(posXConteudo + 370), (float)(posYCard + 52), 155, 24}, 0.5f, 4, corAzulRetirada);
-        DrawText("Disponível para retirada", posXConteudo + 382, posYCard + 57, 10, WHITE);
+        DrawText("Yuval Noah Harari", posXConteudo + 75, posYCard + 32, 14, GRAY);
+        DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 54, 12, DARKGRAY);
 
-
-        //LIVRO 3
-        posYCard += 105;
-        DrawRectangleRounded((Rectangle){(float)posXConteudo, (float)posYCard, (float)larguraCard, (float)alturaCard}, 0.1f, 4, corCardFundo);
-        DrawRectangleRoundedLines((Rectangle){(float)posXConteudo, (float)posYCard, (float)larguraCard, (float)alturaCard}, 0.1f, 4, corCardBorda);
-        
-        DrawRectangle(posXConteudo + 15, posYCard + 12, 45, 65, LIGHTGRAY);
-        DrawText("3. O Sol é Para Todos", posXConteudo + 75, posYCard + 12, 16, BLACK);
-        DrawText("Harper Lee", posXConteudo + 75, posYCard + 34, 14, corTextoCinza);
-        DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 56, 12, DARKGRAY);
-        
-        DrawRectangleRounded((Rectangle){(float)(posXConteudo + 430), (float)(posYCard + 52), 95, 24}, 0.5f, 4, corVerdeConcluido);
-        DrawText("Concluído", posXConteudo + 452, posYCard + 57, 10, WHITE);
+        // Card 3
+        posYCard += 95;
+        DrawRectangle(posXConteudo, posYCard, 550, 85, LIGHTGRAY);
+        DrawText("3. O Sol e Para Todos", posXConteudo + 75, posYCard + 12, 16, BLACK);
+        DrawText("Harper Lee", posXConteudo + 75, posYCard + 32, 14, GRAY);
+        DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 54, 12, DARKGRAY);
     }
     else if (abaSelecionada == 1) {
-        DrawText("Nenhum pedido pendente no momento.", posXConteudo, 240, 16, corTextoCinza);
+        DrawText("Nenhum pedido pendente no momento.", posXConteudo, 250, 16, GRAY);
     }
     else if (abaSelecionada == 2) {
-        DrawText("Nenhum pedido aprovado no momento.", posXConteudo, 240, 16, corTextoCinza);
+        DrawText("Nenhum pedido aprovado no momento.", posXConteudo, 250, 16, GRAY);
     }
 }
