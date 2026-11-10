@@ -221,7 +221,7 @@ void TelaMeusEmprestimos::drawTelaConfirmacao(){
     }
 }
 void TelaMeusEmprestimos::drawTelaMeusEmprestimos(Telas* telaAtual, Usuario* usuario_logado){
-    DrawText("MEUS EMPRESTIMOS", coluna_titulo, 125, 30, DARKBLUE);
+    DrawText("MEUS EMPRÉSTIMOS", ajustarConteudoX(MeasureText("MEUS EMPRÉSTIMOS", 30)), 125, 30, DARKBLUE);
 
     if(usuario_logado == nullptr){
         DrawText("Nenhum usuario logado.", coluna_titulo, 180, 20, MAROON);

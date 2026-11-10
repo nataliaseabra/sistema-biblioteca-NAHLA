@@ -163,6 +163,10 @@ void desenharMenuBibliotecario(){
      case 2:
           secaoAtual = SecaoTelaInicial::MeusEmprestimos;
           break;
+
+     case 3:
+          secaoAtual = SecaoTelaInicial::GerenciarEmprestimos;
+          break;
           
      default:
           break;
