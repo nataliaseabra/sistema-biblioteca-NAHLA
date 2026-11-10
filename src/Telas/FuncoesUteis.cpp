@@ -6,6 +6,7 @@ bool editandodropdown = false;
 bool dropdownaberto = false;
 bool exibirconfirmacao = false;
 int opcaoMenu = 0;
+bool abriroutratela = false;
 SecaoTelaInicial secaoAtual = SecaoTelaInicial::Inicio;
 float ajustarx(int x){
      return (GetScreenWidth() - x)/2;
@@ -26,7 +27,11 @@ float ajustarxModal(int posxModal, int largura_modal, int largura_elemento){ //s
 }
 
 void desenharHeader(Telas* telaAtual){
-
+      if(TelaUsuario::getabrirOutraTela() || exibirconfirmacao){
+          GuiDisable();
+     }else{
+          GuiEnable();
+     }
     const int alturaHeader = 70;
     const int margem = 25;
      DrawRectangle(
@@ -49,8 +54,10 @@ void desenharHeader(Telas* telaAtual){
     &opcaodropdown,
     dropdownaberto)){
         if(dropdownaberto){
-            if(opcaodropdown == 1)
+            if(opcaodropdown == 1){
+                opcaoMenu = -1;
                 *telaAtual = TelaMeuPerfil;
+            }
             else if(opcaodropdown == 2 ) {
                 exibirconfirmacao = true;
             }
@@ -59,9 +66,9 @@ void desenharHeader(Telas* telaAtual){
         dropdownaberto = !dropdownaberto;
     }
     if(exibirconfirmacao){
+     GuiEnable();
          int botaoSelecionado = -1;
-        GuiMessageBox({250, 180, 300, 160},"Confirmar saida","Deseja realmente sair?","Sim;Nao",&botaoSelecionado);
-        
+        GuiMessageBox({ajustarConteudoX(250), 180, 300, 160},"Confirmar saida","Deseja realmente sair?","Sim;Nao",&botaoSelecionado);
     if (botaoSelecionado == 1) {
         opcaodropdown = 0;
         secaoAtual = TeladeFora;
@@ -78,7 +85,12 @@ void desenharHeader(Telas* telaAtual){
 
 
 void desenharMenuUsuario(Telas* telaAtual, Acervo_Livro acervoLivro){
-      // Fundo do menu
+     if(TelaUsuario::getabrirOutraTela() || exibirconfirmacao){
+          GuiDisable();
+     }else{
+          GuiEnable();
+     }
+     // Fundo do menu
     DrawRectangle(0, 70, 280, GetScreenHeight() - 70, WHITE);
 
     // Linha que separa o menu do resto da tela
@@ -118,7 +130,11 @@ void desenharMenuUsuario(Telas* telaAtual, Acervo_Livro acervoLivro){
 }
 
 void desenharMenuProfessor(Telas* telaAtual, Acervo_Livro acervoLivro){
-   
+    if(TelaUsuario::getabrirOutraTela() || exibirconfirmacao){
+          GuiDisable();
+     }else{
+          GuiEnable();
+     }
     // Fundo do menu
     DrawRectangle(0, 70, 280, GetScreenHeight() - 70, WHITE);
 
@@ -168,6 +184,11 @@ void desenharMenuProfessor(Telas* telaAtual, Acervo_Livro acervoLivro){
 }
 
 void desenharMenuBibliotecario(Telas* telaAtual, Acervo_Livro acervoLivro){
+      if(TelaUsuario::getabrirOutraTela() || exibirconfirmacao){
+          GuiDisable();
+     }else{
+          GuiEnable();
+     }
    // Fundo do menu
     DrawRectangle(0, 70, 280, GetScreenHeight() - 70, WHITE);
 

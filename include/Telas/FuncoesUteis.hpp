@@ -27,6 +27,7 @@ enum SecaoTelaInicial {
     PedirLivro,
     GerenciarEmprestimos,
     GerenciarBiblioteca,
+    MeuPerfil,
     TeladeFora
 };
 extern int opcaodropdown;
@@ -34,6 +35,7 @@ extern bool editandodropdown;
 extern bool dropdownaberto;
 extern bool exibirconfirmacao;
 extern int opcaoMenu;
+extern bool abriroutratela;
 extern SecaoTelaInicial secaoAtual;
 void desenharHeader(Telas* telaAtual);
 void desenharMenuUsuario(Telas* telaAtual, Acervo_Livro acervoLivro);

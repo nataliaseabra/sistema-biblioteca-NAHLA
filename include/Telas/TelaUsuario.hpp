@@ -26,13 +26,20 @@ class TelaUsuario{
         static bool buscafoieditada;
         static std::vector<const Livro*> livrosExibidos;
         static std::vector<Texture2D> capasExibidas; 
+        static bool abrirOutraTela;
+        static const Livro* livroselecionado;
+        static Texture2D capa;
+        static Texture2D capaselecionada;
+        static bool exibircapaselecionada;
 
         public:
+        static bool getabrirOutraTela();
         static void drawTelaUsuario(Telas* telaAtual, Acervo_Livro& acervoLivro);
 
         static void desenharInicio(Telas* telaAtual);
         static void desenharAcervo(Telas* telaAtual, Acervo_Livro& acervoLivro);
         static void desenharConteudoUsuario(Telas* telaAtual, Acervo_Livro acervoLivro);
         static bool validarISBN();
+        static void exibirLivroSelecionado(const Livro* livroselecionado);
 };
 #endif

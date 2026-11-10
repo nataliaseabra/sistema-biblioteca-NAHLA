@@ -116,7 +116,6 @@ int main()
             }
             case TelaMeuPerfil:{ ///PRIORIDADE 2
                  GuiUnlock();
-                secaoAtual = SecaoTelaInicial::TeladeFora;
                 TelaMeuPerfil::drawTelaMeuPerfil(&telaAtual, &(*(TelaLogin::getUsuarioLogado())));
                   ClearBackground(RAYWHITE);
                 break;
@@ -126,12 +125,6 @@ int main()
                 Usuario* usuario = TelaLogin::getUsuarioLogado().get();
                 TelaMeusEmprestimos::drawTelaMeusEmprestimos(&telaAtual, usuario);
                  ClearBackground(RAYWHITE);
-                break;
-            }
-            case TelaLivroEspecifico: {
-                 GuiUnlock();
-                secaoAtual = SecaoTelaInicial::TeladeFora;
-                TelaLivroEspecifico::drawTelaLivroEspecifico(&telaAtual);
                 break;
             }
             case TelaPedirLivro: {

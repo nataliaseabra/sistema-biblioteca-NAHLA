@@ -9,6 +9,7 @@
 #include "TelaMeusPedidos.hpp"
 #include "TelaGerenciarEmprestimos.hpp"
 #include "Validador.hpp"
+#include "TelaLivroEspecifico.hpp"
 bool TelaUsuario::exibir = true;
 char TelaUsuario::textoBusca[128] = "";
 bool TelaUsuario::editandoBusca = false;
@@ -16,8 +17,11 @@ bool TelaUsuario::editandoBusca = false;
 char TelaUsuario::ISBNdigitado[14] = "";
 int TelaUsuario::contlivros = 0;
 int TelaUsuario::i= 0;
- bool TelaUsuario::carregafor = true;
+bool TelaUsuario::carregafor = true;
 bool TelaUsuario::buscafoieditada = false;
+bool TelaUsuario::abrirOutraTela = false;
+bool TelaUsuario::exibircapaselecionada;
+Texture2D TelaUsuario::capaselecionada;
 bool TelaUsuario::validarISBN(){
     if (ISBNdigitado[0] == '\0')
         return false;
@@ -33,35 +37,147 @@ bool TelaUsuario::validarISBN(){
     return true;  
 }
 
-void TelaUsuario::desenharInicio(Telas* telaAtual){
+void TelaUsuario::desenharInicio(Telas* telaAtual) {
+
+    int largura = GetScreenWidth() - 280;
+    int x = 280 + 50;
+    int y = 110;
+
+    DrawRectangleRounded(
+        {(float)x, (float)y,
+         (float)(largura - 100), 150},
+        0.08f, 12,  {231, 245, 255, 255}
+    );
+
     DrawText(
         "Bem-vindo a NAHLA!",
-        ajustarConteudoX(230), 110,
-        28,
-        DARKBLUE
+        x + 30, y + 25, 30, {35, 110, 190, 255}
     );
 
-     DrawText(
-        "Seu espaço para explorar a biblioteca.",
-        ajustarConteudoX(230) + 25, 140,
-        10,
-        DARKGRAY
+    DrawText(
+        "Sua biblioteca, seu conhecimento.",
+        x + 30, y + 70, 18, {110, 120, 135, 255}
     );
 
-     DrawText("Acesso rapido", ajustarConteudoX(230), 180, 22, BLACK);
+    DrawText(
+        "Explore livros e gerencie seus emprestimos.",
+        x + 30, y + 100, 15, DARKGRAY
+    );
 
-    
-     if (GuiButton({ajustarConteudoX(230), 230, 250, 50}, "Buscar livros")) {
+    int yCards = y + 200;
+
+    DrawText(
+        "Acesso rapido",
+        x, yCards, 24, DARKBLUE
+    );
+
+    DrawText(
+        "O que voce deseja fazer hoje?",
+        x, yCards + 35, 15, {110, 120, 135, 255}
+    );
+
+    int larguraCard = (largura - 140) / 3;
+    int alturaCard = 180;
+
+    int cardY = yCards + 80;
+
+    // ===========================
+    // CARD 1 - ACERVO
+    // ===========================
+
+    DrawRectangleRounded(
+        {(float)x, (float)cardY,
+         (float)larguraCard, (float)alturaCard},
+        0.08f, 10, WHITE
+    );
+
+    DrawRectangleRoundedLines(
+    {(float)x, (float)cardY,
+     (float)larguraCard, (float)alturaCard},
+    0.08f, 10, 1.0f, LIGHTGRAY
+);
+
+    DrawText(
+        "Explorar acervo",
+        x + 20, cardY + 25, 20, DARKBLUE
+    );
+
+    DrawText(
+        "Encontre sua proxima leitura.",
+        x + 20, cardY + 65, 14, {110, 120, 135, 255}
+    );
+
+    if (GuiButton(
+        {(float)(x + 20), (float)(cardY + 115),
+         (float)(larguraCard - 40), 40},
+        GuiIconText(ICON_FILE_OPEN, "Ver livros")
+    )) {
         secaoAtual = SecaoTelaInicial::Acervo;
         opcaoMenu = 1;
+        *telaAtual = ::TelaUsuario;
     }
-    
-    if (GuiButton({ajustarConteudoX(230), 290, 250, 50}, "Meus emprestimos")) {
-        secaoAtual = MeusEmprestimos;
+
+    // ===========================
+    // CARD 2 - EMPRESTIMOS
+    // ===========================
+
+    int x2 = x + larguraCard + 20;
+
+    DrawRectangleRounded(
+        {(float)x2, (float)cardY,
+         (float)larguraCard, (float)alturaCard},
+        0.08f, 10, WHITE
+    );
+
+   DrawRectangleRoundedLines(
+    {(float)x, (float)cardY,
+     (float)larguraCard, (float)alturaCard},
+    0.08f, 10, 1.0f, LIGHTGRAY
+);
+
+    DrawText(
+        "Meus emprestimos",
+        x2 + 20, cardY + 25, 20, DARKBLUE
+    );
+
+    DrawText(
+        "Acompanhe seus livros.",
+        x2 + 20, cardY + 65, 14, {110, 120, 135, 255}
+    );
+
+    if (GuiButton(
+        {(float)(x2 + 20), (float)(cardY + 115),
+         (float)(larguraCard - 40), 40},
+        GuiIconText(ICON_NOTEBOOK, "Visualizar")
+    )) {
+        secaoAtual = SecaoTelaInicial::MeusEmprestimos;
+        opcaoMenu = 2;
         *telaAtual = TelaMeusEmprestimos;
-        
-        
     }
+
+
+
+    // ===========================
+    // RODAPE INFORMATIVO
+    // ===========================
+
+    int yInfo = cardY + alturaCard + 45;
+
+    DrawRectangleRounded(
+        {(float)x, (float)yInfo,
+         (float)(largura - 100), 85},
+        0.08f, 10,  {231, 245, 255, 255}
+    );
+
+    DrawText(
+        "NAHLA - Sistema de Biblioteca",
+        x + 25, yInfo + 18, 19, {35, 110, 190, 255}
+    );
+
+    DrawText(
+        "Organizando conhecimento e conectando leitores.",
+        x + 25, yInfo + 50, 14, {110, 120, 135, 255}
+    );
 }
 bool TelaUsuario::ISBNIncorreto = false;
 bool TelaUsuario::MensagemISBNincorreto = false;
@@ -69,9 +185,17 @@ double TelaUsuario::tempoInicial = 0.0;
 std::string TelaUsuario::IsbnPesquisado = "";
 std::vector<const Livro*> TelaUsuario::livrosExibidos;
 std::vector<Texture2D> TelaUsuario::capasExibidas;
+const Livro* TelaUsuario::livroselecionado = nullptr;
+Texture2D TelaUsuario::capa;
 
 
 void TelaUsuario::desenharAcervo(Telas* telaAtual,Acervo_Livro& acervoLivro ){
+if(abrirOutraTela){
+    GuiDisable();
+}else{
+    GuiEnable();
+}
+
 
      DrawText(
         "Acervo de livros",
@@ -81,7 +205,7 @@ void TelaUsuario::desenharAcervo(Telas* telaAtual,Acervo_Livro& acervoLivro ){
     );
 
      DrawText(
-        "Encontre o livro que voce procura, basta digitar o ISBN!",
+        "Encontre o livro que você deseja buscando pelo ISBN:",
         350, 150,
         20,
         DARKGRAY );
@@ -101,8 +225,9 @@ void TelaUsuario::desenharAcervo(Telas* telaAtual,Acervo_Livro& acervoLivro ){
     int x = 400;
     int y = 450;
 
-    if(GuiButton((Rectangle){ajustarx(300), 350, 300,50}, "Pesquisar")){
+    if(GuiButton((Rectangle){350, 250, 300,50}, "Pesquisar")){
           IsbnPesquisado = ISBNdigitado;
+          exibircapaselecionada = true;
         if(acervoLivro.BuscarLivro(IsbnPesquisado) == nullptr){
                ISBNIncorreto = true;
                tempoInicial = GetTime();
@@ -125,25 +250,35 @@ void TelaUsuario::desenharAcervo(Telas* telaAtual,Acervo_Livro& acervoLivro ){
         20,
         BLACK
     );
-    
+        
         if(livro.get_capa().empty()){
 
             DrawRectangle(x, y, 90, 135, LIGHTGRAY);
             DrawText("Sem capa", x + 10, y + 90, 12, DARKGRAY);
         }else {
-        Texture2D capa = LoadTexture(livro.get_capa().c_str());
+            
+            if(exibircapaselecionada){
+            capa = LoadTexture(livro.get_capa().c_str());
+            exibircapaselecionada = !exibircapaselecionada;
+            }
+    
+    
 
         if (capa.id != 0) {
+            
             DrawTexturePro(
                 capa,
                 {0, 0, (float)capa.width, (float)capa.height},
                 {(float)x, (float)y + 50, 300, 450},
                 {0, 0}, 0, WHITE
             );
+            if (!abrirOutraTela && CheckCollisionPointRec(GetMousePosition(),{(float)x, 500, 300, 450}  ) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+                abrirOutraTela = true;
+                livroselecionado = &livro;
 
-            
+                exibirLivroSelecionado(livroselecionado);
+            }
 
-        
         }
         else {
              DrawText("Falha ao carregar", x, y + 90, 12, RED);
@@ -161,6 +296,7 @@ if(buscafoieditada){
     (ISBNdigitado[0] == '\0')?carregafor = true : carregafor = false;
     buscafoieditada = !buscafoieditada;
 }
+
 if(carregafor){
 livrosExibidos.clear();
 capasExibidas.clear();
@@ -206,11 +342,14 @@ if(livro->get_capa().empty()){
                 {(float)x, (float)y + 50,300, 450},
                 {0, 0}, 0, WHITE);
 
-                if (CheckCollisionPointRec(GetMousePosition(),{(float)x, 500, 300, 450}  ) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                if (!abrirOutraTela && CheckCollisionPointRec(GetMousePosition(),{(float)x, 500, 300, 450}  ) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                    abrirOutraTela = true;
                     IsbnPesquisado = livro->get_ISBN();
-                    *telaAtual = TelaLivroEspecifico;
+                    livroselecionado = &(*livro);
+                    exibircapaselecionada =true;
+                    
                     TraceLog(LOG_INFO, "Livro clicado: %s", livro->get_titulo().c_str());
-}
+                }
 
 
         }else{ 
@@ -219,6 +358,7 @@ if(livro->get_capa().empty()){
         }
    
     }
+
     DrawText(
         livro->get_titulo().c_str(),
         x, y,
@@ -231,9 +371,12 @@ if(livro->get_capa().empty()){
     }
      x += 350;
      capa++;
+     exibirLivroSelecionado(livroselecionado);
 }
+
 }
-   
+ 
+ 
 if(ISBNIncorreto){
     MensagemISBNincorreto = true;
      if (GetTime() - tempoInicial >= 3.0) {
@@ -241,9 +384,13 @@ if(ISBNIncorreto){
                 MensagemISBNincorreto = false;
             }
         if (MensagemISBNincorreto) {
-                DrawText("ISBN incorreto!",800, 250, 16, RED);
+                DrawText("ISBN incorreto!",1000, 150, 25, RED);
             }
 }
+}
+
+bool TelaUsuario::getabrirOutraTela(){
+    return abrirOutraTela; 
 }
 // void TelaUsuario::desenharConteudoUsuario(Telas* telaAtual, Acervo_Livro acervoLivro){
 //     switch (secaoAtual)
@@ -272,9 +419,56 @@ if(ISBNIncorreto){
 //     exibir = false;
 //     }
 // }
+
+void TelaUsuario::exibirLivroSelecionado(const Livro* livroselecionado){
+    int x = ajustarx(700);
+    int y = ajustary(500);
+
+    if(abrirOutraTela && livroselecionado != nullptr){
+        GuiEnable();
+
+        DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.5f));
+
+        GuiPanel(
+            {(float)x, (float)y, 700, 500},
+            "Detalhes do livro"
+        );
+
+        DrawText(
+            livroselecionado->get_titulo().c_str(),
+            x + 270, y + 85, 24, BLACK
+        );
+
+        if(exibircapaselecionada){
+            capaselecionada = LoadTexture(livroselecionado->get_capa().c_str());
+            exibircapaselecionada = !exibircapaselecionada;
+        }
+
+        if (capaselecionada.id != 0) {
+            DrawTexturePro(
+                capaselecionada,
+                {0, 0, (float)capaselecionada.width, (float)capaselecionada.height},
+                {(float)(x + 35), (float)(y + 75), 200, 300},
+                {0, 0}, 0, WHITE
+            );
+        }
+        else {
+            DrawText("Falha ao carregar", x + 65, y + 200, 12, RED);
+        }
+
+        GuiButton(
+            {(float)(x + 270), (float)(y + 315), 380, 50},
+            "Reservar livro"
+        );
+
+        if (GuiButton(
+            {(float)(x + 660), (float)(y + 5), 30, 30},
+            GuiIconText(ICON_CROSS_SMALL, "")
+        )) {
+            abrirOutraTela = false;
+        }
+    }
+}
 void TelaUsuario::drawTelaUsuario(Telas* telaAtual, Acervo_Livro& acervoLivro){
 
 }
-
-
-
