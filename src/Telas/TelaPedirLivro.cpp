@@ -154,30 +154,34 @@ void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* f
     }
 
     if(GuiButton((Rectangle){ajustarx(-600), 760, 200, 40}, "Solicitar compra")){
-        if(!Validador::validar_dados(titulo_digitado, autor_digitado, pais_digitado, editora_digitada, ano, CDD_digitado, 
+        if(!Validador::is_inteiro(ano_digitado)){
+            mensagem_erro = "Ano deve ser um número inteiro";
+            tempo_inicial = GetTime();
+            exibir_mensagem_erro = true;
+        }
+        else if(!Validador::validar_dados(titulo_digitado, autor_digitado, pais_digitado, editora_digitada, ano, CDD_digitado, 
         ISBN_digitado, 0)){
             mensagem_erro = "Dados inseridos inválidos. Confira se todos os campos foram preenchidos";
             tempo_inicial = GetTime();
             exibir_mensagem_erro = true;        
-        }
-        else if(!Validador::is_inteiro(ano_digitado)){
-            mensagem_erro = "Ano deve ser um número inteiro";
-            tempo_inicial = GetTime();
-            exibir_mensagem_erro = true;
         }
         else if(!Validador::is_inteiro(quantidade_digitada)){
             mensagem_erro = "A quantidade digitada deve ser um numero inteiro";
             tempo_inicial = GetTime();
             exibir_mensagem_erro = true;
         }
-        else if(!Validador::is_double(preco_digitado)){
-            mensagem_erro = "O preço deve ser um número real";
-            tempo_inicial = GetTime();
-            exibir_mensagem_erro = true;
-        }
         else{
-            tentarSalvarPedido(funcionario_logado); 
-        }
+            std::string preco_ajustado = Validador::trocar_virgula_pra_ponto(preco_digitado);
+            snprintf(preco_digitado, sizeof(preco_digitado), "%s", preco_ajustado.c_str());
+            if(!Validador::is_double(preco_digitado)){
+                mensagem_erro = "O preço deve ser um número real";
+                tempo_inicial = GetTime();
+                exibir_mensagem_erro = true;
+            }
+            else{
+                tentarSalvarPedido(funcionario_logado); 
+            }
+        } 
     }
     
     GuiSetState(STATE_NORMAL); //p poder clicar no botao de voltar
@@ -238,6 +242,4 @@ void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* f
         DrawText(mensagem_erro.c_str(), ajustarx(MeasureText(mensagem_erro.c_str(), 25)), 810, 25, RED); //p conseguir converter string em algo q raylib consiga ler 
         }
     }
-
-   
 }

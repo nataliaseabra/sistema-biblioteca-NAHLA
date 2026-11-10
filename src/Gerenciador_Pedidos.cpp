@@ -181,3 +181,6 @@ int Gerenciador_Pedidos::get_id_atual(){
     return id_atual;
 }
 
+void Gerenciador_Pedidos::adicionar_pedido_vetor(SolicitacaoCompra& pedido){
+    pedidos_globais.push_back(pedido);
+}

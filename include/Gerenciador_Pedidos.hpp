@@ -117,6 +117,10 @@ class Gerenciador_Pedidos{
          */
         static int get_id_atual();
 
+        /**
+         * @brief Metodo para adicionar um pedido diretamente ao vetor de pedidos globais
+         */
+        static void adicionar_pedido_vetor(SolicitacaoCompra& pedido);
 };
 
 
