@@ -8,7 +8,7 @@
 #include <ctime>   // Necessária para pegar a data e hora do sistema
 
 
-// Variavel para controlar qual aba de filtro esta ativa (0 = Todos, 1 = Pendentes, 2 = Aprovados)
+// Variavel para controlar qual aba de filtro esta ativa (0 = Todos, 1 = Recusado, 2 = Aprovados, 3 = Concluido, 4 = Finalizado)
 static int abaSelecionada = 0;
 
 // Funcao auxiliar para pegar a data atual do computador formatada
@@ -130,7 +130,10 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
     }
     }
 
+
     
+
+
     
     //if (abaSelecionada == 0) {
     //   int posYCard = 245;
