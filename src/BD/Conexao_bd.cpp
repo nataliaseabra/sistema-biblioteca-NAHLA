@@ -557,7 +557,9 @@ void Conexao_bd::atualizarPedido(const SolicitacaoCompra& pedido) {
     NAHLAbd.fechar();
 }
 
-void Conexao_bd::carregarUsuarios(Acervo_Pessoas& acervoPessoas) {
+void Conexao_bd::carregarUsuarios() {
+    Acervo_Pessoas acervoPessoas;
+
     NAHLAbd.abrir();
 
     sqlite3_stmt* stmt = nullptr;
@@ -856,7 +858,7 @@ void Conexao_bd::carregarListaEspera() {
         int id = sqlite3_column_int(stmt, 2);
 
         const Livro* livro = acervoLivro.BuscarLivro(ISBN);
-
+        
         if (livro == nullptr) {
             continue;
         }
@@ -864,6 +866,9 @@ void Conexao_bd::carregarListaEspera() {
         Usuario* usuario = acervoPessoas.buscarUsuario(login, id);
 
         usuario -> inserir_livro(*livro);
+
+        std::shared_ptr<Usuario> usuario_ptr(usuario, [](Usuario*) {});
+        Gerenciador_Emprestimo::adicionar_reservas(usuario_ptr, *livro);
     }
 
     sqlite3_finalize(stmt);
@@ -965,7 +970,7 @@ void Conexao_bd::carregarEmprestimos(){
             continue;
         }
 
-        // Conversão das datas
+        
         Emprestimo* emprestimo = new Emprestimo();
 
         emprestimo->id_emprestimo = id_emprestimo;
@@ -985,13 +990,118 @@ void Conexao_bd::carregarEmprestimos(){
         emprestimo->ativo = ativo;
         emprestimo->livro_danificado = livro_danificado;
 
-        // Inserção na estrutura map geral
+        
         Gerenciador_Emprestimo::adicionar_emprestimos(*emprestimo);
 
-        // Inserção na lista de empréstimos do usuário
+       
         usuario->inserir_historico_emprestimo(*emprestimo);
     }
 
     sqlite3_finalize(stmt);
     NAHLAbd.fechar();
+}
+
+void Conexao_bd::carregarPedidos() {
+
+    Acervo_Livro acervoLivro;
+    Acervo_Pessoas acervoPessoas;
+
+    NAHLAbd.abrir();
+
+    sqlite3_stmt* stmt = nullptr;
+
+    const char* sql =
+        "SELECT pedidos.id_pedido, pedidos.livro_isbn, "
+        "pedidos.quantidade, pedidos.preco_total, "
+        "pedidos.status, pedidos.motivo_pedido_recusado, "
+        "pedidos.motivo_pedido_nao_concluido, "
+        "pedidos.funcionario_login, usuarios.id,"
+        "pedidos.ja_catalogado,"
+        "FROM pedidos "
+        "INNER JOIN usuarios "
+        "ON pedidos.funcionario_login = usuarios.login;";
+
+    sqlite3_prepare_v2(
+        NAHLAbd.getConexao(),
+        sql,
+        -1,
+        &stmt,
+        nullptr
+    );
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+
+        int id_pedido = sqlite3_column_int(stmt, 0);
+
+        std::string ISBN = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
+
+        int quantidade = sqlite3_column_int(stmt, 2);
+
+        double preco_total = sqlite3_column_double(stmt, 3);
+
+        std::string status = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4));
+
+        std::string motivo_recusado;
+        if (sqlite3_column_type(stmt, 5) != SQLITE_NULL) {
+            motivo_recusado = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5));
+        }
+
+        std::string motivo_nao_concluido;
+        if (sqlite3_column_type(stmt, 6) != SQLITE_NULL) {
+            motivo_nao_concluido = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 6));
+        }
+
+        std::string funcionario_login = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 7));
+
+        int id_funcionario = sqlite3_column_int(stmt, 8);
+
+        bool ja_catalogado = sqlite3_column_int(stmt, 9);
+
+        const Livro* livro = acervoLivro.BuscarLivro(ISBN);
+
+        if (livro == nullptr) {
+            continue;
+        }
+
+        Usuario* usuario = acervoPessoas.buscarUsuario(funcionario_login, id_funcionario);
+
+        Professor* professor = dynamic_cast<Professor*>(usuario);
+        Bibliotecario* bibliotecario = dynamic_cast<Bibliotecario*>(usuario);
+
+        SolicitacaoCompra* pedido;
+
+        if (professor != nullptr){
+            pedido->dono_pedido = professor;
+        } else {
+            pedido->dono_pedido = bibliotecario;
+        }
+
+        pedido->id_pedido = id_pedido;
+        pedido->livro = *livro;
+        pedido->motivo_pedido_nao_concluido = motivo_nao_concluido;
+        pedido->motivo_pedido_recusado = motivo_recusado;
+        pedido->preco_total = preco_total;
+        pedido->quantidade = quantidade;
+        pedido->status = status;
+        pedido->ja_catalogado = ja_catalogado;
+
+        Gerenciador_Pedidos::adicionar_pedido_vetor(*pedido);
+
+        if (professor != nullptr){
+            professor->set_pedidos_realizados().push_back(*pedido);
+        } else {
+            bibliotecario->set_pedidos_realizados().push_back(*pedido);
+        }
+    }
+
+    sqlite3_finalize(stmt);
+    NAHLAbd.fechar();
+}
+
+void Conexao_bd::alimentarListas(){
+    carregarUsuarios();
+    carregarLivros();
+    carregarEmprestimos();
+    carregarListaEspera();
+    carregarPedidos();
 }
