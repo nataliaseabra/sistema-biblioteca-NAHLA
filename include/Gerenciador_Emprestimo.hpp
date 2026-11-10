@@ -3,8 +3,8 @@
  * @brief No arquivo Gerenciador_Emprestimo.hpp idealizamos a Classe Gerenciador_Empréstimo 
  * e os métodos relacionados o ato de pegar livros em bibliotecas.
  */
-#ifndef EMPRESTIMO_H
-#define EMPRESTIMO_H
+#ifndef GERENCIADOR_EMPRESTIMO_H
+#define GERENCIADOR_EMPRESTIMO_H
 
 #include <chrono>
 #include <map>
@@ -73,6 +73,12 @@ class Gerenciador_Emprestimo{
      * nem entrar na lista de espera.
      */
     static int pegar_livro_emprestado(std::shared_ptr<Usuario>& usuario, Livro& livro, Acervo_Livro& acervo);
+
+    /**
+     * @brief Insere empréstimos no mapa global de empréstimos.
+     * @param emprestimo O empréstimo a ser adicionado na mapa global.
+     */
+    static void adicionar_emprestimos(Emprestimo& emprestimo);
 
     /**
      * @brief Realiza a busca de empréstimo por meio de seu id.
@@ -209,6 +215,20 @@ class Gerenciador_Emprestimo{
      * devolvido (false).
      */
     static bool solicitar_devolucao(int id_emprestimo);
+
+    /**
+     * @brief Função que retorna os pedidos de devolução que ainda não foram conferidos pelo bibliotecário.
+     * @return A função retorna um vetor com empréstimos ativos e com devolução solicitada.
+     */
+    static std::vector<Emprestimo> devolucoes_pendentes();
+
+    /**
+     * @brief Função utilizada pelo bibliotecário para recusar a devolução de um empréstimo, 
+     * que continua ativo e cujo pedido de devolução é cancelado.
+     * @param id_emprestimo ID do empréstimo cuja devolução foi solicitada pelo usuário.
+     * @return Se o pedido foi recusado (true), ou se não (false).
+     */
+    static bool recusar_devolucao(int id_emprestimo);
 
     /**
      * @brief Função que auxilia na implementação dos testes:

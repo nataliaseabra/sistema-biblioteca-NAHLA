@@ -59,7 +59,7 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
 
             Gerenciador_Emprestimo::calcular_data_devolucao(emprestimo);
 
-            emprestimos.emplace(emprestimo.id_emprestimo, emprestimo);
+           adicionar_emprestimos(emprestimo);
 
             usuario->inserir_historico_emprestimo(emprestimo);
 
@@ -83,6 +83,10 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
         }
     }
     return -1; // deu erro total e o empréstimo não foi realizado
+}
+
+void Gerenciador_Emprestimo::adicionar_emprestimos(Emprestimo& emprestimo){
+    emprestimos.emplace(emprestimo.id_emprestimo, emprestimo);
 }
 
 Emprestimo* Gerenciador_Emprestimo::buscar_emprestimo(int id){
@@ -348,6 +352,27 @@ bool Gerenciador_Emprestimo::solicitar_devolucao(int id_emprestimo){
     gerar_data_hoje(*emprestimo);
     return true;
 
+}
+
+std::vector<Emprestimo> Gerenciador_Emprestimo::devolucoes_pendentes(){
+    std::vector<Emprestimo> devolucoes_pendentes;
+    for(const auto& it : emprestimos){
+        const Emprestimo& emprestimo = it.second;
+        if(emprestimo.ativo && emprestimo.devolucao_solicitada){
+            devolucoes_pendentes.push_back(emprestimo);
+        }
+    }
+    return devolucoes_pendentes;
+}
+
+bool Gerenciador_Emprestimo::recusar_devolucao(int id_emprestimo){
+    Emprestimo* emprestimo = buscar_emprestimo(id_emprestimo);
+    if(emprestimo == nullptr || !emprestimo->ativo || !emprestimo->devolucao_solicitada){
+        return false;
+    }
+    emprestimo->devolucao_solicitada = false;
+    emprestimo->data_Devolucao_Real = std::chrono::system_clock::time_point();
+    return true;
 }
 
 void Gerenciador_Emprestimo::limpar_dados_emprestimos(){
