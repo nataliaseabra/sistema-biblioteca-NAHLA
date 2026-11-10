@@ -18,6 +18,7 @@ class TelaUsuario{
         static char ISBNdigitado[14];
         static bool ISBNIncorreto;
         static bool MensagemISBNincorreto;
+        static bool MensagemEmprestimoLivro;
         static double tempoInicial;
         static std::string IsbnPesquisado;
         static int contlivros;
@@ -31,6 +32,7 @@ class TelaUsuario{
         static Texture2D capa;
         static Texture2D capaselecionada;
         static bool exibircapaselecionada;
+        static bool EmprestimoSolicitado;
 
         public:
         static bool getabrirOutraTela();

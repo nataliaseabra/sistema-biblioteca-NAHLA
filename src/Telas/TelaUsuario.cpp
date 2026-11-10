@@ -418,7 +418,8 @@ bool TelaUsuario::getabrirOutraTela(){
 //     exibir = false;
 //     }
 // }
-
+bool TelaUsuario::EmprestimoSolicitado = false;
+bool TelaUsuario::MensagemEmprestimoLivro = false;
 void TelaUsuario::exibirLivroSelecionado(const Livro* livroselecionado){
     int x = ajustarx(700);
     int y = ajustary(500);
@@ -438,6 +439,23 @@ void TelaUsuario::exibirLivroSelecionado(const Livro* livroselecionado){
             x + 270, y + 85, 24, BLACK
         );
 
+        DrawText(
+            "Quantidade Disponivel: "
+            ,x + 270, y + 115, 24, BLACK);
+
+        if(livroselecionado->get_quantidade_disponivel()>0){
+        DrawText(
+            TextFormat("%d",livroselecionado->get_quantidade_disponivel()),
+            1150, y + 115, 24, GREEN
+        );
+        }else{
+        DrawText(
+            TextFormat("%d",livroselecionado->get_quantidade_disponivel()),
+            1150, y + 115, 24, RED
+        );
+        }
+
+
         if(exibircapaselecionada){
             capaselecionada = LoadTexture(livroselecionado->get_capa().c_str());
             exibircapaselecionada = !exibircapaselecionada;
@@ -454,17 +472,48 @@ void TelaUsuario::exibirLivroSelecionado(const Livro* livroselecionado){
         else {
             DrawText("Falha ao carregar", x + 65, y + 200, 12, RED);
         }
-
-        GuiButton(
+        if(EmprestimoSolicitado)
+        GuiDisable();
+        if(GuiButton(
             {(float)(x + 270), (float)(y + 315), 380, 50},
-            "Reservar livro"
-        );
+            "Pegar livro emprestado"
+        )){
+            // if(livroselecionado->get_quantidade_disponivel()>0){
+            //     std::shared_ptr<Usuario> usuario = &(*TelaLogin::getUsuarioLogado().get());
+            //     Gerenciador_Emprestimo::pegar_livro_emprestado()
+            // }
+          tempoInicial = GetTime();
+          EmprestimoSolicitado = true;
+            
+        
+        }
+
+
+
+        GuiEnable();
+        if(EmprestimoSolicitado){
+             MensagemEmprestimoLivro = true;
+             if (GetTime() - tempoInicial >= 3.0) {
+                MensagemEmprestimoLivro = false;
+            }
+        }
+        if (MensagemEmprestimoLivro) {     
+            if(livroselecionado->get_quantidade_disponivel()<=0){
+            DrawText("Não há livros para pegar emprestado!",
+            700, 700, 24, RED);
+            }
+            else{ 
+            DrawText("Emprestimo realizado com sucesso!",
+            700, 700, 24, GREEN);
+            }
+            }           
 
         if (GuiButton(
             {(float)(x + 660), (float)(y + 5), 30, 30},
             GuiIconText(ICON_CROSS_SMALL, "")
         )) {
             abrirOutraTela = false;
+            EmprestimoSolicitado = false;
         }
     }
 }

@@ -112,6 +112,13 @@ class Gerenciador_Emprestimo{
     static void entrar_lista_espera(std::shared_ptr<Usuario>& usuario, Livro& livro);
 
     /**
+     * @brief Insere uma reserva feita por um usuário no mapa global de reservas.
+     * @param usuario O usuário que fez a reserva.
+     * @param livro O livro cuja lista de espera o usuário foi inserido em.
+     */
+    static void adicionar_reservas(std::shared_ptr<Usuario>& usuario, Livro& livro);
+
+    /**
      * @brief Permite a um usuário sair da lista de espera de um livro que não está em estoque.
      * @param usuario O usuario que desejar sair da lista de livro.
      * @param livro O livro a ser reservado.
@@ -209,9 +216,9 @@ class Gerenciador_Emprestimo{
     static std::vector<std::string> reservas_do_usuario(const std::string& login);
 
     /**
-     * @brief O usuário pede para devolver um empréstimo. O pedido fica pendente até o bibliotecário conferir.
+     * @brief Função utilizada pelo usuário pede para devolver um empréstimo. O pedido fica pendente até o bibliotecário conferir.
      * @param id_emprestimo ID do empréstimo que está sendo devolvido.
-     * @return A função retorna se o pedido foi registrado(true) ou, caso o empréstimo não exista ou já tenha sido
+     * @return A função retorna se o pedido foi registrado (true) ou, caso o empréstimo não exista ou já tenha sido
      * devolvido (false).
      */
     static bool solicitar_devolucao(int id_emprestimo);

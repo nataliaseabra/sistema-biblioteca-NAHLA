@@ -243,6 +243,8 @@ void desenharMenuBibliotecario(Telas* telaAtual, Acervo_Livro acervoLivro){
           break;
      case 6:
           secaoAtual = SecaoTelaInicial::GerenciarBiblioteca;
+          *telaAtual = TelaGerenciarBiblioteca;
+          ClearBackground(RAYWHITE);
           break;
      default:
           break;

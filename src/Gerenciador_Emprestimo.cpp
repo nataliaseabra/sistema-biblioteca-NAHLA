@@ -114,11 +114,15 @@ void Gerenciador_Emprestimo::entrar_lista_espera(std::shared_ptr<Usuario>& usuar
     if(permitir_emprestimo(usuario)){
         livro.adicionar_usuario_lista_espera(usuario);
 
-        reservas[usuario->get_login()].push_back(livro.get_ISBN());
+        adicionar_reservas(usuario, livro);
 
     }else{
         std::cout << "Erro ao efetuar empréstimo, cheque se você cumpre todas as condições necessárias" << std::endl;
     }
+}
+
+void Gerenciador_Emprestimo::adicionar_reservas(std::shared_ptr<Usuario>& usuario, Livro& livro){
+    reservas[usuario->get_login()].push_back(livro.get_ISBN());
 }
 
 void Gerenciador_Emprestimo::sair_lista_espera(std::shared_ptr<Usuario>& usuario, Livro& livro){
@@ -380,4 +384,3 @@ void Gerenciador_Emprestimo::limpar_dados_emprestimos(){
     reservas.clear();
     id_atual = 1;
 }
-

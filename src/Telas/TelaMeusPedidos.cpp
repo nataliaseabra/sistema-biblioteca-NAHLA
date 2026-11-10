@@ -2,70 +2,186 @@
 #include "raygui.h"
 #include "raylib.h"
 #include "FuncoesUteis.hpp"
+#include "Usuario.hpp"
+#include "Funcionario_Premium.hpp" //Buscar dados referente a essa pasta
 #include <string>
+#include <ctime>   // Necessária para pegar a data e hora do sistema
 
-void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual) {
-    // Definindo as cores da interface
-    Color corAzulTopo = { 0, 188, 212, 255 };      // Azul ciano da barra superior
-    Color corFundoCinza = { 225, 225, 225, 255 };  // Cinza dos botões/menu lateral
-    Color corTextoCinza = { 110, 110, 110, 255 };  // Cinza do subtítulo
 
-    //  FUNDO DA TELA BRANCO
+// Variavel para controlar qual aba de filtro esta ativa (0 = Todos, 1 = Recusado, 2 = Aprovados, 3 = Concluido, 4 = Finalizado)
+static int abaSelecionada = 0;
+
+// Funcao auxiliar para pegar a data atual do computador formatada
+std::string obterDataAtualPedidos() {
+    std::time_t agora = std::time(nullptr);
+    std::tm* tempoLocal = std::localtime(&agora);
+
+    const char* meses[] = { "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez" };
+    
+    int dia = tempoLocal->tm_mday;
+    const char* mesStr = meses[tempoLocal->tm_mon];
+    int ano = tempoLocal->tm_year + 1900;
+
+    return "Pedido em " + std::to_string(dia) + " " + mesStr + " " + std::to_string(ano);
+}
+
+void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_logado) {
+    // 1. FUNDO DA TELA BRANCO
     ClearBackground(WHITE);
 
-    //  BARRA SUPERIOR AZUL 
-    DrawRectangle(0, 0, GetScreenWidth(), 60, corAzulTopo);
+    // 2. HEADER PADRAO DO SISTEMA
+   // desenharHeader(telaAtual);
 
-    // Nome da Biblioteca à esquerda 
-    DrawText(GuiIconText(ICON_LOCK_OPEN, " NAHLA — Biblioteca"), 20, 18, 20, WHITE);
-
-    // String com o código do boneco e a setinha para baixo 
-    std::string minhaConta = "\U0001F464 Minha conta \u2228";
-
-    // Calcula o tamanho do texto para posicionar o botão perfeitamente no canto superior direito
-    int larguraBotaoConta = MeasureText(minhaConta.c_str(), 16) + 30;
-    int posXConta = GetScreenWidth() - larguraBotaoConta - 20;
-
-    // Botão "Minha conta" no canto superior direito
-    if (GuiButton((Rectangle){(float)posXConta, 12, (float)larguraBotaoConta, 36}, minhaConta.c_str())) {
-        // Ação ao clicar em "Minha conta"
-    }
-
-    // MENU LATERAL (Lado Esquerdo)
-    int larguraMenu = 260;
+    // 3. MENU LATERAL
     
-    // Botão de Início (Ajuste para a tela/seção correta do seu enum)
-    if (GuiButton((Rectangle){30, 100, (float)larguraMenu, 50}, "Início")) {
-        *telaAtual = TelaUsuario; // Exemplo: se "Início" leva para a tela principal do usuário
-    }
+ //   desenharMenuProfessor(); 
 
-    // Botão Acervo (Ajuste para a tela correspondente se houver, ou remova se for seção interna)
-    if (GuiButton((Rectangle){30, 170, (float)larguraMenu, 50}, "Acervo")) {
-        // *telaAtual = ...; // Defina para qual tela do enum `Telas` o Acervo aponta
-    }
+    //DrawRectangle(0, 70, 280, GetScreenHeight() - 70, WHITE);
+    //DrawLine(280, 70, 280, GetScreenHeight(), LIGHTGRAY);
 
-    // Botão Pedidos 
-    GuiSetState(STATE_PRESSED); 
-    GuiButton((Rectangle){30, 240, (float)larguraMenu, 50}, "Pedidos");
-    GuiSetState(STATE_NORMAL);  
+    //GuiSetState(STATE_NORMAL);
+    //GuiButton((Rectangle){20, 110, 240, 45}, "Inicio");
+    //GuiButton((Rectangle){20, 170, 240, 45}, "Acervo");
 
+    //GuiSetState(STATE_PRESSED);
+    //GuiButton((Rectangle){20, 230, 240, 45}, "Pedidos");
+    //GuiSetState(STATE_NORMAL);
 
-    // ÁREA PRINCIPAL: MEUS PEDIDOS (à direita)
-    int posXConteudo = 330; // Posição X onde começa o painel de pedidos à direita do menu
+    // 4. AREA PRINCIPAL DE CONTEUDO
+    int posXConteudo = 320; 
 
-    // Título Principal 
-    DrawText("Meus pedidos", posXConteudo, 100, 30, BLACK);
-    
-    // Subtítulo (Cinza claro)
-    DrawText("Acompanhe o status das suas solicitações de livros", posXConteudo, 140, 16, corTextoCinza);
+    DrawText("Meus pedidos", posXConteudo, 100, 28, BLACK);
+    DrawText("Acompanhe o status das suas solicitacoes de livros", posXConteudo, 140, 14, GRAY);
 
-    // ABAS DE FILTRO (Todos | Pendentes | Aprovados) 
+    // ABAS DE FILTRO
+    if (abaSelecionada == 0) GuiSetState(STATE_PRESSED); else GuiSetState(STATE_NORMAL);
+    if (GuiButton((Rectangle){(float)posXConteudo, 185, 90, 35}, "Todos")) { abaSelecionada = 0; }
+
+    if (abaSelecionada == 1) GuiSetState(STATE_PRESSED); else GuiSetState(STATE_NORMAL);
+    if (GuiButton((Rectangle){(float)posXConteudo + 95, 185, 90, 35}, "Recusado")) { abaSelecionada = 1; }
+
+    if (abaSelecionada == 2) GuiSetState(STATE_PRESSED); else GuiSetState(STATE_NORMAL);
+    if (GuiButton((Rectangle){(float)posXConteudo + 190, 185, 90, 35}, "Aprovados")) { abaSelecionada = 2; }
+
+    if (abaSelecionada == 3) GuiSetState(STATE_PRESSED); else GuiSetState(STATE_NORMAL);
+    if (GuiButton((Rectangle){(float)posXConteudo + 285, 185, 90, 35}, "Concluído")) { abaSelecionada = 3; }
+
+    if (abaSelecionada == 4) GuiSetState(STATE_PRESSED); else GuiSetState(STATE_NORMAL);
+    if (GuiButton((Rectangle){(float)posXConteudo + 380, 185, 90, 35}, "Finalizado")) { abaSelecionada = 4; }
+
     GuiSetState(STATE_NORMAL);
-    GuiButton((Rectangle){(float)posXConteudo, 190, 110, 40}, "Todos");
     
-    // Aba 2: Pendentes
-    GuiButton((Rectangle){(float)posXConteudo + 120, 190, 110, 40}, "Pendentes");
+  
 
-    // Aba 3: Aprovados
-    GuiButton((Rectangle){(float)posXConteudo + 240, 190, 110, 40}, "Aprovados");
-}
+    // 5. CONTEUDO DINAMICO PERCORRENDO O VETOR DO FUNCIONÁRIO PREMIUM
+
+    Funcionario_Premium* func = dynamic_cast<Funcionario_Premium*>(usuario_logado); //Percorre o vetor do Funcionario Premium
+    
+    if (func != nullptr) {
+        const std::vector<SolicitacaoCompra>& listaPedidos = func->get_pedidos_realizados();
+        int posYCard = 245;
+        int contadorExibido = 0;
+
+        // Percorre todos os pedidos do vetor do funcionário
+        for (const auto& pedido : listaPedidos) {
+            std::string statusPedido = pedido.status; 
+
+            // Filtra se o pedido deve aparecer na aba atual
+            bool deveExibir = false;
+            if (abaSelecionada == 0) {
+                deveExibir = true; // Aba Todos exibe tudo
+            } else if (abaSelecionada == 1 && statusPedido == "Recusado") {
+                deveExibir = true;
+            } else if (abaSelecionada == 2 && statusPedido == "Aprovado") {
+                deveExibir = true;
+            } else if (abaSelecionada == 3 && statusPedido == "Concluído") {
+                deveExibir = true;
+            } else if (abaSelecionada == 4 && statusPedido == "Finalizado") {
+                deveExibir = true;
+            }
+
+            // Se corresponder à aba selecionada, desenha o card na tela
+            if (deveExibir) {
+                DrawRectangle(posXConteudo, posYCard, 550, 85, LIGHTGRAY);
+                
+                
+                std::string tituloTexto = std::to_string(contadorExibido + 1) + ". " + pedido.livro.get_titulo();
+                DrawText(tituloTexto.c_str(), posXConteudo + 75, posYCard + 12, 16, BLACK);
+                
+                std::string autorTexto = pedido.livro.get_autor();
+                DrawText(autorTexto.c_str(), posXConteudo + 75, posYCard + 32, 14, GRAY);
+                
+                std::string dataTexto = obterDataAtualPedidos(); 
+                DrawText(dataTexto.c_str(), posXConteudo + 75, posYCard + 54, 12, DARKGRAY);
+
+                posYCard += 95;
+                contadorExibido++;
+            }
+        }
+
+        // Se nenhum pedido foi encontrado para a aba ativa, mostra uma mensagem
+        if (contadorExibido == 0) {
+            DrawText("Nenhum pedido encontrado nesta categoria.", posXConteudo, 250, 16, GRAY);
+        }
+
+
+    } else {
+        //DrawText("Nenhum pedido cadastrado.", posXConteudo, 250, 16, GRAY);
+    }
+    }
+
+
+    
+
+
+    
+    //if (abaSelecionada == 0) {
+    //   int posYCard = 245;
+    //   std::string dataHoje = obterDataAtualPedidos();
+
+        // CARD 1
+       // DrawRectangle(posXConteudo, posYCard, 550, 85, LIGHTGRAY);
+        //DrawText("1. Dom Casmurro", posXConteudo + 75, posYCard + 12, 16, BLACK);
+         //DrawText("Machado de Assis", posXConteudo + 75, posYCard + 32, 14, GRAY);
+         //DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 54, 12, DARKGRAY);
+
+        // CARD 2
+         //posYCard += 95;
+         //DrawRectangle(posXConteudo, posYCard, 550, 85, LIGHTGRAY);
+         //DrawText("2. Princípios e Práticas de Programação com C++", posXConteudo + 75, posYCard + 12, 16, BLACK);
+         //DrawText("Bjarne Stroustrup", posXConteudo + 75, posYCard + 32, 14, GRAY);
+         //DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 54, 12, DARKGRAY);
+
+        // Card 3
+         //posYCard += 95;
+         //DrawRectangle(posXConteudo, posYCard, 550, 85, LIGHTGRAY);
+         //DrawText("3. Um curso de Geometria Analítica e Álgebra Linear", posXConteudo + 75, posYCard + 12, 16, BLACK);
+         //DrawText("Reginaldo J. Santos", posXConteudo + 75, posYCard + 32, 14, GRAY);
+         //DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 54, 12, DARKGRAY);
+
+        // Card 4
+        //posYCard += 95;
+         //DrawRectangle(posXConteudo, posYCard, 550, 85, LIGHTGRAY);
+         //DrawText("4. Engenharia de Software Moderna", posXConteudo + 75, posYCard + 12, 16, BLACK);
+         //DrawText("Marco Tulio Valente", posXConteudo + 75, posYCard + 32, 14, GRAY);
+         //DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 54, 12, DARKGRAY);
+
+        // Card 5
+         //posYCard += 95;
+         //DrawRectangle(posXConteudo, posYCard, 550, 85, LIGHTGRAY);
+         //DrawText("5. Mindful Stress", posXConteudo + 75, posYCard + 12, 16, BLACK);
+         //DrawText("Melanie Greenberg", posXConteudo + 75, posYCard + 32, 14, GRAY);
+         //DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 54, 12, DARKGRAY);
+     //}
+     //else if (abaSelecionada == 1) {
+         //DrawText("Nenhum pedido recusado no momento.", posXConteudo, 250, 16, GRAY);
+     //}
+     //else if (abaSelecionada == 2) {
+         //DrawText("Nenhum pedido aprovado no momento.", posXConteudo, 250, 16, GRAY);
+     //}
+     //else if (abaSelecionada == 3) {
+         //DrawText("Nenhum pedido concluído no momento.", posXConteudo, 250, 16, GRAY);
+     //}
+     //else if (abaSelecionada == 4) {
+         //DrawText("Nenhum pedido finalizado no momento.", posXConteudo, 250, 16, GRAY);
+     // //}
