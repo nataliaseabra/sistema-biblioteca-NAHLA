@@ -60,7 +60,7 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
     if (abaSelecionada == 1) GuiSetState(STATE_PRESSED);
     else GuiSetState(STATE_NORMAL);
     
-    if (GuiButton((Rectangle){(float)posXConteudo + 105, 185, 90, 35}, "Pendentes")) {
+    if (GuiButton((Rectangle){(float)posXConteudo + 105, 185, 90, 35}, "Recusado")) {
         abaSelecionada = 1;
     }
 
@@ -70,6 +70,28 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
     if (GuiButton((Rectangle){(float)posXConteudo + 210, 185, 90, 35}, "Aprovados")) {
         abaSelecionada = 2;
     }
+
+    if (abaSelecionada == 3) GuiSetState(STATE_PRESSED);
+    else GuiSetState(STATE_NORMAL);
+
+    if (GuiButton((Rectangle){(float)posXConteudo, 185, 90, 35}, "Concluído")) {
+        abaSelecionada = 3; 
+    }
+
+    if (abaSelecionada == 4) GuiSetState(STATE_PRESSED);
+    else GuiSetState(STATE_NORMAL);
+
+    if (GuiButton((Rectangle){(float)posXConteudo, 185, 90, 35}, "Finalizado")) {
+        abaSelecionada = 4; 
+    }
+
+    if (abaSelecionada == 5) GuiSetState(STATE_PRESSED);
+    else GuiSetState(STATE_NORMAL);
+
+    if (GuiButton((Rectangle){(float)posXConteudo, 185, 90, 35}, "Encerrado")) {
+        abaSelecionada = 5; 
+    }
+
     
     GuiSetState(STATE_NORMAL);
 
@@ -84,21 +106,35 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
         // CARD 1
         DrawRectangle(posXConteudo, posYCard, 550, 85, LIGHTGRAY);
         DrawText("1. Dom Casmurro", posXConteudo + 75, posYCard + 12, 16, BLACK);
-        DrawText("Machado de Assis", posXConteudo + 75, posYCard + 32, 14, GRAY);
+        DrawText("Machado de Assis", posXConteudo + 75, posYCard + 32, 14, corTextoCinza);
         DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 54, 12, DARKGRAY);
 
-        // Card 2
-        posYCard += 95;
+
+        // CARD 2
         DrawRectangle(posXConteudo, posYCard, 550, 85, LIGHTGRAY);
-        DrawText("2. Sapiens", posXConteudo + 75, posYCard + 12, 16, BLACK);
-        DrawText("Yuval Noah Harari", posXConteudo + 75, posYCard + 32, 14, GRAY);
+        DrawText("2. Princípios e Práticas de Programação com C++", posXConteudo + 75, posYCard + 12, 16, BLACK);
+        DrawText("Bjarne Stroustrup", posXConteudo + 75, posYCard + 32, 14, GRAY);
         DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 54, 12, DARKGRAY);
 
         // Card 3
         posYCard += 95;
         DrawRectangle(posXConteudo, posYCard, 550, 85, LIGHTGRAY);
-        DrawText("3. O Sol e Para Todos", posXConteudo + 75, posYCard + 12, 16, BLACK);
-        DrawText("Harper Lee", posXConteudo + 75, posYCard + 32, 14, GRAY);
+        DrawText("3. Um curso de Geometria Analítica e Álgebra Linear", posXConteudo + 75, posYCard + 12, 16, BLACK);
+        DrawText("Reginaldo J. Santos", posXConteudo + 75, posYCard + 32, 14, GRAY);
+        DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 54, 12, DARKGRAY);
+
+        // Card 4
+        posYCard += 95;
+        DrawRectangle(posXConteudo, posYCard, 550, 85, LIGHTGRAY);
+        DrawText("4. Engenharia de Software Moderna", posXConteudo + 75, posYCard + 12, 16, BLACK);
+        DrawText("Marco Tulio Valente", posXConteudo + 75, posYCard + 32, 14, GRAY);
+        DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 54, 12, DARKGRAY);
+    }
+        // Card 5
+        posYCard += 95;
+        DrawRectangle(posXConteudo, posYCard, 550, 85, LIGHTGRAY);
+        DrawText("5. Mindful Stressful ", posXConteudo + 75, posYCard + 12, 16, BLACK);
+        DrawText("Melanie Greenberg", posXConteudo + 75, posYCard + 32, 14, GRAY);
         DrawText(dataHoje.c_str(), posXConteudo + 75, posYCard + 54, 12, DARKGRAY);
     }
     else if (abaSelecionada == 1) {
