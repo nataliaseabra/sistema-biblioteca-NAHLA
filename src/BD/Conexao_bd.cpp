@@ -910,3 +910,88 @@ void Conexao_bd::removerListaEspera(const std::string& ISBN, const std::string& 
     sqlite3_finalize(stmt);
     NAHLAbd.fechar();
 }
+
+void Conexao_bd::carregarEmprestimos(){
+
+    Acervo_Livro acervoLivro;
+    Acervo_Pessoas acervoPessoas;
+
+    NAHLAbd.abrir();
+
+    sqlite3_stmt* stmt = nullptr;
+
+    const char* sql =
+        "SELECT emprestimos.id_emprestimo, emprestimos.usuario_login, usuarios.id, emprestimos.livro_isbn, emprestimos.data_emprestimo, emprestimos.data_devolucao, "
+        "emprestimos.data_devolucao_real, emprestimos.ativo, emprestimos.livro_danificado"
+        "FROM emprestimos "
+        "INNER JOIN usuarios "
+        "ON emprestimos.usuario_login = usuarios.login;";
+
+    sqlite3_prepare_v2(
+        NAHLAbd.getConexao(),
+        sql,
+        -1,
+        &stmt,
+        nullptr
+    );
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+
+        int id_emprestimo = sqlite3_column_int(stmt, 0);
+
+        std::string login = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
+
+        int id_usuario = sqlite3_column_int(stmt, 2);
+
+        std::string ISBN = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3));
+
+        std::string data_emprestimo = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4));
+
+        std::string data_devolucao = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5));
+
+        std::string data_devolucao_real;
+
+        if (sqlite3_column_type(stmt, 6) != SQLITE_NULL) {
+            data_devolucao_real = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 6));
+        }
+
+        bool ativo = sqlite3_column_int(stmt, 7);
+        bool livro_danificado = sqlite3_column_int(stmt, 8);
+
+        Usuario* usuario = acervoPessoas.buscarUsuario(login, id_usuario);
+
+        const Livro* livro = acervoLivro.BuscarLivro(ISBN);
+
+        if (livro == nullptr) {
+            continue;
+        }
+
+        // Conversão das datas
+        Emprestimo* emprestimo = new Emprestimo();
+
+        emprestimo->id_emprestimo = id_emprestimo;
+
+        emprestimo->usuario = std::shared_ptr<Usuario>(usuario, [](Usuario*) {});
+
+        emprestimo->livro = const_cast<Livro*>(livro);
+
+        emprestimo->data_Emprestimo = Conversor_Data::converterStringParaData(data_emprestimo);
+
+        emprestimo->data_Devolucao = Conversor_Data::converterStringParaData(data_devolucao);
+
+        if (!data_devolucao_real.empty()) {
+            emprestimo->data_Devolucao_Real = Conversor_Data::converterStringParaData(data_devolucao_real);
+        }
+
+        emprestimo->ativo = ativo;
+        emprestimo->livro_danificado = livro_danificado;
+
+        // Inserção na estrutura map geral
+        Gerenciador_Emprestimo::adicionar_emprestimos(*emprestimo);
+
+        // Inserção na lista de empréstimos do usuário
+        usuario->inserir_historico_emprestimo(*emprestimo);
+    }
+
+    sqlite3_finalize(stmt);
+    NAHLAbd.fechar();
+}

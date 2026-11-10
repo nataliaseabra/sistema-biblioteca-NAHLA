@@ -3,8 +3,8 @@
  * @brief No arquivo Gerenciador_Emprestimo.hpp idealizamos a Classe Gerenciador_Empréstimo 
  * e os métodos relacionados o ato de pegar livros em bibliotecas.
  */
-#ifndef EMPRESTIMO_H
-#define EMPRESTIMO_H
+#ifndef GERENCIADOR_EMPRESTIMO_H
+#define GERENCIADOR_EMPRESTIMO_H
 
 #include <chrono>
 #include <map>
@@ -27,6 +27,7 @@ struct Emprestimo{
     std::chrono::system_clock::time_point data_Emprestimo; //< Data na qual o livro foi emprestado.
     std::chrono::system_clock::time_point data_Devolucao; //< É a data prevista para a devolução do livro.
     std::chrono::system_clock::time_point data_Devolucao_Real; ///< É a data em que o livro realmente foi devolvido.
+    bool devolucao_solicitada = false; ///< O usuário pediu para devolver e o bibliotecário ainda não conferiu seu pedido.
     bool ativo = true; ///< Indica se o empréstimo está em ativo (true) ou não (false).
     bool livro_danificado = false; ///< Indica se o livro deste empréstimo foi danificado (true) ou não (false).
     bool livro_inutilizavel = false; ///< Indica que o livro esta inutilizavel.
@@ -72,6 +73,12 @@ class Gerenciador_Emprestimo{
      * nem entrar na lista de espera.
      */
     static int pegar_livro_emprestado(std::shared_ptr<Usuario>& usuario, Livro& livro, Acervo_Livro& acervo);
+
+    /**
+     * @brief Insere empréstimos no mapa global de empréstimos.
+     * @param emprestimo O empréstimo a ser adicionado na mapa global.
+     */
+    static void adicionar_emprestimos(Emprestimo& emprestimo);
 
     /**
      * @brief Realiza a busca de empréstimo por meio de seu id.
@@ -168,6 +175,14 @@ class Gerenciador_Emprestimo{
     static void criar_penalizacao(Usuario& usuario, Emprestimo& emprestimo);
 
     /**
+     * @brief Penalizar o usuário quando o livro foi danificado durante o empréstimo
+     * @param usuario Usuário que danificou o livro
+     * @param emprestimo Empréstimo em que o livro foi danificado
+     * @param estado_livro Estado do livro após ocorrido o dano no empréstimo
+     */
+    static void penalizar_livro_danificado(Usuario& usuario, Emprestimo& emprestimo, std::string estado_livro);
+
+    /**
      * @brief Função que garante o andamento da lista de espera do livro,
      *  e que chama o próximo usuário da lista para realizar seu empréstimo.
      * @param emprestimo O empréstimo anterior ao que possivelmente vai ser criado.
@@ -192,6 +207,34 @@ class Gerenciador_Emprestimo{
      * @return Um vetor com as cópias atualizadas dos ISBNs dos livros reservados pelo usuário.
      */
     static std::vector<std::string> reservas_do_usuario(const std::string& login);
+
+    /**
+     * @brief O usuário pede para devolver um empréstimo. O pedido fica pendente até o bibliotecário conferir.
+     * @param id_emprestimo ID do empréstimo que está sendo devolvido.
+     * @return A função retorna se o pedido foi registrado(true) ou, caso o empréstimo não exista ou já tenha sido
+     * devolvido (false).
+     */
+    static bool solicitar_devolucao(int id_emprestimo);
+
+    /**
+     * @brief Função que retorna os pedidos de devolução que ainda não foram conferidos pelo bibliotecário.
+     * @return A função retorna um vetor com empréstimos ativos e com devolução solicitada.
+     */
+    static std::vector<Emprestimo> devolucoes_pendentes();
+
+    /**
+     * @brief Função utilizada pelo bibliotecário para recusar a devolução de um empréstimo, 
+     * que continua ativo e cujo pedido de devolução é cancelado.
+     * @param id_emprestimo ID do empréstimo cuja devolução foi solicitada pelo usuário.
+     * @return Se o pedido foi recusado (true), ou se não (false).
+     */
+    static bool recusar_devolucao(int id_emprestimo);
+
+    /**
+     * @brief Função que auxilia na implementação dos testes:
+     * Apaga todos os empréstimos da lista de empréstimos, reservas da lista de reservas e reinicia o id para zero.
+     */
+    static void limpar_dados_emprestimos();
 };
 
 #endif
