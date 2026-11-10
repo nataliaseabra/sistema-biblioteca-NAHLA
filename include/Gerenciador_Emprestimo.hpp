@@ -26,8 +26,8 @@ struct Emprestimo{
     std::string isbn; ///< O ISBN do livro que foi emprestado.
     std::chrono::system_clock::time_point data_Emprestimo; //< Data na qual o livro foi emprestado.
     std::chrono::system_clock::time_point data_Devolucao; //< É a data prevista para a devolução do livro.
-    std::chrono::system_clock::time_point data_Devolucao_Real; ///< É a data em que o livro realmente foi devolvido.
-    bool devolucao_solicitada = false; ///< O usuário pediu para devolver e o bibliotecário ainda não conferiu seu pedido.
+    std::chrono::system_clock::time_point data_Devolucao_Real; ///< É a data em que a devolução do livro foi solicitada.
+    bool devolucao_solicitada = false; ///< Variável que armazena se o usuário pediu para devolver (true) ou não (false) o livro.
     bool ativo = true; ///< Indica se o empréstimo está em ativo (true) ou não (false).
     bool livro_danificado = false; ///< Indica se o livro deste empréstimo foi danificado (true) ou não (false).
     bool livro_inutilizavel = false; ///< Indica que o livro esta inutilizavel.
@@ -92,17 +92,10 @@ class Gerenciador_Emprestimo{
      * @param emprestimo O empréstimo que está sendo renovado.
      * @param acervo O objeto de acervo para que sejam realizadas nele as devidas alterações de estoque.
      * @return Retorna o ID do novo empréstimo realizado ( > 0), ou retorna (0) se o livro não está disponível
-     *  e o usuário entrou pra lista de espera ou retorna (-1) caso não tenha sido possível realizar o empréstimo.
+     *  e o usuário entrou pra lista de espera ou retorna (-1) caso não tenha sido possível realizar o empréstimo, 
+     * seja por usuario estar penalizado ou pelo emprestimo estar atrasado.
      */
     static int renovar_emprestimo(Emprestimo& emprestimo, Acervo_Livro& acervo);
-
-    /**
-     * @brief Verifica se o usuário, após ter seu pedido de empréstimo negado por falta de unidades de livro, deseja entrar na lista de espera.
-     * @param usuario O usuario que deseja pegar um livro emprestado.
-     * @param livro O livro a ser emprestado, que não possui unidades disponíveis na biblioteca.
-     * @return Se deseja (true) ou não (false) entrar na lista de espera.
-     */
-    static bool deseja_entrar_lista_espera(std::shared_ptr<Usuario>& usuario, Livro& livro);
 
     /**
      * @brief Permite a um aluno reservar um livro que não está em estoque.
@@ -230,8 +223,8 @@ class Gerenciador_Emprestimo{
     static std::vector<Emprestimo> devolucoes_pendentes();
 
     /**
-     * @brief Função utilizada pelo bibliotecário para recusar a devolução de um empréstimo, 
-     * que continua ativo e cujo pedido de devolução é cancelado.
+     * @brief Função utilizada pelo bibliotecário para recusar a devolução de um empréstimo (ex: caso o livro não tenha sido devolvido).
+     * Após recusar, o pedido de devolução é cancelado e o empréstimo continua ativo.
      * @param id_emprestimo ID do empréstimo cuja devolução foi solicitada pelo usuário.
      * @return Se o pedido foi recusado (true), ou se não (false).
      */
@@ -239,7 +232,7 @@ class Gerenciador_Emprestimo{
 
     /**
      * @brief Função que auxilia na implementação dos testes:
-     * Apaga todos os empréstimos da lista de empréstimos, reservas da lista de reservas e reinicia o id para zero.
+     * Apaga todos os empréstimos da lista de empréstimos, apaga as reservas da lista de reservas e reinicia o id para zero.
      */
     static void limpar_dados_emprestimos();
 };

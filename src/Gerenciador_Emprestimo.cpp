@@ -65,20 +65,24 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
 
             if (!(lista_espera_livro_livre(livro)) && (usuario == livro.get_lista_espera().front())){//depois que o empréstimo foi feito, caso o usuário tenha vindo na lista de espera, retiramos ele de lá
                 livro.remover_usuario_lista_espera(usuario);
+
                 std::vector<std::string>& lista = reservas[usuario->get_login()];
-                lista.erase(std::remove(lista.begin(), lista.end(), livro.get_ISBN()), lista.end());
+                auto it = std::find(lista.begin(), lista.end(), livro.get_ISBN());
+                if(it != lista.end()){
+                    lista.erase(it);
+                }
             }
 
             return emprestimo.id_emprestimo;
         }
     }else{
         if(!permitir_emprestimo(usuario)){
-            std::cout << "Não foi possível completar seu empréstimo. Verifique se sua situação está regularizada.";
+            // std::cout << "Não foi possível completar seu empréstimo. Verifique se sua situação está regularizada.";
             return -1;
         }
         if(!estoque_contem_livro(livro)){
             entrar_lista_espera(usuario, livro); // ADICIONA À LISTA DE ESPERA
-            std::cout << "Não foi possível completar seu empréstimo. Verifique se há livros disponíveis.";
+            // std::cout << "Não foi possível completar seu empréstimo. Verifique se há livros disponíveis.";
             return 0;
         }
     }
@@ -98,26 +102,19 @@ Emprestimo* Gerenciador_Emprestimo::buscar_emprestimo(int id){
     return &it->second;
 }
 
-bool Gerenciador_Emprestimo::deseja_entrar_lista_espera(std::shared_ptr<Usuario>& usuario, Livro& livro){
-    // std::cout << "Não há unidades em estoque do livro " << livro.get_titulo() <<
-    // " disponíveis. Deseja entrar para a lista de espera?" << std::endl;
-    // //implementar conforme for compatível
-    //por enquanto retorna true
-    return true;
-    
-}
-
 void Gerenciador_Emprestimo::entrar_lista_espera(std::shared_ptr<Usuario>& usuario, Livro& livro){
     if(!Validador::validar_ponteiro_usuario(usuario)){
         throw std::invalid_argument("Erro: Esse usuário não existe.");
+    }
+    for(const std::shared_ptr<Usuario>& usuario_na_lista : livro.get_lista_espera()){//evita que o usuário entre duas vezes na lista de espera
+        if(usuario_na_lista->get_login() == usuario->get_login()){
+            return;
+        }
     }
     if(permitir_emprestimo(usuario)){
         livro.adicionar_usuario_lista_espera(usuario);
 
         adicionar_reservas(usuario, livro);
-
-    }else{
-        std::cout << "Erro ao efetuar empréstimo, cheque se você cumpre todas as condições necessárias" << std::endl;
     }
 }
 
@@ -139,7 +136,10 @@ void Gerenciador_Emprestimo::sair_lista_espera(std::shared_ptr<Usuario>& usuario
     if(encontrado){
         livro.remover_usuario_lista_espera(usuario);
         std::vector<std::string>& lista = reservas[usuario->get_login()];
-        lista.erase(std::remove(lista.begin(), lista.end(), livro.get_ISBN()), lista.end());
+        auto it = std::find(lista.begin(), lista.end(), livro.get_ISBN());
+        if(it != lista.end()){
+            lista.erase(it);
+        }
         return;
     }
     return;
@@ -153,21 +153,21 @@ int Gerenciador_Emprestimo::renovar_emprestimo(Emprestimo& emprestimo, Acervo_Li
         throw std::invalid_argument("Erro: Empréstimo não encontrado.");
     }
 
+    bool atraso = (std::chrono::system_clock::now() > emprestimo.data_Devolucao);
+    if(atraso || emprestimo.usuario->is_penalizado()){
+        return -1;
+    }
     bool lista_vazia = lista_espera_livro_livre(*emprestimo.livro);
 
     if(!devolver_emprestimo(emprestimo, acervo)){
-        std::cout << "Erro ao efetuar renovação de empréstimo, cheque se você cumpre todas as condições necessárias para realizar a renovação" << std::endl;
+        // std::cout << "Erro ao efetuar renovação de empréstimo, cheque se você cumpre todas as condições necessárias para realizar a renovação" << std::endl;
         return -1;
     }else{
         if(lista_vazia){
             return (pegar_livro_emprestado(emprestimo.usuario, *emprestimo.livro, acervo));
         }
-        bool entrar = deseja_entrar_lista_espera(emprestimo.usuario, *emprestimo.livro);
-        if(entrar){
             entrar_lista_espera(emprestimo.usuario, *emprestimo.livro);
             return 0;
-        }
-        return -1;
     }
 }
 
