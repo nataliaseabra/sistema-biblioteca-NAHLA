@@ -190,7 +190,7 @@ Texture2D TelaUsuario::capa;
 
 
 void TelaUsuario::desenharAcervo(Telas* telaAtual,Acervo_Livro& acervoLivro ){
-if(abrirOutraTela){
+if(abrirOutraTela || exibirconfirmacao){
     GuiDisable();
 }else{
     GuiEnable();
@@ -275,8 +275,7 @@ if(abrirOutraTela){
             if (!abrirOutraTela && CheckCollisionPointRec(GetMousePosition(),{(float)x, 500, 300, 450}  ) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
                 abrirOutraTela = true;
                 livroselecionado = &livro;
-
-                exibirLivroSelecionado(livroselecionado);
+                exibircapaselecionada = true;
             }
 
         }
@@ -342,7 +341,7 @@ if(livro->get_capa().empty()){
                 {(float)x, (float)y + 50,300, 450},
                 {0, 0}, 0, WHITE);
 
-                if (!abrirOutraTela && CheckCollisionPointRec(GetMousePosition(),{(float)x, 500, 300, 450}  ) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                if (!exibirconfirmacao && !abrirOutraTela && CheckCollisionPointRec(GetMousePosition(),{(float)x, 500, 300, 450}  ) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
                     abrirOutraTela = true;
                     IsbnPesquisado = livro->get_ISBN();
                     livroselecionado = &(*livro);
@@ -371,11 +370,11 @@ if(livro->get_capa().empty()){
     }
      x += 350;
      capa++;
-     exibirLivroSelecionado(livroselecionado);
+     
 }
 
 }
- 
+ exibirLivroSelecionado(livroselecionado);
  
 if(ISBNIncorreto){
     MensagemISBNincorreto = true;

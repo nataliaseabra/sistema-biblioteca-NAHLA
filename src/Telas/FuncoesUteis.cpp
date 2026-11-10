@@ -60,13 +60,15 @@ void desenharHeader(Telas* telaAtual){
             }
             else if(opcaodropdown == 2 ) {
                 exibirconfirmacao = true;
-            }
+                    opcaoMenu = 0;
+               }
         }
 
         dropdownaberto = !dropdownaberto;
     }
     if(exibirconfirmacao){
      GuiEnable();
+           opcaodropdown = 0;
          int botaoSelecionado = -1;
         GuiMessageBox({ajustarConteudoX(250), 180, 300, 160},"Confirmar saida","Deseja realmente sair?","Sim;Nao",&botaoSelecionado);
     if (botaoSelecionado == 1) {
@@ -76,7 +78,6 @@ void desenharHeader(Telas* telaAtual){
         exibirconfirmacao = false;
     }
     else if (botaoSelecionado == 0 || botaoSelecionado == 2) {
-        opcaodropdown = 0;
         exibirconfirmacao = false;
 
     }
