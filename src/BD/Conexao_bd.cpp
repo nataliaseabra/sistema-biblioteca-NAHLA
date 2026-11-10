@@ -2,7 +2,10 @@
 #include "Conversor_Data.hpp"
 #include "Acervo_Livro.hpp"
 #include <memory>
+#include "Gerenciador_Emprestimo.hpp"
+
 Banco_de_dados Conexao_bd::NAHLAbd;
+
 void Conexao_bd::inicializarBanco(){
 
     NAHLAbd.abrir();
@@ -817,4 +820,93 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioNAHLA(const std::string log
     sqlite3_finalize(stmt);
     NAHLAbd.fechar();
 return nullptr;
+
+}
+
+void Conexao_bd::carregarListaEspera() {
+    Acervo_Livro acervoLivro;
+    Acervo_Pessoas acervoPessoas;
+
+    NAHLAbd.abrir();
+
+    sqlite3_stmt* stmt = nullptr;
+
+    const char* sql =
+        "SELECT emEspera.livro_isbn, usuarios.login, usuarios.id"
+        "FROM emEspera"
+        "INNER JOIN usuarios"
+        "ON emEspera.usuario_login = usuarios.login;";
+
+    sqlite3_prepare_v2(
+        NAHLAbd.getConexao(),
+        sql,
+        -1,
+        &stmt,
+        nullptr
+    );
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        std::string ISBN = reinterpret_cast<const char*>(
+            sqlite3_column_text(stmt, 0)
+        );
+
+        std::string login = reinterpret_cast<const char*>(
+            sqlite3_column_text(stmt, 1)
+        );
+
+        int id = sqlite3_column_int(stmt, 2);
+
+        const Livro* livro = acervoLivro.BuscarLivro(ISBN);
+
+        if (livro == nullptr) {
+            continue;
+        }
+
+        Usuario* usuario = acervoPessoas.buscarUsuario(login, id);
+
+        usuario -> inserir_livro(*livro);
+    }
+
+    sqlite3_finalize(stmt);
+    
+    NAHLAbd.fechar();
+}
+
+void Conexao_bd::adicionarListaEspera(const std::string& ISBN, const std::string& login) {
+    NAHLAbd.abrir();
+
+    sqlite3_stmt* stmt = nullptr;
+
+    const char* sql =
+        "INSERT INTO emEspera (livro_isbn, usuario_login) "
+        "VALUES (?, ?);";
+
+    sqlite3_prepare_v2(NAHLAbd.getConexao(), sql, -1, &stmt, nullptr);
+
+    sqlite3_bind_text(stmt, 1, ISBN.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 2, login.c_str(), -1, SQLITE_TRANSIENT);
+
+    sqlite3_step(stmt);
+
+    sqlite3_finalize(stmt);
+    NAHLAbd.fechar();
+}
+
+void Conexao_bd::removerListaEspera(const std::string& ISBN, const std::string& login) {
+    NAHLAbd.abrir();
+
+    sqlite3_stmt* stmt = nullptr;
+
+    const char* sql =
+        "DELETE FROM emEspera "
+        "WHERE livro_isbn = ? AND usuario_login = ?;";
+
+    sqlite3_prepare_v2(NAHLAbd.getConexao(), sql, -1, &stmt, nullptr);
+
+    sqlite3_bind_text(stmt, 1, ISBN.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 2, login.c_str(), -1, SQLITE_TRANSIENT);
+
+    sqlite3_step(stmt);
+
+    sqlite3_finalize(stmt);
+    NAHLAbd.fechar();
 }

@@ -103,7 +103,7 @@ public:
      * @param id Identificador numérico do tipo de usuário para direcionar a busca.
      * @return const Usuario* Ponteiro constante para o usuário encontrado, ou nullptr caso contrário.
      */
-    const Usuario* buscarUsuario(const std::string &login, int id);
+    Usuario* buscarUsuario(const std::string &login, int id);
 
     /**
      * @brief Remove um usuário do acervo com base no seu login e identificador de tipo (ID).
