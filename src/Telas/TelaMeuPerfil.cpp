@@ -12,59 +12,63 @@ void TelaMeuPerfil::drawTelaMeuPerfil(Telas* telaAtual, Usuario* usuario_logado)
     // 2. HEADER PADRAO DO SISTEMA
     desenharHeader(telaAtual);
 
-    // 3. MENU LATERAL (Padrão visual idêntico às outras telas do sistema)
-    DrawRectangle(0, 70, 280, GetScreenHeight() - 70, WHITE);
-    DrawLine(280, 70, 280, GetScreenHeight(), LIGHTGRAY);
-    DrawText("NAVEGACAO", 20, 95, 15, GRAY);
+    // 3. MENU LATERAL (Largura aumentada para 300 para acomodar os botões maiores)
+    int larguraMenu = 300;
+    DrawRectangle(0, 70, larguraMenu, GetScreenHeight() - 70, WHITE);
+    DrawLine(larguraMenu, 70, larguraMenu, GetScreenHeight(), LIGHTGRAY);
+    
+    // Título "NAVEGACAO" com tamanho maior
+    DrawText("NAVEGAÇAO", 20, 95, 18, GRAY);
+
+    // Aumenta o tamanho da fonte padrão do Raygui para os botões do menu ficarem com textos maiores
+    GuiSetStyle(DEFAULT, TEXT_SIZE, 16);
+
+    // Botões de navegação maiores (Largura 260 e Altura 55)
+    int larguraBotaoMenu = 260;
+    int alturaBotaoMenu = 55;
 
     GuiSetState(STATE_NORMAL);
-    if (GuiButton((Rectangle){20, 130, 240, 45}, "Inicio")) {
+    if (GuiButton((Rectangle){20, 135, (float)larguraBotaoMenu, (float)alturaBotaoMenu}, "Inicio")) {
         // *telaAtual = TelaInicio; // Descomente e ajuste se necessário
     }
     
     GuiSetState(STATE_PRESSED); // Destaca visualmente a aba de Perfil ativa
-    if (GuiButton((Rectangle){20, 185, 240, 45}, "Meu Perfil")) {
+    if (GuiButton((Rectangle){20, 205, (float)larguraBotaoMenu, (float)alturaBotaoMenu}, "Meu Perfil")) {
         // Já está no perfil
     }
     GuiSetState(STATE_NORMAL);
 
-    // 4. AREA PRINCIPAL DE CONTEUDO (Alinhada a partir de X = 320)
-    int posXConteudo = 320; 
+    // 4. AREA PRINCIPAL DE CONTEUDO (Ajustada para acompanhar o novo menu de 300px + respiro)
+    int posXConteudo = 340; 
+    int margemDireita = 40; 
+    int larguraDisponivel = GetScreenWidth() - posXConteudo - margemDireita;
 
-    DrawText("Meu Perfil", posXConteudo, 100, 28, BLACK);
-    DrawText("Gerencie suas informacoes pessoais e historico", posXConteudo, 140, 14, GRAY);
+    // Títulos principais com tamanhos bem maiores
+    DrawText("Meu Perfil", posXConteudo, 95, 38, BLACK);
+    DrawText("Gerencie suas informações pessoais e histórico", posXConteudo, 142, 18, GRAY);
 
     // Verificação de segurança 
     if (usuario_logado == nullptr) {
-        DrawText("Erro: Nenhum usuário logado.", posXConteudo, 190, 20, RED);
-        if (GuiButton((Rectangle){(float)posXConteudo, 230, 200, 40}, "Voltar ao Login")) {
+        DrawText("Erro: Nenhum usuário logado.", posXConteudo, 190, 22, RED);
+        if (GuiButton((Rectangle){(float)posXConteudo, 230, 220, 45}, "Voltar ao Login")) {
             *telaAtual = TelaLogin;
         }
         return;
     }
 
-    /* 
-       --- CARD DE INFORMAÇÕES DO USUÁRIO OCULTADO A PEDIDO ---
-       Caso queira reativar no futuro, basta remover as barras de comentário.
-       
-       DrawRectangle(posXConteudo, 180, 550, 90, LIGHTGRAY);
-       std::string textoNome = "Nome: " + usuario_logado->get_nome();
-       std::string textoLogin = "Login: " + usuario_logado->get_login();
-       DrawText(textoNome.c_str(), posXConteudo + 20, 200, 16, BLACK);
-       DrawText(textoLogin.c_str(), posXConteudo + 20, 235, 14, DARKGRAY);
-    */
-
-    // 5. SEÇÃO HISTÓRICO DE EMPRÉSTIMO (Movida para cima, ocupando a posição anterior)
-    DrawText("Historico de Emprestimos", posXConteudo, 185, 20, BLACK);
+    // 5. SEÇÃO HISTÓRICO DE EMPRÉSTIMO
+    DrawText("Histórico de Empréstimos", posXConteudo, 195, 26, BLACK);
 
     // Obtém a lista de empréstimos diretamente do objeto usuario_logado
     std::list<Emprestimo> historico = usuario_logado->get_historico_emprestimos();
 
     if (historico.empty()) {
-        DrawRectangle(posXConteudo, 220, 550, 50, LIGHTGRAY);
-        DrawText("Nenhum emprestimo registrado no historico.", posXConteudo + 20, 238, 14, GRAY);
+        DrawRectangle(posXConteudo, 240, larguraDisponivel, 65, LIGHTGRAY);
+        DrawText("Nenhum emprestimo registrado no historico.", posXConteudo + 25, 262, 18, GRAY);
     } else {
-        int posYCard = 220;
+        int posYCard = 240;
+        int alturaCard = 85;
+        int espacamentoCard = 15;
         int contador = 1;
         
         for (const auto& emprestimo : historico) {
@@ -74,16 +78,16 @@ void TelaMeuPerfil::drawTelaMeuPerfil(Telas* telaAtual, Usuario* usuario_logado)
                 nomeLivro = emprestimo.livro->get_titulo();
             }
 
-            // Desenhando em formato de card padronizado
-            DrawRectangle(posXConteudo, posYCard, 550, 65, LIGHTGRAY);
+            // Desenhando em formato de card expandido ocupando toda a largura útil
+            DrawRectangle(posXConteudo, posYCard, larguraDisponivel, alturaCard, LIGHTGRAY);
             
             std::string infoTitulo = std::to_string(contador) + ". " + nomeLivro;
             std::string infoDetalhe = "ID Emprestimo: " + std::to_string(emprestimo.id_emprestimo);
             
-            DrawText(infoTitulo.c_str(), posXConteudo + 20, posYCard + 12, 16, BLACK);
-            DrawText(infoDetalhe.c_str(), posXConteudo + 20, posYCard + 35, 14, GRAY);
+            DrawText(infoTitulo.c_str(), posXConteudo + 25, posYCard + 18, 20, BLACK);
+            DrawText(infoDetalhe.c_str(), posXConteudo + 25, posYCard + 48, 16, DARKGRAY);
 
-            posYCard += 75; 
+            posYCard += alturaCard + espacamentoCard; 
             contador++;
         }
     }

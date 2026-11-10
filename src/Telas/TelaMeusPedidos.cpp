@@ -48,38 +48,54 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
     //GuiSetState(STATE_NORMAL);
 
     // 4. AREA PRINCIPAL DE CONTEUDO
-    int posXConteudo = 320; 
+    int posXConteudo = 320;
+    int margemDireita = 40; // Margem de respiro na ponta direita da tela
+    int larguraDisponivel = GetScreenWidth() - posXConteudo - margemDireita;//adicionado essa parte 
 
     DrawText("Meus pedidos", posXConteudo, 100, 28, BLACK);
     DrawText("Acompanhe o status das suas solicitacoes de livros", posXConteudo, 140, 14, GRAY);
 
-    // ABAS DE FILTRO
+    // ABAS DE FILTRO (Distribuídas uniformemente preenchendo o espaço à direita)
+
+    int qtdBotoes = 5;//adicionado essa parte
+    int espacamentoBotoes = 12;//adicionado essa parte
+    int larguraBotao = (larguraDisponivel - (espacamentoBotoes * (qtdBotoes - 1))) / qtdBotoes;
+    int alturaBotao = 45;//adicionado essa parte
+    int posYBotoes = 175;//adicionado essa parte
+
+    GuiSetStyle(DEFAULT, TEXT_SIZE, 14);
+
+    // Botão 0: Todos
     if (abaSelecionada == 0) GuiSetState(STATE_PRESSED); else GuiSetState(STATE_NORMAL);
-    if (GuiButton((Rectangle){(float)posXConteudo, 185, 90, 35}, "Todos")) { abaSelecionada = 0; }
+    if (GuiButton((Rectangle){(float)posXConteudo + (0 * (larguraBotao + espacamentoBotoes)), (float)posYBotoes, (float)larguraBotao, (float)alturaBotao}, "Todos")) { abaSelecionada = 0; }
 
+    // Botão 1: Recusado
     if (abaSelecionada == 1) GuiSetState(STATE_PRESSED); else GuiSetState(STATE_NORMAL);
-    if (GuiButton((Rectangle){(float)posXConteudo + 95, 185, 90, 35}, "Recusado")) { abaSelecionada = 1; }
+    if (GuiButton((Rectangle){(float)posXConteudo + (1 * (larguraBotao + espacamentoBotoes)), (float)posYBotoes, (float)larguraBotao, (float)alturaBotao}, "Recusado")) { abaSelecionada = 1; }
 
+    // Botão 2: Aprovados
     if (abaSelecionada == 2) GuiSetState(STATE_PRESSED); else GuiSetState(STATE_NORMAL);
-    if (GuiButton((Rectangle){(float)posXConteudo + 190, 185, 90, 35}, "Aprovados")) { abaSelecionada = 2; }
+    if (GuiButton((Rectangle){(float)posXConteudo + (2 * (larguraBotao + espacamentoBotoes)), (float)posYBotoes, (float)larguraBotao, (float)alturaBotao}, "Aprovados")) { abaSelecionada = 2; }
 
+    // Botão 3: Concluído
     if (abaSelecionada == 3) GuiSetState(STATE_PRESSED); else GuiSetState(STATE_NORMAL);
-    if (GuiButton((Rectangle){(float)posXConteudo + 285, 185, 90, 35}, "Concluído")) { abaSelecionada = 3; }
+    if (GuiButton((Rectangle){(float)posXConteudo + (3 * (larguraBotao + espacamentoBotoes)), (float)posYBotoes, (float)larguraBotao, (float)alturaBotao}, "Concluído")) { abaSelecionada = 3; }
 
+    // Botão 4: Finalizado
     if (abaSelecionada == 4) GuiSetState(STATE_PRESSED); else GuiSetState(STATE_NORMAL);
-    if (GuiButton((Rectangle){(float)posXConteudo + 380, 185, 90, 35}, "Finalizado")) { abaSelecionada = 4; }
+    if (GuiButton((Rectangle){(float)posXConteudo + (4 * (larguraBotao + espacamentoBotoes)), (float)posYBotoes, (float)larguraBotao, (float)alturaBotao}, "Finalizado")) { abaSelecionada = 4; }
 
     GuiSetState(STATE_NORMAL);
     
   
-
     // 5. CONTEUDO DINAMICO PERCORRENDO O VETOR DO FUNCIONÁRIO PREMIUM
-
-    Funcionario_Premium* func = dynamic_cast<Funcionario_Premium*>(usuario_logado); //Percorre o vetor do Funcionario Premium
+    Funcionario_Premium* func = dynamic_cast<Funcionario_Premium*>(usuario_logado);
     
     if (func != nullptr) {
         const std::vector<SolicitacaoCompra>& listaPedidos = func->get_pedidos_realizados();
-        int posYCard = 245;
+        int posYCard = 240; 
+        int alturaCard = 105; 
+        int espacamentoCard = 15; 
         int contadorExibido = 0;
 
         // Percorre todos os pedidos do vetor do funcionário
@@ -89,7 +105,7 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
             // Filtra se o pedido deve aparecer na aba atual
             bool deveExibir = false;
             if (abaSelecionada == 0) {
-                deveExibir = true; // Aba Todos exibe tudo
+                deveExibir = true; 
             } else if (abaSelecionada == 1 && statusPedido == "Recusado") {
                 deveExibir = true;
             } else if (abaSelecionada == 2 && statusPedido == "Aprovado") {
@@ -100,36 +116,33 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
                 deveExibir = true;
             }
 
-            // Se corresponder à aba selecionada, desenha o card na tela
+            // Se corresponder à aba selecionada, desenha o card expandido ocupando toda a largura útil
             if (deveExibir) {
-                DrawRectangle(posXConteudo, posYCard, 550, 85, LIGHTGRAY);
-                
+                DrawRectangle(posXConteudo, posYCard, larguraDisponivel, alturaCard, LIGHTGRAY);
                 
                 std::string tituloTexto = std::to_string(contadorExibido + 1) + ". " + pedido.livro.get_titulo();
-                DrawText(tituloTexto.c_str(), posXConteudo + 75, posYCard + 12, 16, BLACK);
+                DrawText(tituloTexto.c_str(), posXConteudo + 20, posYCard + 18, 20, BLACK);
                 
-                std::string autorTexto = pedido.livro.get_autor();
-                DrawText(autorTexto.c_str(), posXConteudo + 75, posYCard + 32, 14, GRAY);
+                std::string autorTexto = "Autor: " + pedido.livro.get_autor();
+                DrawText(autorTexto.c_str(), posXConteudo + 20, posYCard + 48, 16, DARKGRAY);
                 
                 std::string dataTexto = obterDataAtualPedidos(); 
-                DrawText(dataTexto.c_str(), posXConteudo + 75, posYCard + 54, 12, DARKGRAY);
+                DrawText(dataTexto.c_str(), posXConteudo + 20, posYCard + 75, 14, GRAY);
 
-                posYCard += 95;
+                posYCard += alturaCard + espacamentoCard;
                 contadorExibido++;
             }
         }
 
         // Se nenhum pedido foi encontrado para a aba ativa, mostra uma mensagem
         if (contadorExibido == 0) {
-            DrawText("Nenhum pedido encontrado nesta categoria.", posXConteudo, 250, 16, GRAY);
+            DrawText("Nenhum pedido encontrado nesta categoria.", posXConteudo, 250, 18, GRAY);
         }
-
 
     } else {
         //DrawText("Nenhum pedido cadastrado.", posXConteudo, 250, 16, GRAY);
     }
-    }
-
+}
 
     
 
