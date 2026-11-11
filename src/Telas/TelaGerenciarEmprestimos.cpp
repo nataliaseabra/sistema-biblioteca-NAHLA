@@ -128,7 +128,7 @@ void TelaGerenciarEmprestimos::drawTelaConferencia(Bibliotecario* bibliotecario,
     DrawText("Estado do livro:", x, y, 18, BLACK);
     y+= 20;
 
-    GuiToggleGroup(Rectangle{(float)x, (float)y, 100, 30}, "Regular;Amassado;Molhado;Paginas faltando;Inutilizavel", &estado_selecionado);
+    GuiToggleGroup(Rectangle{(float)(x - 4), (float)y, 100, 30}, "Regular;Amassado;Molhado;Paginas faltando;Inutilizavel", &estado_selecionado);
     y += 45;
 
     if(GuiButton(Rectangle{(float)x, (float)y, 240, 38}, "Confirmar devolução")){
@@ -136,7 +136,7 @@ void TelaGerenciarEmprestimos::drawTelaConferencia(Bibliotecario* bibliotecario,
         conferindo_estado = false;
     }
 
-    if(GuiButton(Rectangle{(float)(x+280), (float)y, 240, 38}, "Recusar pedido")){
+    if(GuiButton(Rectangle{(float)(x+260), (float)y, 240, 38}, "Recusar pedido")){
         if(Gerenciador_Emprestimo::recusar_devolucao(id_devolucao)){
             mostrar_aviso("Pedido de devolução recusado.", false);
         }else{
@@ -150,7 +150,7 @@ void TelaGerenciarEmprestimos::drawTelaConferencia(Bibliotecario* bibliotecario,
     }
 }
 void TelaGerenciarEmprestimos::drawTelaGerenciarEmprestimos(Telas* telaAtual, Bibliotecario* bibliotecario_logado){
-    DrawText("GERENCIAR EMPRÉSTIMOS", ajustarConteudoX(MeasureText("GERENCIAR EMPRÉSTIMOS", 30)), 125, 30, DARKBLUE);
+    DrawText("Gerenciar Empréstimos", ajustarConteudoX(MeasureText("Gerenciar Empréstimos", 30)), 85, 30, DARKBLUE);
 
     if(bibliotecario_logado == nullptr){
         DrawText("Nenhum bibliotecario logado.", coluna_usuario, 180, 20, MAROON);
@@ -166,7 +166,7 @@ void TelaGerenciarEmprestimos::drawTelaGerenciarEmprestimos(Telas* telaAtual, Bi
     if(conferindo_estado){
         GuiLock();
     }
-    GuiToggleGroup(Rectangle{(float)coluna_usuario, 75, 220, 45}, "DEVOLUÇÕES PENDENTES", &aba_atual);
+    GuiToggleGroup(Rectangle{(float)coluna_usuario, 125, 220, 45}, "DEVOLUÇÕES PENDENTES", &aba_atual);
     switch(aba_atual){
         case 0:
             drawTelaDevolucoesPendentes(devolucoes_pendentes);

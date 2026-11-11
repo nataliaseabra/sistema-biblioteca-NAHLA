@@ -221,7 +221,7 @@ void TelaMeusEmprestimos::drawTelaConfirmacao(){
     }
 }
 void TelaMeusEmprestimos::drawTelaMeusEmprestimos(Telas* telaAtual, Usuario* usuario_logado){
-    DrawText("MEUS EMPRÉSTIMOS", ajustarConteudoX(MeasureText("MEUS EMPRÉSTIMOS", 30)), 125, 30, DARKBLUE);
+    DrawText("Meus Empréstimos", ajustarConteudoX(MeasureText("Meus Empréstimos", 30)), 85, 30, DARKBLUE);
 
     if(usuario_logado == nullptr){
         DrawText("Nenhum usuario logado.", coluna_titulo, 180, 20, MAROON);
@@ -244,7 +244,7 @@ void TelaMeusEmprestimos::drawTelaMeusEmprestimos(Telas* telaAtual, Usuario* usu
         GuiLock();
     }
 
-    GuiToggleGroup(Rectangle{(float)coluna_titulo, 75, 180, 45}, "EMPRESTIMOS ATIVOS;DEVOLUÇÕES;RESERVAS;HISTÓRICO DE EMPRÉSTIMOS", &aba_atual);
+    GuiToggleGroup(Rectangle{(float)coluna_titulo, 125, 200, 53}, "EMPRESTIMOS ATIVOS;DEVOLUÇÕES;RESERVAS;HISTÓRICO DE EMPRÉSTIMOS", &aba_atual);
 
     switch(aba_atual){
         case 0:
