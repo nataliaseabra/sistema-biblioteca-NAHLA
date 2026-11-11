@@ -116,10 +116,13 @@ void Gerenciador_Emprestimo::entrar_lista_espera(std::shared_ptr<Usuario>& usuar
         livro.adicionar_usuario_lista_espera(usuario);
 
         adicionar_reservas(usuario, livro);
+
+    }else{
+        std::cout << "Erro ao efetuar empréstimo, cheque se você cumpre todas as condições necessárias" << std::endl;
     }
 }
 
-void Gerenciador_Emprestimo::adicionar_reservas(std::shared_ptr<Usuario>& usuario, Livro& livro){
+void Gerenciador_Emprestimo::adicionar_reservas(std::shared_ptr<Usuario>& usuario, const Livro& livro){
     reservas[usuario->get_login()].push_back(livro.get_ISBN());
 }
 

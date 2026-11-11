@@ -103,6 +103,7 @@ CREATE TABLE IF NOT EXISTS pedidos (
     motivo_pedido_recusado TEXT,
     motivo_pedido_nao_concluido TEXT,
     funcionario_login TEXT NOT NULL,
+    ja_catalogado INTEGER NOT NULL,
 
     FOREIGN KEY (livro_isbn) REFERENCES livros(ISBN),
     FOREIGN KEY (funcionario_login) REFERENCES usuariosNAHLA(login)

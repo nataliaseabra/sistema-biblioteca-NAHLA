@@ -109,7 +109,7 @@ class Gerenciador_Emprestimo{
      * @param usuario O usuário que fez a reserva.
      * @param livro O livro cuja lista de espera o usuário foi inserido em.
      */
-    static void adicionar_reservas(std::shared_ptr<Usuario>& usuario, Livro& livro);
+    static void adicionar_reservas(std::shared_ptr<Usuario>& usuario, const Livro& livro);
 
     /**
      * @brief Permite a um usuário sair da lista de espera de um livro que não está em estoque.

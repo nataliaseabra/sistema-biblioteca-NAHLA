@@ -52,7 +52,7 @@ int main()
     Acervo_Pessoas acervoPessoas;
 
     Conexao_bd::inicializarBanco();
-    Conexao_bd::carregarUsuarios(acervoPessoas);
+    Conexao_bd::carregarUsuarios();
     Conexao_bd::carregarLivros();
     InitWindow(GetScreenWidth(), GetScreenHeight(), "NAHLA");
     SetTargetFPS(60);   

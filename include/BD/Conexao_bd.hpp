@@ -47,7 +47,7 @@ class Conexao_bd{
         
         static void atualizarPedido(const SolicitacaoCompra& pedido);
 
-        static void carregarUsuarios(Acervo_Pessoas& acervoPessoas);
+        static void carregarUsuarios();
 
         static void carregarLivros();
 
@@ -57,8 +57,7 @@ class Conexao_bd{
         /**
          * @brief Alimenta as listas dos Acervos e o que for necessário com o banco de dados
          */
-        static void alimentarListas();  //Esse código tem que ser rodado no inicio do main.cpp;
-                                        //Ainda não o implementei
+        static void alimentarListas(); 
 
         static void inicializarBanco();
 
@@ -70,11 +69,9 @@ class Conexao_bd{
 
         static void removerListaEspera(const std::string& ISBN, const std::string& login);
 
-        static void carregarEmprestimos(); // não implementado ainda
+        static void carregarEmprestimos(); 
 
-        static void carregarPedidos(); // não implementado
-
-        static void carregarReservas(); // não implementado
+        static void carregarPedidos(); 
 
 };
 #endif
