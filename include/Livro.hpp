@@ -30,7 +30,8 @@ class Livro{
         int quantidade_disponivel; ///< Quantidade desse exemplar que estão disponíveis
         double preco_unitario; ///< Preço de um exemplar do livro
         std::vector <std::shared_ptr<Usuario>> lista_espera; ///<Lista de espera para aquele livro
-
+        std::string capa;
+        std::string sinopse;
         
     public:
         /**
@@ -45,7 +46,7 @@ class Livro{
          * @param quantidade_exemplares_total Quantidade total daquele exemplar
          */
         Livro(std::string titulo, std::string autor, std::string pais, std::string editora, int ano, std::string CDD, 
-            std::string ISBN, int quantidade_exemplares_total);
+            std::string ISBN, int quantidade_exemplares_total, std::string capa = "", std::string sinopse = "");
         /**
          * @brief Obtem o titulo do livro
          * @return Retorna o titulo do livro
@@ -118,7 +119,6 @@ class Livro{
          */
         void set_preco_unitario(double novo_preco);
 
-
         /**
          * @brief Obtem as informacoes do livro para exibição
          * @return retorna essas informacoes
@@ -152,6 +152,35 @@ class Livro{
          * @return retorna a nova quantidade de usuarios na lista de espera, apos remocao dos que estavam com a conta desativada
          */
         int atualizar_lista_espera();   
+
+        /**
+         * @brief Metodo para obter a capa do livro(caminho para a imagem da capa)
+         * @return retorna a capa do livro
+         */
+         std::string get_capa() const;
+
+        /**
+         * @brief Metodo para atualizar a capa do livro
+         * @param capa caminho para a capa do livro
+         */
+        void set_capa(std::string capa);
+
+        /**
+         * @brief Metodo para verificar se o livro contém ou não uma capa, se não tiver, fica cinza
+         * @return retorna se tem a capa ou não
+         */
+        bool tem_capa();
+
+        /**
+         * @brief Metodo para obter a sinopse do livro
+         * @return retorna a sinopse do livro
+         */
+        std::string get_sinopse();
+
+        /**
+         * @brief Metodo para atualizar a sinopse do livro
+         */
+        void set_sinopse(std::string sinopse);
 };
 
 #endif

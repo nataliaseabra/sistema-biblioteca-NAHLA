@@ -99,13 +99,13 @@ class Usuario {
          * @brief Insere um livro na lista de livros do usuario.
          * @param livro o livro que vai ser adicionado
          */
-        void inserir_livro(Livro& livro);
+        void inserir_livro(const Livro& livro);
 
         /**
          * @brief remove um livro na lista de livros do usuário através do seu ISBN.
          * @param livro o livro que vai ser retirado
          */
-        void remover_livro(std::string ISBN);
+        void remover_livro(const std::string ISBN);
 
         /**
          * @brief Verifica se a conta do usuário está ativa.

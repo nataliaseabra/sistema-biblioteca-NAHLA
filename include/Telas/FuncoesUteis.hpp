@@ -2,6 +2,7 @@
 #define FUNCOESUTEIS
 #include "raygui.h"
 #include "raylib.h"
+#include "Acervo_Livro.hpp"
 
 
 enum Telas{
@@ -14,28 +15,35 @@ enum Telas{
     TelaLivroEspecifico, //tela 6 ->henrique
     TelaPedirLivro, //tela 7 ; ->natalia tela p pedir livro qnd ele ainda n existe(so disponivel p func premium)
     TelaMeusPedidos, //tela 8 ->aline
-    TelaGerenciarEmprestimos //tela 9 ->leticia
+    TelaGerenciarEmprestimos, //tela 9 ->leticia
+    TelaGerenciarBiblioteca //tela 10 
 };
 
-enum class SecaoTelaInicial {
+enum SecaoTelaInicial {
     Inicio,
     Acervo,
     MeusEmprestimos,
     MeusPedidos, 
     PedirLivro,
-    GerenciarEmprestimos
+    GerenciarEmprestimos,
+    GerenciarBiblioteca,
+    MeuPerfil,
+    TeladeFora
 };
 extern int opcaodropdown;
 extern bool editandodropdown;
 extern bool dropdownaberto;
 extern bool exibirconfirmacao;
 extern int opcaoMenu;
+extern bool abriroutratela;
 extern SecaoTelaInicial secaoAtual;
 void desenharHeader(Telas* telaAtual);
-void desenharMenuUsuario();
-void desenharMenuProfessor();
-void desenharMenuBibliotecario();
-int ajustarx(int x);
+void desenharMenuUsuario(Telas* telaAtual, Acervo_Livro acervoLivro);
+void desenharMenuProfessor(Telas* telaAtual, Acervo_Livro acervoLivro);
+void desenharMenuBibliotecario(Telas* telaAtual, Acervo_Livro acervoLivro);
+float ajustarx(int x);
+float ajustary(int y);
 int ajustarConteudoX(int larguraElemento);
+float ajustarxModal(int posxModal, int largura_modal, int largura_elemento);
 
 #endif

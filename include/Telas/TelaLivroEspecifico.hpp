@@ -5,6 +5,6 @@
 
 class TelaLivroEspecifico{
     public:
-    static void drawTelaLivroEspecifico(Telas* telaAtual);
+    static void drawTelaLivroEspecifico(std::string ISBN);
 };
 #endif

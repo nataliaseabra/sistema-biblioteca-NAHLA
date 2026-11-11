@@ -1,13 +1,19 @@
 #include "FuncoesUteis.hpp"
 #include "Usuario.hpp"
+#include "TelaUsuario.hpp"
 int opcaodropdown = 0;
 bool editandodropdown = false;
 bool dropdownaberto = false;
 bool exibirconfirmacao = false;
 int opcaoMenu = 0;
+bool abriroutratela = false;
 SecaoTelaInicial secaoAtual = SecaoTelaInicial::Inicio;
-int ajustarx(int x){
+float ajustarx(int x){
      return (GetScreenWidth() - x)/2;
+}
+
+float ajustary(int y){
+     return (GetScreenHeight() - y)/2;
 }
 
 int ajustarConteudoX(int larguraElemento) {
@@ -16,8 +22,16 @@ int ajustarConteudoX(int larguraElemento) {
     return 280 + (larguraDisponivel - larguraElemento) / 2;
 }
 
-void desenharHeader(Telas* telaAtual){
+float ajustarxModal(int posxModal, int largura_modal, int largura_elemento){ //se for texto, aq p chamar usa measure text
+    return posxModal + (largura_modal - largura_elemento) / 2;
+}
 
+void desenharHeader(Telas* telaAtual){
+      if(TelaUsuario::getabrirOutraTela() || exibirconfirmacao){
+          GuiDisable();
+     }else{
+          GuiEnable();
+     }
     const int alturaHeader = 70;
     const int margem = 25;
      DrawRectangle(
@@ -35,46 +49,56 @@ void desenharHeader(Telas* telaAtual){
      DrawText("NAHLA - Biblioteca",20,22,25,WHITE);
 
     if(GuiDropdownBox(
-    {GetScreenWidth() - 160 - 20, 15, 160, 40},
+    (Rectangle){GetScreenWidth() - 160 - 20, 15, 160, 40},
        GuiIconText(ICON_PLAYER, "Minha conta;Meu Perfil;Sair"),
     &opcaodropdown,
     dropdownaberto)){
         if(dropdownaberto){
-            if(opcaodropdown == 1)
+            if(opcaodropdown == 1){
+                opcaoMenu = -1;
                 *telaAtual = TelaMeuPerfil;
+            }
             else if(opcaodropdown == 2 ) {
                 exibirconfirmacao = true;
-            }
+                    opcaoMenu = 0;
+               }
         }
 
         dropdownaberto = !dropdownaberto;
     }
     if(exibirconfirmacao){
+     GuiEnable();
+           opcaodropdown = 0;
          int botaoSelecionado = -1;
-        GuiMessageBox({250, 180, 300, 160},"Confirmar saida","Deseja realmente sair?","Sim;Nao",&botaoSelecionado);
-        
+        GuiMessageBox({ajustarConteudoX(250), 180, 300, 160},"Confirmar saida","Deseja realmente sair?","Sim;Nao",&botaoSelecionado);
     if (botaoSelecionado == 1) {
         opcaodropdown = 0;
+        secaoAtual = TeladeFora;
         *telaAtual = TelaLogin;
         exibirconfirmacao = false;
     }
     else if (botaoSelecionado == 0 || botaoSelecionado == 2) {
-        opcaodropdown = 0;
         exibirconfirmacao = false;
 
     }
     }
 }
 
-void desenharMenuUsuario(){
-      // Fundo do menu
+
+void desenharMenuUsuario(Telas* telaAtual, Acervo_Livro acervoLivro){
+     if(TelaUsuario::getabrirOutraTela() || exibirconfirmacao){
+          GuiDisable();
+     }else{
+          GuiEnable();
+     }
+     // Fundo do menu
     DrawRectangle(0, 70, 280, GetScreenHeight() - 70, WHITE);
 
     // Linha que separa o menu do resto da tela
     DrawLine(280, 70, 280, GetScreenHeight(), LIGHTGRAY);
 
     // Título
-    DrawText("NAVEGACAO", 20, 95, 15, GRAY);
+    DrawText("Menu Principal", 20, 95, 15, GRAY);
 
      GuiToggleGroup(
     {20, 130, 240, 55},
@@ -86,21 +110,32 @@ void desenharMenuUsuario(){
      {
      case 0:
           secaoAtual = SecaoTelaInicial::Inicio;
+          TelaUsuario::desenharInicio(telaAtual); //testar se da para fazer um if do secaoAtual no usuario 
+          *telaAtual = TelaUsuario;
+          ClearBackground(RAYWHITE);
           break;
-     
      case 1: 
           secaoAtual = SecaoTelaInicial::Acervo;
-
-     case 2:
+          TelaUsuario::desenharAcervo(telaAtual, acervoLivro );
+          *telaAtual = TelaUsuario;
+          ClearBackground(RAYWHITE);
+          break;  
+     case 2: 
           secaoAtual = SecaoTelaInicial::MeusEmprestimos;
-          break;
+          *telaAtual = TelaMeusEmprestimos;
+          ClearBackground(RAYWHITE);
      default:
           break;
      }     
 
 }
 
-void desenharMenuProfessor(){
+void desenharMenuProfessor(Telas* telaAtual, Acervo_Livro acervoLivro){
+    if(TelaUsuario::getabrirOutraTela() || exibirconfirmacao){
+          GuiDisable();
+     }else{
+          GuiEnable();
+     }
     // Fundo do menu
     DrawRectangle(0, 70, 280, GetScreenHeight() - 70, WHITE);
 
@@ -108,34 +143,53 @@ void desenharMenuProfessor(){
     DrawLine(280, 70, 280, GetScreenHeight(), LIGHTGRAY);
 
     // Título
-    DrawText("NAVEGACAO", 20, 95, 15, GRAY);
+    DrawText("Menu Principal", 20, 95, 15, GRAY);
 
      GuiToggleGroup(
     {20, 130, 240, 55},
     "Inicio\nAcervo\nMeus emprestimos\nMeus Pedidos\nPedir Livro",
     &opcaoMenu
 );
-
-     switch (opcaoMenu)
+    switch (opcaoMenu)
      {
      case 0:
           secaoAtual = SecaoTelaInicial::Inicio;
+          TelaUsuario::desenharInicio(telaAtual);
+          *telaAtual = TelaUsuario;
+          ClearBackground(RAYWHITE);
           break;
-     
      case 1: 
           secaoAtual = SecaoTelaInicial::Acervo;
-     
-     case 2:
+          TelaUsuario::desenharAcervo(telaAtual, acervoLivro );
+          *telaAtual = TelaUsuario;
+          break;  
+     case 2: 
           secaoAtual = SecaoTelaInicial::MeusEmprestimos;
+          *telaAtual = TelaMeusEmprestimos;
+          ClearBackground(RAYWHITE);
           break;
-
+     case 3: 
+          secaoAtual = SecaoTelaInicial::MeusPedidos;
+           *telaAtual = TelaMeusPedidos;
+          ClearBackground(RAYWHITE);
+          break;
+     case 4: 
+          secaoAtual = SecaoTelaInicial::PedirLivro;
+          *telaAtual = TelaPedirLivro;
+          ClearBackground(RAYWHITE);
+          break;
      default:
           break;
      }     
 
 }
 
-void desenharMenuBibliotecario(){
+void desenharMenuBibliotecario(Telas* telaAtual, Acervo_Livro acervoLivro){
+      if(TelaUsuario::getabrirOutraTela() || exibirconfirmacao){
+          GuiDisable();
+     }else{
+          GuiEnable();
+     }
    // Fundo do menu
     DrawRectangle(0, 70, 280, GetScreenHeight() - 70, WHITE);
 
@@ -143,31 +197,55 @@ void desenharMenuBibliotecario(){
     DrawLine(280, 70, 280, GetScreenHeight(), LIGHTGRAY);
 
     // Título
-    DrawText("NAVEGACAO", 20, 95, 15, GRAY);
+    DrawText("Menu Principal", 20, 95, 15, GRAY);
 
      GuiToggleGroup(
     {20, 130, 240, 55},
-    "Inicio\nAcervo\nMeus emprestimos\nMeus Pedidos\nPedir Livro\nGerenciar Emprestimos",
+
+    "Inicio\nAcervo\nMeus emprestimos\nMeus Pedidos\nPedir Livro\nGerenciar Emprestimos\nGerenciar Biblioteca",
+
     &opcaoMenu
 );
 
      switch (opcaoMenu)
      {
-     case 0:
+       case 0:
           secaoAtual = SecaoTelaInicial::Inicio;
+          TelaUsuario::desenharInicio(telaAtual);
+          *telaAtual = TelaUsuario;
+          ClearBackground(RAYWHITE);
           break;
-     
      case 1: 
           secaoAtual = SecaoTelaInicial::Acervo;
-
-     case 2:
+          TelaUsuario::desenharAcervo(telaAtual, acervoLivro );
+          *telaAtual = TelaUsuario;
+          ClearBackground(RAYWHITE);
+          break;  
+     case 2: 
           secaoAtual = SecaoTelaInicial::MeusEmprestimos;
+          *telaAtual = TelaMeusEmprestimos;
+          ClearBackground(RAYWHITE);
           break;
-
-     case 3:
+     case 3: 
+          secaoAtual = SecaoTelaInicial::MeusPedidos;
+           *telaAtual = TelaMeusPedidos;
+          ClearBackground(RAYWHITE);
+          break;
+     case 4: 
+          secaoAtual = SecaoTelaInicial::PedirLivro;
+          *telaAtual = TelaPedirLivro;
+          ClearBackground(RAYWHITE);
+          break;
+     case 5: 
           secaoAtual = SecaoTelaInicial::GerenciarEmprestimos;
+          *telaAtual = TelaGerenciarEmprestimos;
+          ClearBackground(RAYWHITE);
           break;
-          
+     case 6:
+          secaoAtual = SecaoTelaInicial::GerenciarBiblioteca;
+          *telaAtual = TelaGerenciarBiblioteca;
+          ClearBackground(RAYWHITE);
+          break;
      default:
           break;
      }     

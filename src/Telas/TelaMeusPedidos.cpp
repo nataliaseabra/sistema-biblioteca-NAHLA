@@ -30,11 +30,11 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
     ClearBackground(WHITE);
 
     // 2. HEADER PADRAO DO SISTEMA
-    desenharHeader(telaAtual);
+   // desenharHeader(telaAtual);
 
     // 3. MENU LATERAL
     
-    desenharMenuProfessor(); 
+ //   desenharMenuProfessor(); 
 
     //DrawRectangle(0, 70, 280, GetScreenHeight() - 70, WHITE);
     //DrawLine(280, 70, 280, GetScreenHeight(), LIGHTGRAY);

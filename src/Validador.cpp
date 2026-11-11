@@ -16,8 +16,11 @@ bool Validador::is_texto_valido(const std::string& str){
 }
 
 //validador dados livro
+
+
+
 bool Validador::validar_dados(std::string titulo, std::string autor, std::string pais, std::string editora, int ano, 
-    std::string CDD, std::string ISBN, int quantidade_exemplares_total){ //n precisa indicar q e static aq, n sabia kk(deu erro)
+    std::string CDD, std::string ISBN, int quantidade_exemplares_total){ 
     if(!is_texto_valido(titulo)){
         return false;
     }
@@ -33,18 +36,25 @@ bool Validador::validar_dados(std::string titulo, std::string autor, std::string
     else if(ano < 0 || ano > 2026){
         return false;
     }
-    else if(!is_texto_valido(CDD)){ //tem tamanho fixo p verificar tbm ou n?
+    else if(!is_texto_valido(CDD)){ 
         return false;
     }
-    else if(!is_texto_valido(ISBN)){ //msm d cima, n sei, google falou q acho q livros antigos tem 10 e novos 13, mas n sei como tratar isso
+    else if(!is_texto_valido(ISBN)){
         return false;
     }
-    else if(quantidade_exemplares_total < 0){ //acho q o livro q bibliotecario for adicionar no acervo tem q ter ao
-// menos 1 exemplar ne
+    else if(quantidade_exemplares_total < 0){ 
         return false;
     }
-    return true; //passou em td? ent agr libera p chamar o construtor de livro e criar o objeto livro msm(no qt la)
+    return true; 
 }
+
+
+//n precisa indicar q e static aq, n sabia kk(deu erro)
+//tem tamanho fixo p verificar tbm ou n?
+//msm d cima, n sei, google falou q acho q livros antigos tem 10 e novos 13,  mas n sei como tratar isso
+//acho q o livro q bibliotecario for adicionar no acervo tem q ter ao
+// menos 1 exemplar ne
+//passou em td? ent agr libera p chamar o construtor de livro e criar o objeto livro msm(no qt la)
 
 //validar dados dos Usuarios
 bool Validador::validar_dados(int id, std::string login, std::string senha, std::string nome){
@@ -79,16 +89,18 @@ bool Validador::validar_dados(Livro& livro, double preco_unitario, int quantidad
         return false; //se o livro for falso, n sei se isso realmente precisa, pq p criar o livro la ja vou chamar o conferir 
         //dados livro antes msm
     }
-    else if(quantidade <= 0){ //tem q pedir no minimo um livro ne ;-;
+    else if(quantidade <= 0){ //
         return false;
     }
     // else if(idpedido < 0){ //@qnd chamar tem q passar pedidos_realizados.size(), n deixar p usuario pq vai errar
     //     return false;
     // }
-    else if(quantidade > 0 && preco_unitario > 0){
-        livro.set_preco_unitario(preco_unitario); //vai alterar o preco unitario do livro
+    else if(preco_unitario < 0){
+        return false;
     }
-    return true; //ai chama p poder criar pedido dps ;)
+
+    livro.set_preco_unitario(preco_unitario); //vai alterar o preco unitario do livro
+    return true;
 }
 
 bool Validador::is_id_pedido_valido(int id_pedido, const std::vector <SolicitacaoCompra>& pedidos_funcionario){

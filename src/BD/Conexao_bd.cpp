@@ -1,7 +1,11 @@
 #include "Conexao_bd.hpp"
 #include "Conversor_Data.hpp"
 #include "Acervo_Livro.hpp"
+#include <memory>
+#include "Gerenciador_Emprestimo.hpp"
+
 Banco_de_dados Conexao_bd::NAHLAbd;
+
 void Conexao_bd::inicializarBanco(){
 
     NAHLAbd.abrir();
@@ -16,8 +20,8 @@ void Conexao_bd::inserirlivro(const Livro& livro){
     NAHLAbd.abrir();
 
     const char* sql =
-        "INSERT INTO livros (autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total, titulo) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?);";
+        "INSERT INTO livros (autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total, titulo, diretoriocapa) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);";
 
 
     sqlite3_stmt* comando = nullptr;
@@ -68,13 +72,18 @@ void Conexao_bd::inserirlivro(const Livro& livro){
         comando, 8, livro.get_titulo().c_str(), -1, SQLITE_TRANSIENT
     );
 
+    sqlite3_bind_text(
+        comando, 9, livro.get_capa().c_str(), -1, SQLITE_TRANSIENT
+    );
+
+
     int resultado_step = sqlite3_step(comando);
     if (resultado_step != SQLITE_DONE) {
         // Tratar erro de inserção
     }
 
     sqlite3_finalize(comando);
-    NAHLAbd.fechar();
+    NAHLAbd.fechar();     
 
 }
 
@@ -330,7 +339,8 @@ void Conexao_bd::atualizarLivro(const Livro& livro) {
         "CDD = ?, "
         "quantidade_exemplares_total = ?, "
         "quantidade_disponivel = ?, "
-        "preco_unitario = ? "
+        "preco_unitario = ?, "
+        "diretoriocapa = ? "
         "WHERE ISBN = ?;";
 
     sqlite3_prepare_v2(
@@ -351,7 +361,7 @@ void Conexao_bd::atualizarLivro(const Livro& livro) {
     sqlite3_bind_int(stmt, 8, livro.get_quantidade_disponivel());
     sqlite3_bind_double(stmt, 9, livro.get_preco_unitario());
     sqlite3_bind_text(stmt, 10, livro.get_ISBN().c_str(), -1, SQLITE_TRANSIENT);
-
+    sqlite3_bind_text(stmt, 11, livro.get_capa().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_step(stmt);
 
     sqlite3_finalize(stmt);
@@ -608,10 +618,17 @@ Livro Conexao_bd::lerLivro(sqlite3_stmt* stmt) {
         int quantidade_exemplares_total = sqlite3_column_int(stmt, 7);
         int quantidade_disponivel = sqlite3_column_int(stmt, 8);
         double preco_unitario = sqlite3_column_double(stmt, 9);
+        std::string capa = "";
+        if (sqlite3_column_type(stmt, 10) != SQLITE_NULL) {
+        capa = reinterpret_cast<const char*>(
+        sqlite3_column_text(stmt, 10)
+    );
+}
 
         Livro livro(titulo, autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total);
         livro.set_quantidade_disponivel(quantidade_disponivel);
         livro.set_preco_unitario(preco_unitario);
+        livro.set_capa(capa);
     return livro;
 }
 
@@ -654,7 +671,7 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioUFMG(const std::string logi
         "FROM usuariosUFMG "
         "WHERE login = ?";
 
-     int resultado = sqlite3_prepare_v2(
+    int resultado = sqlite3_prepare_v2(
         NAHLAbd.getConexao(),
         sql,
         -1,
@@ -691,7 +708,15 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioUFMG(const std::string logi
     std::string nomeencontrado = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2)); 
 
     std::unique_ptr<Usuario> usuarioencontrado(new Usuario(idencontrado,loginencontrado,loginencontrado,nomeencontrado));
-    
+    if(idencontrado == 10 || idencontrado == 11 || idencontrado == 14){
+        usuarioencontrado = std::unique_ptr<Usuario>(new Usuario(idencontrado, loginencontrado, loginencontrado, nomeencontrado));
+    }
+    else if(idencontrado == 12){
+        usuarioencontrado = std::unique_ptr<Usuario>(new Professor(idencontrado, loginencontrado, loginencontrado, nomeencontrado));
+    }
+    else if(idencontrado == 13){
+        usuarioencontrado = std::unique_ptr<Usuario>(new Bibliotecario(idencontrado, loginencontrado, loginencontrado, nomeencontrado));
+    }
     sqlite3_finalize(stmt);
     NAHLAbd.fechar();
     return usuarioencontrado;
@@ -703,9 +728,7 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioUFMG(const std::string logi
     NAHLAbd.fechar();
     return nullptr;
     }
-    
 }
-
 
 std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioNAHLA(const std::string login){
     NAHLAbd.abrir();
@@ -758,7 +781,17 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioNAHLA(const std::string log
            data_penalizacao_fim_existente = Conversor_Data::converterStringParaData(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5)));
         }
          bool conta_ativa_existente = sqlite3_column_int(stmt, 6);
-        std::unique_ptr<Usuario> auxexistente(new Usuario(idexistente,loginexistente,senhaexistente,nomeexistente));
+         std::unique_ptr<Usuario> auxexistente;
+        if(idexistente == 10 || idexistente == 11 || idexistente == 14){
+            auxexistente = std::unique_ptr<Usuario>(new Usuario(idexistente, loginexistente, senhaexistente, nomeexistente));
+        }
+        else if(idexistente == 12){
+            auxexistente = std::unique_ptr<Usuario>(new Professor(idexistente, loginexistente, senhaexistente, nomeexistente));
+        }
+        else if(idexistente == 13){
+            auxexistente = std::unique_ptr<Usuario>(new Bibliotecario(idexistente, loginexistente, senhaexistente, nomeexistente));
+        }
+        
         auxexistente->set_penalizado(penalizadoexistente);
         auxexistente->set_data_penalizacao_fim(data_penalizacao_fim_existente);
         auxexistente->set_conta_ativa(conta_ativa_existente);
@@ -788,4 +821,177 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioNAHLA(const std::string log
     NAHLAbd.fechar();
 return nullptr;
 
+}
+
+void Conexao_bd::carregarListaEspera() {
+    Acervo_Livro acervoLivro;
+    Acervo_Pessoas acervoPessoas;
+
+    NAHLAbd.abrir();
+
+    sqlite3_stmt* stmt = nullptr;
+
+    const char* sql =
+        "SELECT emEspera.livro_isbn, usuarios.login, usuarios.id"
+        "FROM emEspera"
+        "INNER JOIN usuarios"
+        "ON emEspera.usuario_login = usuarios.login;";
+
+    sqlite3_prepare_v2(
+        NAHLAbd.getConexao(),
+        sql,
+        -1,
+        &stmt,
+        nullptr
+    );
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        std::string ISBN = reinterpret_cast<const char*>(
+            sqlite3_column_text(stmt, 0)
+        );
+
+        std::string login = reinterpret_cast<const char*>(
+            sqlite3_column_text(stmt, 1)
+        );
+
+        int id = sqlite3_column_int(stmt, 2);
+
+        const Livro* livro = acervoLivro.BuscarLivro(ISBN);
+
+        if (livro == nullptr) {
+            continue;
+        }
+
+        Usuario* usuario = acervoPessoas.buscarUsuario(login, id);
+
+        usuario -> inserir_livro(*livro);
+    }
+
+    sqlite3_finalize(stmt);
+    
+    NAHLAbd.fechar();
+}
+
+void Conexao_bd::adicionarListaEspera(const std::string& ISBN, const std::string& login) {
+    NAHLAbd.abrir();
+
+    sqlite3_stmt* stmt = nullptr;
+
+    const char* sql =
+        "INSERT INTO emEspera (livro_isbn, usuario_login) "
+        "VALUES (?, ?);";
+
+    sqlite3_prepare_v2(NAHLAbd.getConexao(), sql, -1, &stmt, nullptr);
+
+    sqlite3_bind_text(stmt, 1, ISBN.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 2, login.c_str(), -1, SQLITE_TRANSIENT);
+
+    sqlite3_step(stmt);
+
+    sqlite3_finalize(stmt);
+    NAHLAbd.fechar();
+}
+
+void Conexao_bd::removerListaEspera(const std::string& ISBN, const std::string& login) {
+    NAHLAbd.abrir();
+
+    sqlite3_stmt* stmt = nullptr;
+
+    const char* sql =
+        "DELETE FROM emEspera "
+        "WHERE livro_isbn = ? AND usuario_login = ?;";
+
+    sqlite3_prepare_v2(NAHLAbd.getConexao(), sql, -1, &stmt, nullptr);
+
+    sqlite3_bind_text(stmt, 1, ISBN.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 2, login.c_str(), -1, SQLITE_TRANSIENT);
+
+    sqlite3_step(stmt);
+
+    sqlite3_finalize(stmt);
+    NAHLAbd.fechar();
+}
+
+void Conexao_bd::carregarEmprestimos(){
+
+    Acervo_Livro acervoLivro;
+    Acervo_Pessoas acervoPessoas;
+
+    NAHLAbd.abrir();
+
+    sqlite3_stmt* stmt = nullptr;
+
+    const char* sql =
+        "SELECT emprestimos.id_emprestimo, emprestimos.usuario_login, usuarios.id, emprestimos.livro_isbn, emprestimos.data_emprestimo, emprestimos.data_devolucao, "
+        "emprestimos.data_devolucao_real, emprestimos.ativo, emprestimos.livro_danificado"
+        "FROM emprestimos "
+        "INNER JOIN usuarios "
+        "ON emprestimos.usuario_login = usuarios.login;";
+
+    sqlite3_prepare_v2(
+        NAHLAbd.getConexao(),
+        sql,
+        -1,
+        &stmt,
+        nullptr
+    );
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+
+        int id_emprestimo = sqlite3_column_int(stmt, 0);
+
+        std::string login = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
+
+        int id_usuario = sqlite3_column_int(stmt, 2);
+
+        std::string ISBN = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3));
+
+        std::string data_emprestimo = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4));
+
+        std::string data_devolucao = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5));
+
+        std::string data_devolucao_real;
+
+        if (sqlite3_column_type(stmt, 6) != SQLITE_NULL) {
+            data_devolucao_real = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 6));
+        }
+
+        bool ativo = sqlite3_column_int(stmt, 7);
+        bool livro_danificado = sqlite3_column_int(stmt, 8);
+
+        Usuario* usuario = acervoPessoas.buscarUsuario(login, id_usuario);
+
+        const Livro* livro = acervoLivro.BuscarLivro(ISBN);
+
+        if (livro == nullptr) {
+            continue;
+        }
+
+        // Conversão das datas
+        Emprestimo* emprestimo = new Emprestimo();
+
+        emprestimo->id_emprestimo = id_emprestimo;
+
+        emprestimo->usuario = std::shared_ptr<Usuario>(usuario, [](Usuario*) {});
+
+        emprestimo->livro = const_cast<Livro*>(livro);
+
+        emprestimo->data_Emprestimo = Conversor_Data::converterStringParaData(data_emprestimo);
+
+        emprestimo->data_Devolucao = Conversor_Data::converterStringParaData(data_devolucao);
+
+        if (!data_devolucao_real.empty()) {
+            emprestimo->data_Devolucao_Real = Conversor_Data::converterStringParaData(data_devolucao_real);
+        }
+
+        emprestimo->ativo = ativo;
+        emprestimo->livro_danificado = livro_danificado;
+
+        // Inserção na estrutura map geral
+        Gerenciador_Emprestimo::adicionar_emprestimos(*emprestimo);
+
+        // Inserção na lista de empréstimos do usuário
+        usuario->inserir_historico_emprestimo(*emprestimo);
+    }
+
+    sqlite3_finalize(stmt);
+    NAHLAbd.fechar();
 }

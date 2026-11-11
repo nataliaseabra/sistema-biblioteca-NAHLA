@@ -1,5 +1,6 @@
 #include "Usuario.hpp"
 #include "Validador.hpp"
+#include "Conexao_bd.hpp"
 #include <stdexcept>
 
 Usuario::Usuario(int id, std::string login, std::string senha, std::string nome) : 
@@ -45,16 +46,18 @@ bool Usuario::is_penalizado() const{
     return this -> penalizado;
 }
 
-void Usuario::inserir_livro(Livro& livro){
+void Usuario::inserir_livro(const Livro& livro){
     Livros_em_espera.push_back(livro);
+    Conexao_bd::adicionarListaEspera(livro.get_ISBN(), this->login);
 }
 
 void Usuario::remover_livro(std::string ISBN){
     for (auto it = this->Livros_em_espera.begin(); it != this->Livros_em_espera.end(); it++)
     {
-        if (it->get_ISBN() == ISBN)
+        if (it -> get_ISBN() == ISBN)
         {
             this->Livros_em_espera.erase(it);
+            Conexao_bd::removerListaEspera(ISBN, this->login);
             break;
         }
    }

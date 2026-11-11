@@ -19,7 +19,6 @@
 #include "../include/Telas/TelaUsuario.hpp"
 #include "../include/Telas/TelaPedirLivro.hpp"
 
-
 void DrawGrid2D(int espacamento)
 {
     int largura = GetScreenWidth();
@@ -55,52 +54,117 @@ int main()
     Conexao_bd::inicializarBanco();
     Conexao_bd::carregarUsuarios(acervoPessoas);
     Conexao_bd::carregarLivros();
-    InitWindow(800, 600, "NAHLA");
-    SetTargetFPS(60);
+    InitWindow(GetScreenWidth(), GetScreenHeight(), "NAHLA");
+    SetTargetFPS(60);   
 
-    // Telas telaAtual = TelaUsuario;
+     // Telas telaAtual = TelaUsuario;
     Telas telaAtual = TelaLogin;
-   
+   std::shared_ptr<Usuario> usuarioTeste =
+    std::make_shared<Usuario>(
+        11,
+        "2026000001",
+        "senha",
+        "Joao"
+    );
+
+// 2. Criar livro de teste
+Livro livroTeste(
+    "Codigo Limpo",
+    "Robert C. Martin",
+    "Estados Unidos",
+    "Alta Books",
+    2009,
+    "005.1",
+    "9788576082675",
+    7
+);
+
+livroTeste.set_capa("design/imagens/codigo_limpo.png");
+
+// 3. Inserir livro no acervo
+acervoLivro.InserirLivroAcervo(livroTeste);
+
+// 4. Registrar emprestimo
+int id = Gerenciador_Emprestimo::pegar_livro_emprestado(
+    usuarioTeste,
+    livroTeste,
+    acervoLivro
+);
+
+// 5. Solicitar devolucao
+if (id > 0) {
+    bool solicitado =
+        Gerenciador_Emprestimo::solicitar_devolucao(id);
+}
     while (!WindowShouldClose())
     {
         BeginDrawing();
         ClearBackground(RAYWHITE);
-        DrawGrid2D(50); 
+        
+    //     TelaProfessor, //tela 2
+    // TelaBibliotecario, //tela 3
+    // TelaMeuPerfil, //tela 4
+    // TelaMeusEmprestimos, //tela 5
+    // TelaLivroEspecifico, //tela 6
+    // TelaPedirLivro, //tela 7 ; tela p pedir livro qnd ele ainda n existe(so disponivel p func premium)
+    // TelaMeusPedidos, //tela 8
+    // TelaGerenciarEmprestimos
 
-        switch(telaAtual){
-            case  TelaLogin: {
-                TelaLogin::drawLogin(&telaAtual);                                                           
+      if(TelaLogin::getUsuarioLogado() != nullptr && secaoAtual != SecaoTelaInicial::TeladeFora){
+        if(TelaLogin::getUsuarioLogado()->get_id() == 10 || TelaLogin::getUsuarioLogado()->get_id() == 11 || TelaLogin::getUsuarioLogado()->get_id() == 14){
+            desenharMenuUsuario(&telaAtual, acervoLivro);
+        }else if(TelaLogin::getUsuarioLogado()->get_id() == 12){
+            desenharMenuProfessor(&telaAtual, acervoLivro);
+        }else if(TelaLogin::getUsuarioLogado()->get_id() == 13){
+            desenharMenuBibliotecario(&telaAtual, acervoLivro);
+          //  Bibliotecario* bibliotecario = dynamic_cast<Bibliotecario*>(TelaLogin::getUsuarioLogado().get());
+           // TelaBibliotecario::desenharConteudoBibliotecario(&telaAtual, bibliotecario, acervoLivro, acervoPessoas);
+           // desenharMenuBibliotecario();
+        }
+    }
+     desenharHeader(&telaAtual);
+  switch(telaAtual){
+            case  TelaLogin:{
+                 GuiUnlock();
+                 DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), WHITE);
+                TelaLogin::drawLogin(&telaAtual); 
+                GuiLock();                                                           
                 break;
             }
             case TelaUsuario: {//PRIORIDADE
-                TelaUsuario::drawTelaUsuario(&telaAtual, acervoLivro, acervoPessoas);
+                 GuiUnlock();
+                TelaUsuario::drawTelaUsuario(&telaAtual, acervoLivro);
                 break;
             }
             case TelaProfessor:{
-                TelaProfessor::drawTelaProfessor(&telaAtual);
+                 GuiUnlock();
+                TelaProfessor::drawTelaProfessor(&telaAtual, acervoLivro);
                 break;
             }
             case TelaBibliotecario: {
+                 GuiUnlock();
                 Bibliotecario* bibliotecario_logado = dynamic_cast<Bibliotecario*>(TelaLogin::getUsuarioLogado().get());
-                TelaBibliotecario::drawTelaBibliotecario(&telaAtual, bibliotecario_logado); 
+                TelaBibliotecario::drawTelaBibliotecario(&telaAtual, bibliotecario_logado, acervoLivro, acervoPessoas); 
                 break;
             }
             case TelaMeuPerfil:{ ///PRIORIDADE 2
+                 GuiUnlock();
                 TelaMeuPerfil::drawTelaMeuPerfil(&telaAtual, &(*(TelaLogin::getUsuarioLogado())));
+                  ClearBackground(RAYWHITE);
                 break;
             }
             case TelaMeusEmprestimos: {
+                GuiUnlock();
                 Usuario* usuario = TelaLogin::getUsuarioLogado().get();
                 TelaMeusEmprestimos::drawTelaMeusEmprestimos(&telaAtual, usuario);
-                break;
-            }
-            case TelaLivroEspecifico: {
-                TelaLivroEspecifico::drawTelaLivroEspecifico(&telaAtual);
+                 ClearBackground(RAYWHITE);
                 break;
             }
             case TelaPedirLivro: {
+                 GuiUnlock();
                 Funcionario_Premium* funcionario = dynamic_cast<Funcionario_Premium*>(TelaLogin::getUsuarioLogado().get());
                 TelaPedirLivro::drawTelaPedirLivro(&telaAtual, funcionario);
+                ClearBackground(RAYWHITE);
                 break;
             }
             case TelaMeusPedidos: {
@@ -109,6 +173,7 @@ int main()
                 break;
             }
             case TelaGerenciarEmprestimos: {
+                 GuiUnlock();
                 Bibliotecario* bibliotecario = dynamic_cast<Bibliotecario*>(TelaLogin::getUsuarioLogado().get());
                 TelaGerenciarEmprestimos::drawTelaGerenciarEmprestimos(&telaAtual, bibliotecario);
                 break;
@@ -117,7 +182,7 @@ int main()
                 break;
             }
         }
-       
+        DrawGrid2D(50); 
         EndDrawing();
     }
 

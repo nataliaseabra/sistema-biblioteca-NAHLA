@@ -33,7 +33,6 @@ void Bibliotecario::catalogar_livro(int id_pedido, Acervo_Livro& acervo, Livro& 
     concluir_pedido(id_pedido, livro, acervo, vetor_do_dono);
 }
 
-//tirei o , std::string nome daqui pq tava implicando
 const Usuario* Bibliotecario::buscar_usuario_sistema(int id, std::string login, Acervo_Pessoas& acervo_pessoas){
     const Usuario* usuario_existe = acervo_pessoas.buscarUsuario(login, id);
     if(usuario_existe == nullptr){
@@ -77,11 +76,15 @@ int Bibliotecario::realizar_emprestimo(std::shared_ptr<Usuario>& usuario, Livro&
 void Bibliotecario::devolver_emprestimo(std::shared_ptr<Usuario>& usuario, Acervo_Livro& acervo, std::string estado_livro,
     Emprestimo& emprestimo){
         
+    if(estado_livro == "Inutilizavel"){
+        emprestimo.livro_inutilizavel = true; //p conseguir controlar se vai chamar a lista de espera ou n ao devolver o livro
+    }
     if(!Gerenciador_Emprestimo::devolver_emprestimo(emprestimo, acervo)){
         throw std::invalid_argument("Erro: Emprestimo invalido");
     }
 
     if(estado_livro != "Regular"){
+        emprestimo.livro_danificado = true;
         livro_danificado(emprestimo.livro->get_ISBN(), *usuario, acervo, estado_livro, emprestimo); //ele ja penaliza ou desativa a conta do usuario em questao
     }
 }
@@ -99,22 +102,22 @@ void Bibliotecario::livro_danificado(std::string isbn, Usuario& usuario, Acervo_
 
     const Livro* livro_existe = acervo.BuscarLivro(isbn);
 
-
     if(livro_existe != nullptr){ //!!!!!!!!!!!!!!!!!!!!!!!(tenho q verificar se o livro ta na lista do usuario ali)
         if(estado_livro == "Amassado"){ //teria q ter como o usuario selecionar alguma opcao(um switch dentro d um do while p se errar ;-;)
             // Emprestimo::criar_penalizacao(usuario); tem como fzr isso, ver se no Gerenciador ela n vai penalizar ele 2 vzs ao fzr isso aq
-            Gerenciador_Emprestimo::criar_penalizacao(usuario, emprestimo); //aplica penalizacao, mas como q tira? pode penalizar um usuario ja desativado?
+           // Gerenciador_Emprestimo::penalizar_livro_danificado(usuario, emprestimo, estado_livro); //aplica penalizacao, mas como q tira? pode penalizar um usuario ja desativado?
             //definir qnt tempo e informar isso p usuario
         }
         else if(estado_livro == "Molhado"){
-            Gerenciador_Emprestimo::criar_penalizacao(usuario, emprestimo);
+           // Gerenciador_Emprestimo::penalizar_livro_danificado(usuario, emprestimo, estado_livro);
             //tempo maior q anterior um pouco
         }
         else if(estado_livro == "Paginas faltando"){
-            Gerenciador_Emprestimo::criar_penalizacao(usuario, emprestimo);
+         //   Gerenciador_Emprestimo::penalizar_livro_danificado(usuario, emprestimo, estado_livro);
             //um bom tempo, dependendo
         }
         else if(estado_livro == "Inutilizavel"){
+          //  Gerenciador_Emprestimo::penalizar_livro_danificado(usuario, emprestimo, estado_livro);
             bool era_ultimo = (livro_existe->get_quantidade_exemplares_total() == 1);
             // usuario.set_penalizado(true);
             // const Livro* livro_existe = acervo.BuscarLivro(livro.get_ISBN());

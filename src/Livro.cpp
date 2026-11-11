@@ -6,9 +6,9 @@
 #include "Validador.hpp"
 
 Livro::Livro(std::string titulo, std::string autor, std::string pais, std::string editora, int ano, std::string CDD, 
-    std::string ISBN, int quantidade_exemplares_total): titulo(titulo), autor(autor), pais(pais), editora(editora), 
+    std::string ISBN, int quantidade_exemplares_total, std::string capa, std::string sinopse): titulo(titulo), autor(autor), pais(pais), editora(editora), 
     ano(ano), CDD(CDD), ISBN(ISBN), quantidade_exemplares_total(quantidade_exemplares_total), 
-    quantidade_disponivel(quantidade_exemplares_total), preco_unitario(0){}
+    quantidade_disponivel(quantidade_exemplares_total), preco_unitario(0), capa(capa), sinopse(sinopse){}
 
 std::string Livro::get_titulo() const{
     return titulo;
@@ -149,4 +149,30 @@ int Livro::atualizar_lista_espera(){ //(remover os fantasmas c contas desativada
         }  
     }
     return get_lista_espera().size();
+}
+
+ std::string Livro::get_capa() const{
+    return capa;
+}
+
+        
+void Livro::set_capa(std::string capa){
+    this->capa = capa;
+}
+
+bool Livro::tem_capa(){
+    if(capa == ""){
+        return false;
+    }
+    else{
+        return true;
+    }
+}
+
+std::string Livro::get_sinopse(){
+    return sinopse;
+}
+
+void Livro::set_sinopse(std::string sinopse){
+    this->sinopse = sinopse;
 }

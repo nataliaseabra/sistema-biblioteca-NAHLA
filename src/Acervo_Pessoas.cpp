@@ -39,13 +39,13 @@ Acervo_Pessoas::Acervo_Pessoas(Usuario &usuario) {
 }
 
 // Método buscarUsuario com Tratamento de Exceções e Validações
-const Usuario* Acervo_Pessoas::buscarUsuario(const std::string &login, int id) {
+Usuario* Acervo_Pessoas::buscarUsuario(const std::string &login, int id) {
 // Programação defensiva: login de busca não pode ser vazio
     if (login.empty()) {
         throw std::invalid_argument("Erro de Programacao Defensiva: O login de busca nao pode estar vazio.");
     }
 
-    const Usuario* usuarioEncontrado = nullptr;
+    Usuario* usuarioEncontrado = nullptr;
 
     if (id == 10 || id == 11) {
         auto it = alunos.find(login);

@@ -36,14 +36,41 @@ CREATE TABLE IF NOT EXISTS livros (
     CDD TEXT,
     quantidade_exemplares_total INTEGER DEFAULT 0,
     quantidade_disponivel INTEGER DEFAULT 0,
-    preco_unitario REAL DEFAULT 0
+    preco_unitario REAL DEFAULT 0,
+    diretoriocapa TEXT
 );
 
 
-INSERT OR IGNORE INTO livros (ISBN, titulo, autor, pais, editora, ano, CDD) 
+INSERT OR IGNORE INTO livros (ISBN, titulo, autor, pais, editora, ano, CDD, diretoriocapa) 
 VALUES
-    ("9788535910663","Dom Casmurro","Machado de Assis","Brasil","Garnier",1899,"869.93"),
-    ("1234567891234","titulox","autorx","paix","editorax",1900,"625.4");
+ ("9788577807704",
+     "Principios e Praticas de Programacao com C++",
+     "Bjarne Stroustrup",
+     "Brasil",
+     "Bookman",
+     2012,
+     "005.133",
+     "design/imagens/principios_praticas_cpp.png"),
+
+    ("9788577804611",
+     "Um Curso de Geometria Analitica e Algebra Linear",
+     "Reginaldo J. Santos",
+     "Brasil",
+     "Imprensa Universitaria da UFMG",
+     2010,
+     "516.3",
+     "design/imagens/geometria_analitica_algebra_linear.png"),
+
+      ("9786586057375",
+     "Engenharia de Software Moderna",
+     "Marco Tulio Valente",
+     "Brasil",
+     "Independente",
+     2020,
+     "005.1",
+     "design/imagens/engenharia_software_moderna.png");
+
+
 --voce pega o usuario no acervo e acessa a lista dele para guardar o livro com esse isbn, e vice versa
 CREATE TABLE IF NOT EXISTS emEspera (
     livro_isbn TEXT NOT NULL,

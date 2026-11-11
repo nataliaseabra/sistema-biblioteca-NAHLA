@@ -116,21 +116,24 @@ void Gerenciador_Pedidos::concluir_pedido(const int id_pedido, Livro& livro, Ace
     std::string isbn = pedidos_funcionario[indice_real].livro.get_ISBN();
       
     if(pedidos_funcionario[indice_real].status == "Concluido"){ 
-        if(livro_existe != nullptr){ //se tiver, so acrescenta a qtd do livro e a qtd total acervo  
-            // acervo.RemoverLivroAcervo(livro.get_ISBN()); //qnd tinha set ainda
-            // livro.set_quantidade_exemplares_total(livro.get_quantidade_exemplares_total()+qtd_pedida);
-            // livro.set_quantidade_disponivel(livro.get_quantidade_disponivel()+qtd_pedida); 
-            // acervo.InserirLivroAcervo(livro);
-            acervo.AcrescentarQtdExemplares(isbn, qtd_pedida); //aq ja acrescenta a qtd exemplares total e a disponivel tbm pq e false
-            acervo.AcrescentarQtdTotal(qtd_pedida);
-            
-            return;
-            //lembrar de desabilitar botao no qt qnd isso acontecer 
+        if(pedidos_funcionario[indice_real].ja_catalogado == true){
+            throw std::runtime_error("Erro: este pedido já foi catalogado");
         }
+        if(livro_existe != nullptr){ //se tiver, so acrescenta a qtd do livro e a qtd total acervo  
+            acervo.AcrescentarQtdExemplares(isbn, qtd_pedida);
+            acervo.AcrescentarQtdDisponivel(isbn, qtd_pedida); //pq os novos ficam disponiveis tbm
+            acervo.AcrescentarQtdTotal(qtd_pedida);
+            pedidos_funcionario[indice_real].ja_catalogado = true; //p n conseguir catalogar 2 vzs msm pedido
+            pedidos_globais[indice_global].ja_catalogado = true;
+            return;
+        }
+        
         else{ //n tinha ainda no acervo
             livro.set_quantidade_exemplares_total(qtd_pedida); //n teria qtd anterior(livro n existia ainda no acervo)
             livro.set_quantidade_disponivel(qtd_pedida); //n tem nenhum disp, ja q n existia, mas add e eles ficam disponiveis
             acervo.InserirLivroAcervo(livro); //ja acrescenta a qtd no total tbm
+            pedidos_funcionario[indice_real].ja_catalogado = true;
+            pedidos_globais[indice_global].ja_catalogado = true;
             return;
         }
     }
@@ -178,3 +181,6 @@ int Gerenciador_Pedidos::get_id_atual(){
     return id_atual;
 }
 
+void Gerenciador_Pedidos::adicionar_pedido_vetor(SolicitacaoCompra& pedido){
+    pedidos_globais.push_back(pedido);
+}

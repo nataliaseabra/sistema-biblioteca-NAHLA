@@ -63,5 +63,18 @@ class Conexao_bd{
         static void inicializarBanco();
 
         static Livro lerLivro(sqlite3_stmt* stmt);
+
+        static void carregarListaEspera();
+
+        static void adicionarListaEspera(const std::string& ISBN, const std::string& login);
+
+        static void removerListaEspera(const std::string& ISBN, const std::string& login);
+
+        static void carregarEmprestimos(); // não implementado ainda
+
+        static void carregarPedidos(); // não implementado
+
+        static void carregarReservas(); // não implementado
+
 };
 #endif
