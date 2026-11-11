@@ -114,19 +114,19 @@ void TelaMeuPerfil::drawTelaMeuPerfil(Telas* telaAtual, Usuario* usuario_logado)
     }
 
     // 6. BOTÃO "VOLTAR" CENTRALIZADO NA PÁGINA
-    // Definimos o tamanho do botão
+    // Definido o tamanho do botão
     //float larguraBotaoVoltar = 200.0f;
     //float alturaBotaoVoltar = 45.0f;
     
-    // Calculamos a posição X para centralizá-lo exatamente no meio da área útil de conteúdo
+    // Calcula a posição X para centralizá-lo exatamente no meio da área útil de conteúdo
     //float posXBotaoVoltar = posXConteudo + (larguraDisponivel - larguraBotaoVoltar) / 2.0f;
     
-    // Posicionamos o botão logo abaixo do histórico (com uma margem de 30 pixels de respiro)
+    // Posiciona o botão logo abaixo do histórico (com uma margem de 30 pixels de respiro)
     //float posYBotaoVoltar = (float)posYUltimoElemento + 30.0f;
 
     //GuiSetStyle(DEFAULT, TEXT_SIZE, 16);
     //if (GuiButton((Rectangle){posXBotaoVoltar, posYBotaoVoltar, larguraBotaoVoltar, alturaBotaoVoltar}, "Voltar")) {
-        // Altere "TelaMeusPedidos" para o nome exato do enum da tela anterior no seu projeto
+        
        // *telaAtual = TelaMeusPedidos; 
     }
-}
+
