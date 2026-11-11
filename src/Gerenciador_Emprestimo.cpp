@@ -1,6 +1,7 @@
 #include "Gerenciador_Emprestimo.hpp"
 #include "Acervo_Livro.hpp"
 #include "Validador.hpp"
+#include "Conexao_bd.hpp"
 
 #include <chrono>
 #include <algorithm>
@@ -59,7 +60,7 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
 
             Gerenciador_Emprestimo::calcular_data_devolucao(emprestimo);
 
-           adicionar_emprestimos(emprestimo);
+            adicionar_emprestimos(emprestimo);
 
             usuario->inserir_historico_emprestimo(emprestimo);
 
@@ -72,7 +73,6 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
                     lista.erase(it);
                 }
             }
-
             return emprestimo.id_emprestimo;
         }
     }else{
@@ -90,6 +90,7 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
 }
 
 void Gerenciador_Emprestimo::adicionar_emprestimos(Emprestimo& emprestimo){
+    Conexao_bd::InserirEmprestimo(emprestimo);
     emprestimos.emplace(emprestimo.id_emprestimo, emprestimo);
 }
 
@@ -164,6 +165,7 @@ int Gerenciador_Emprestimo::renovar_emprestimo(Emprestimo& emprestimo, Acervo_Li
         return -1;
     }else{
         if(lista_vazia){
+            Conexao_bd::atualizarEmprestimo(emprestimo);
             return (pegar_livro_emprestado(emprestimo.usuario, *emprestimo.livro, acervo));
         }
             entrar_lista_espera(emprestimo.usuario, *emprestimo.livro);
@@ -196,8 +198,9 @@ bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo, Acervo_
 
             emprestimo.livro->set_quantidade_disponivel(emprestimo.livro->get_quantidade_disponivel() + 1);
             
-            chamar_proximo_emprestimo(emprestimo, acervo); 
+            chamar_proximo_emprestimo(emprestimo, acervo);
         }
+        Conexao_bd::atualizarEmprestimo(emprestimo);
         return true;
     }else{
         return false;
@@ -205,7 +208,7 @@ bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo, Acervo_
 }
 
 bool Gerenciador_Emprestimo::lista_espera_livro_livre(Livro& livro){
-    return (livro.get_lista_espera().empty());
+    return(livro.get_lista_espera().empty());
 }
 
 bool Gerenciador_Emprestimo::estoque_contem_livro(Livro& livro){
@@ -224,7 +227,7 @@ int Gerenciador_Emprestimo::chamar_proximo_emprestimo(Emprestimo& emprestimo, Ac
     if(!proximo_usuario){
         return -1;
     }
-    return (pegar_livro_emprestado(proximo_usuario, *emprestimo.livro, acervo));
+    return(pegar_livro_emprestado(proximo_usuario, *emprestimo.livro, acervo));
 }
 
 void Gerenciador_Emprestimo::calcular_data_devolucao(Emprestimo& emprestimo){
@@ -237,6 +240,7 @@ void Gerenciador_Emprestimo::calcular_data_devolucao(Emprestimo& emprestimo){
     }else if(emprestimo.usuario->get_id() == 10 || emprestimo.usuario->get_id() == 12 || 
     emprestimo.usuario->get_id() == 13){
         emprestimo.data_Devolucao = emprestimo.data_Emprestimo + std::chrono::hours(24*28);
+    
     }
 }
 
@@ -322,10 +326,10 @@ void Gerenciador_Emprestimo::penalizar_livro_danificado(Usuario& usuario, Empres
         Data hoje = std::chrono::system_clock::now();
         auto duracao_penalizacao = std::chrono::system_clock::now();
         if(estado_livro == "Amassado"){
-            duracao_penalizacao = hoje + std::chrono::hours(4*24); //4 dias? n sei, ajuste ai kk
+            duracao_penalizacao = hoje + std::chrono::hours(4*24);
         }
         else if(estado_livro == "Molhado"){
-            duracao_penalizacao = hoje + std::chrono::hours(6*24); //6 dias
+            duracao_penalizacao = hoje + std::chrono::hours(6*24);
         }
         else if(estado_livro == "Paginas faltando"){
             duracao_penalizacao = hoje + std::chrono::hours(8*24);
@@ -354,6 +358,7 @@ bool Gerenciador_Emprestimo::solicitar_devolucao(int id_emprestimo){
     }
     emprestimo->devolucao_solicitada = true;
     gerar_data_hoje(*emprestimo);
+    Conexao_bd::atualizarEmprestimo(*emprestimo);
     return true;
 
 }
@@ -376,6 +381,7 @@ bool Gerenciador_Emprestimo::recusar_devolucao(int id_emprestimo){
     }
     emprestimo->devolucao_solicitada = false;
     emprestimo->data_Devolucao_Real = std::chrono::system_clock::time_point();
+    Conexao_bd::atualizarEmprestimo(*emprestimo);
     return true;
 }
 
