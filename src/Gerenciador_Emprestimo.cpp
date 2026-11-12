@@ -65,6 +65,7 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
             usuario->inserir_historico_emprestimo(emprestimo);
 
             if(!(lista_espera_livro_livre(livro)) && (usuario == livro.get_lista_espera().front())){//depois que o empréstimo foi feito, caso o usuário tenha vindo na lista de espera, retiramos ele de lá
+                Conexao_bd::removerListaEspera(livro.get_ISBN(), usuario->get_login());
                 livro.remover_usuario_lista_espera(usuario);
 
                 std::vector<std::string>& lista = reservas[usuario->get_login()];
@@ -117,9 +118,9 @@ void Gerenciador_Emprestimo::entrar_lista_espera(std::shared_ptr<Usuario>& usuar
         Conexao_bd::adicionarListaEspera(livro.get_ISBN(), usuario->get_login());
         adicionar_reservas(usuario, livro);
 
-    }else{
-        std::cout << "Erro ao efetuar empréstimo, cheque se você cumpre todas as condições necessárias" << std::endl;
-    }
+    }// else{
+    //     std::cout << "Erro ao efetuar empréstimo, cheque se você cumpre todas as condições necessárias" << std::endl;
+    // }
 }
 
 void Gerenciador_Emprestimo::adicionar_reservas(std::shared_ptr<Usuario>& usuario, const Livro& livro){
@@ -319,6 +320,7 @@ std::vector<std::string> Gerenciador_Emprestimo::reservas_do_usuario(const std::
     }
     return it->second;
 }
+
 void Gerenciador_Emprestimo::penalizar_livro_danificado(Usuario& usuario, Emprestimo& emprestimo, std::string estado_livro){
     if(!Validador::validar_parametros_emprestimo(emprestimo)){
         throw std::invalid_argument("Erro: Esse empréstimo não é válido.");

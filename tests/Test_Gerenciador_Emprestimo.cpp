@@ -829,6 +829,7 @@ TEST_CASE("Testando a função que armazena as reservas do usuário"){
         CHECK(static_cast<int>(lista.size()) == 1);
     }
 }
+
 TEST_CASE("Testando a função que armazena os empréstimos do usuário"){
     Gerenciador_Emprestimo::limpar_dados_emprestimos();
     Acervo_Livro::LimparAcervo();
@@ -844,6 +845,112 @@ TEST_CASE("Testando a função que armazena os empréstimos do usuário"){
         Emprestimo* emprestimo = Gerenciador_Emprestimo::buscar_emprestimo(id);
         std::vector<Emprestimo> lista = Gerenciador_Emprestimo::emprestimos_do_usuario(emprestimo->usuario->get_login());
         CHECK(static_cast<int>(lista.size()) == 1);
+    }
+}
+
+TEST_CASE("Testando a função que armazena as reservas do usuário"){
+    Gerenciador_Emprestimo::limpar_dados_emprestimos();
+    Acervo_Livro::LimparAcervo();
+    std::shared_ptr<Usuario> a1 = std::make_shared<Usuario> (11, "2026000001", "senha", "Joao");
+    Livro l1("Titulo1", "Autor1", "Pais1", "Editora1", 2026, "CDD1", "ISBN1", 7);
+    Acervo_Livro acervo(l1);
+    SUBCASE("O usuário não realizou nenhuma reserva: o vetor deve retornar vazio"){
+        std::vector<std::string> lista_reservas = Gerenciador_Emprestimo::reservas_do_usuario(a1->get_login());
+        CHECK(lista_reservas.empty());
+    }
+    SUBCASE("O usuario realizou uma reserva, a função deve retornar o vetor que a armazena"){
+        Gerenciador_Emprestimo::entrar_lista_espera(a1,l1);
+        std::vector<std::string> lista_reservas = Gerenciador_Emprestimo::reservas_do_usuario(a1->get_login());
+        CHECK(static_cast<int>(lista_reservas.size()) == 1);
+    }
+}
+
+TEST_CASE("Testando a função que penaliza usuário por danificar livro"){
+    Gerenciador_Emprestimo::limpar_dados_emprestimos();
+    Livro l1("Titulo1", "Autor1", "Pais1", "Editora1", 2026, "CDD1", "ISBN1", 7);
+    Acervo_Livro acervo(l1);
+    std::shared_ptr<Usuario> u1 = nullptr;
+    std::shared_ptr<Usuario> a1 = std::make_shared<Usuario> (11, "2026000001", "senha", "Joao");
+    std::shared_ptr<Usuario> a2 = std::make_shared<Usuario> (10, "2026000001", "senha", "Maria");
+    
+    SUBCASE("Empréstimo inserido é inválido: deve lançar uma exceção"){
+        SUBCASE("O usuário de empréstimo é inválido"){
+            Emprestimo emprestimo {};
+            emprestimo.usuario = u1;
+            emprestimo.livro = &l1;
+            emprestimo.id_emprestimo = 113;
+
+            REQUIRE_THROWS_AS(Gerenciador_Emprestimo::penalizar_livro_danificado(*a1, emprestimo, "Amassado"), std::invalid_argument);
+            REQUIRE_THROWS_WITH(Gerenciador_Emprestimo::penalizar_livro_danificado(*a1,emprestimo, "Amassado"), "Erro: Esse empréstimo não é válido.");
+        }
+        SUBCASE("O livro de empréstimo é inválido"){
+            Emprestimo emprestimo {};
+            emprestimo.usuario = a1;
+            emprestimo.livro = nullptr;
+            emprestimo.id_emprestimo = 114;
+
+            REQUIRE_THROWS_AS(Gerenciador_Emprestimo::penalizar_livro_danificado(*a1, emprestimo, "Amassado"), std::invalid_argument);
+            REQUIRE_THROWS_WITH(Gerenciador_Emprestimo::penalizar_livro_danificado(*a1,emprestimo, "Amassado"), "Erro: Esse empréstimo não é válido.");
+        }
+        SUBCASE("O id de empréstimo é inválido"){
+            Emprestimo emprestimo {};
+            emprestimo.usuario = a1;
+            emprestimo.livro = &l1;
+            emprestimo.id_emprestimo = 0;
+
+            REQUIRE_THROWS_AS(Gerenciador_Emprestimo::penalizar_livro_danificado(*a1, emprestimo, "Amassado"), std::invalid_argument);
+            REQUIRE_THROWS_WITH(Gerenciador_Emprestimo::penalizar_livro_danificado(*a1,emprestimo, "Amassado"), "Erro: Esse empréstimo não é válido.");
+        }
+    }
+    SUBCASE("O usuário inserido não pertence a esse empréstimo: deve lançar uma exceção"){
+        int id = Gerenciador_Emprestimo::pegar_livro_emprestado(a1, l1, acervo);
+        Emprestimo* emprestimo = Gerenciador_Emprestimo::buscar_emprestimo(id);
+        
+        CHECK(Gerenciador_Emprestimo::devolver_emprestimo(*emprestimo, acervo));
+        REQUIRE_THROWS_AS(Gerenciador_Emprestimo::penalizar_livro_danificado(*a2, *emprestimo, "Amassado"), std::invalid_argument);
+        REQUIRE_THROWS_WITH(Gerenciador_Emprestimo::penalizar_livro_danificado(*a2, *emprestimo, "Amassado"), "Erro: Esse empréstimo não pertence a esse usuário.");
+    }
+    SUBCASE("O Bibliotecario insere que o livro está amassado"){
+        int id = Gerenciador_Emprestimo::pegar_livro_emprestado(a1, l1, acervo);
+        Emprestimo* emprestimo = Gerenciador_Emprestimo::buscar_emprestimo(id);
+        emprestimo->livro_danificado = true;
+        CHECK(Gerenciador_Emprestimo::devolver_emprestimo(*emprestimo, acervo));
+        std::chrono::system_clock::time_point hoje = std::chrono::system_clock::now();
+        Gerenciador_Emprestimo::penalizar_livro_danificado(*a1, *emprestimo, "Amassado");
+        CHECK(a1->is_penalizado());
+        CHECK(a1->get_data_penalizacao_fim() >= hoje + std::chrono::hours(4*24)); 
+    }
+    SUBCASE("O Bibliotecário insere que o livro está molhado"){
+        int id = Gerenciador_Emprestimo::pegar_livro_emprestado(a1, l1, acervo);
+        Emprestimo* emprestimo = Gerenciador_Emprestimo::buscar_emprestimo(id);
+        emprestimo->livro_danificado = true;
+        CHECK(Gerenciador_Emprestimo::devolver_emprestimo(*emprestimo, acervo));
+        std::chrono::system_clock::time_point hoje = std::chrono::system_clock::now();
+        Gerenciador_Emprestimo::penalizar_livro_danificado(*a1, *emprestimo, "Molhado");
+        CHECK(a1->is_penalizado());
+        CHECK(a1->get_data_penalizacao_fim() >= hoje + std::chrono::hours(6*24));        
+    }
+    SUBCASE("O Bibliotecario insere que o livro está com páginas faltando"){
+        int id = Gerenciador_Emprestimo::pegar_livro_emprestado(a1, l1, acervo);
+        Emprestimo* emprestimo = Gerenciador_Emprestimo::buscar_emprestimo(id);
+        emprestimo->livro_danificado = true;
+        CHECK(Gerenciador_Emprestimo::devolver_emprestimo(*emprestimo, acervo));
+        std::chrono::system_clock::time_point hoje = std::chrono::system_clock::now();
+        Gerenciador_Emprestimo::penalizar_livro_danificado(*a1, *emprestimo, "Paginas faltando");
+        CHECK(a1->is_penalizado());
+        CHECK(a1->get_data_penalizacao_fim() >= hoje + std::chrono::hours(8*24));        
+    }
+    SUBCASE("O Bibliotecario insere que o livro está inutilizável"){
+        int id = Gerenciador_Emprestimo::pegar_livro_emprestado(a1, l1, acervo);
+        Emprestimo* emprestimo = Gerenciador_Emprestimo::buscar_emprestimo(id);
+        emprestimo->livro_danificado = true;    
+        CHECK(Gerenciador_Emprestimo::devolver_emprestimo(*emprestimo, acervo));
+        std::chrono::system_clock::time_point hoje = std::chrono::system_clock::now();
+        Gerenciador_Emprestimo::penalizar_livro_danificado(*a1, *emprestimo, "Inutilizavel");
+        CHECK(a1->is_penalizado() == false);
+        bool sem_penalizacao = (a1->get_data_penalizacao_fim() == std::chrono::system_clock::time_point{});
+        CHECK(a1->get_data_penalizacao_fim() == std::chrono::system_clock::time_point{});  
+        CHECK(sem_penalizacao);      
     }
 }
 #endif
