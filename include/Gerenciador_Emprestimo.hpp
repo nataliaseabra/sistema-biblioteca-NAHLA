@@ -127,10 +127,11 @@ class Gerenciador_Emprestimo{
 
     /**
      * @brief Checa se o livro está em estoque.
-     * @param livro O livro cujo estoque é checado.
+     * @param acervo O objeto de acervo da biblioteca.
+     * @param ISBN O ISBN do livro cujo estoque é checado.
      * @return O estado do livro, se está em estoque (true) ou não (false).
      */
-    static bool estoque_contem_livro(Livro& livro);
+    static bool estoque_contem_livro(Acervo_Livro& acervo, const std::string ISBN);
 
     /**
      * @brief Registra a devolução do livro pelo aluno, mudando a quantidade de exemplares no estoque, e retirando-o da posse do aluno.

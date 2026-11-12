@@ -43,13 +43,11 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
     if(!Validador::validar_ponteiro_usuario(usuario)){
         throw std::invalid_argument("Erro: Esse usuário não existe.");
     }
-    if(permitir_emprestimo(usuario) && (estoque_contem_livro(livro))){
+    if(permitir_emprestimo(usuario) && (estoque_contem_livro(acervo, livro.get_ISBN()))){
         if(lista_espera_livro_livre(livro) || (usuario == livro.get_lista_espera().front())){
             acervo.DiminuirQtdDisponivel(livro.get_ISBN(), 1);
 
             usuario->inserir_livro(livro);
-
-            livro.set_quantidade_disponivel(livro.get_quantidade_disponivel() - 1);
 
             Emprestimo emprestimo {}; 
             emprestimo.usuario = usuario;
@@ -79,12 +77,10 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
         }
     }else{
         if(!permitir_emprestimo(usuario)){
-            // std::cout << "Não foi possível completar seu empréstimo. Verifique se sua situação está regularizada.";
             return -1;
         }
-        if(!estoque_contem_livro(livro)){
+        if(!estoque_contem_livro(acervo, livro.get_ISBN())){
             entrar_lista_espera(usuario, livro); // ADICIONA À LISTA DE ESPERA
-            // std::cout << "Não foi possível completar seu empréstimo. Verifique se há livros disponíveis.";
             return 0;
         }
     }
@@ -93,6 +89,9 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
 
 void Gerenciador_Emprestimo::adicionar_emprestimos(Emprestimo& emprestimo){
     emprestimos.emplace(emprestimo.id_emprestimo, emprestimo);
+    if(emprestimo.id_emprestimo >= id_atual){
+        id_atual = emprestimo.id_emprestimo + 1;
+    }
 }
 
 Emprestimo* Gerenciador_Emprestimo::buscar_emprestimo(int id){
@@ -117,10 +116,7 @@ void Gerenciador_Emprestimo::entrar_lista_espera(std::shared_ptr<Usuario>& usuar
         livro.adicionar_usuario_lista_espera(usuario);
         Conexao_bd::adicionarListaEspera(livro.get_ISBN(), usuario->get_login());
         adicionar_reservas(usuario, livro);
-
-    }// else{
-    //     std::cout << "Erro ao efetuar empréstimo, cheque se você cumpre todas as condições necessárias" << std::endl;
-    // }
+    }
 }
 
 void Gerenciador_Emprestimo::adicionar_reservas(std::shared_ptr<Usuario>& usuario, const Livro& livro){
@@ -201,8 +197,6 @@ bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo, Acervo_
         if(emprestimo.livro_inutilizavel == false){ 
             acervo.AcrescentarQtdDisponivel(emprestimo.livro->get_ISBN(), 1);
 
-            emprestimo.livro->set_quantidade_disponivel(emprestimo.livro->get_quantidade_disponivel() + 1);
-            
             chamar_proximo_emprestimo(emprestimo, acervo);
         }
         Conexao_bd::atualizarEmprestimo(emprestimo);
@@ -216,8 +210,9 @@ bool Gerenciador_Emprestimo::lista_espera_livro_livre(Livro& livro){
     return(livro.get_lista_espera().empty());
 }
 
-bool Gerenciador_Emprestimo::estoque_contem_livro(Livro& livro){
-    return(livro.get_quantidade_disponivel() > 0);
+bool Gerenciador_Emprestimo::estoque_contem_livro(Acervo_Livro& acervo, const std::string ISBN){
+    const Livro* livro = acervo.BuscarLivro(ISBN);
+    return(livro->get_quantidade_disponivel() > 0);
 }
 
 int Gerenciador_Emprestimo::chamar_proximo_emprestimo(Emprestimo& emprestimo, Acervo_Livro& acervo){

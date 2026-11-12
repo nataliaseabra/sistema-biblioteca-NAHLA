@@ -613,17 +613,21 @@ TEST_CASE("Testando a função que checa o estado da lista de espera do livro"){
 }
 
 TEST_CASE("Testando a função que checa o estoque de determinado livro"){
+    Acervo_Livro::LimparAcervo();
     Livro l1("Titulo1", "Autor1", "Pais1", "Editora1", 2026, "CDD1", "ISBN1", 0);
     Livro l2("Titulo2", "Autor2", "Pais2", "Editora2", 2026, "CDD2", "ISBN2", 7);
+        Acervo_Livro acervo1(l1);
+    Acervo_Livro acervo2(l2);
     SUBCASE("Há exemplares disponíveis para empréstimo"){
-        CHECK(Gerenciador_Emprestimo::estoque_contem_livro(l2));
+        CHECK(Gerenciador_Emprestimo::estoque_contem_livro(acervo2, l2.get_ISBN()));
     }
     SUBCASE("Não há exemplares disponíveis para empréstimo"){
-        CHECK(Gerenciador_Emprestimo::estoque_contem_livro(l1) == false);
+        CHECK(Gerenciador_Emprestimo::estoque_contem_livro(acervo1, l1.get_ISBN()) == false);
     }
 }
 
 TEST_CASE("Testando a função que checa o atraso de um empréstimo."){
+    Acervo_Livro::LimparAcervo();
     Gerenciador_Emprestimo::limpar_dados_emprestimos();
     Livro l1("Titulo1", "Autor1", "Pais1", "Editora1", 2026, "CDD1", "ISBN1", 7);
     Acervo_Livro acervo(l1);
@@ -945,12 +949,33 @@ TEST_CASE("Testando a função que penaliza usuário por danificar livro"){
         Emprestimo* emprestimo = Gerenciador_Emprestimo::buscar_emprestimo(id);
         emprestimo->livro_danificado = true;    
         CHECK(Gerenciador_Emprestimo::devolver_emprestimo(*emprestimo, acervo));
-        std::chrono::system_clock::time_point hoje = std::chrono::system_clock::now();
         Gerenciador_Emprestimo::penalizar_livro_danificado(*a1, *emprestimo, "Inutilizavel");
         CHECK(a1->is_penalizado() == false);
         bool sem_penalizacao = (a1->get_data_penalizacao_fim() == std::chrono::system_clock::time_point{});
         CHECK(a1->get_data_penalizacao_fim() == std::chrono::system_clock::time_point{});  
         CHECK(sem_penalizacao);      
+    }
+}
+TEST_CASE("Testando a função que calcula a data de devolução de um empréstimo"){
+    Gerenciador_Emprestimo::limpar_dados_emprestimos();
+    Livro l1("Titulo1", "Autor1", "Pais1", "Editora1", 2026, "CDD1", "ISBN1", 7);
+    Acervo_Livro acervo(l1);
+    std::shared_ptr<Usuario> a1 = std::make_shared<Usuario> (11, "2026000001", "senha", "Joao");
+    std::shared_ptr<Usuario> a2 = std::make_shared<Usuario> (10, "2026000001", "senha", "Maria");
+    
+    SUBCASE("Usuário com id 11 ou 14 (14 dias)"){
+        int id = Gerenciador_Emprestimo::pegar_livro_emprestado(a1, l1, acervo);
+        Emprestimo* emprestimo = Gerenciador_Emprestimo::buscar_emprestimo(id);
+        Gerenciador_Emprestimo::calcular_data_devolucao(*emprestimo);
+        bool duracao = (emprestimo->data_Devolucao - emprestimo->data_Emprestimo == std::chrono::hours(24*14));
+        CHECK(duracao);
+    }
+    SUBCASE("Usuário com id 10, 12 ou 13 (28 dias)"){
+        int id = Gerenciador_Emprestimo::pegar_livro_emprestado(a2, l1, acervo);
+        Emprestimo* emprestimo = Gerenciador_Emprestimo::buscar_emprestimo(id);
+        Gerenciador_Emprestimo::calcular_data_devolucao(*emprestimo);
+        bool duracao = (emprestimo->data_Devolucao - emprestimo->data_Emprestimo == std::chrono::hours(24*28));
+        CHECK(duracao);
     }
 }
 #endif
