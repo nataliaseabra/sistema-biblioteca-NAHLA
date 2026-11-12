@@ -8,7 +8,7 @@
 #include <cctype>
 #include <cstring>
 #include <utility>
-std::unique_ptr<Usuario> TelaLogin::usuariologado = nullptr;
+std::shared_ptr<Usuario> TelaLogin::usuariologado = nullptr;
 char TelaLogin::login[13] = "";
 char TelaLogin::senha[30] = "";
 bool TelaLogin::mostrarsenha = false;
@@ -105,7 +105,7 @@ void TelaLogin::drawLogin(Telas* telaAtual){
             MensagemContaDesativada = false;
             MensagemSenhaIncorreta = false;
             std::string loginString(login); 
-            std::unique_ptr<Usuario> auxUsuario = Conexao_bd::verificarUsuarioNAHLA(loginString);
+            std::shared_ptr<Usuario> auxUsuario = Conexao_bd::verificarUsuarioNAHLA(loginString);
             if(auxUsuario == nullptr){
                 MensagemUsuarioInexistente = true;
                 tempoInicial = GetTime();
@@ -169,8 +169,8 @@ void TelaLogin::drawLogin(Telas* telaAtual){
         //}
 }
 
-const std::unique_ptr<Usuario>& TelaLogin::getUsuarioLogado(){
-    return TelaLogin::usuariologado;
+std::shared_ptr<Usuario>& TelaLogin::getUsuarioLogado(){
+    return usuariologado;
 }
 const char* TelaLogin::getLogin() const
 {

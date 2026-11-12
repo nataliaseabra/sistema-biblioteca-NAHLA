@@ -90,14 +90,14 @@ class Conexao_bd{
          * @param login login do usuario procurado
          * @return retorna um ponteiro para usuario
          */
-        static std::unique_ptr<Usuario> verificarUsuarioUFMG(const std::string login);
+        static std::shared_ptr<Usuario> verificarUsuarioUFMG(const std::string login);
 
         /**
          * @brief Checa se o usuario existe dentro do banco de dados da NAHLA
          * @param login login do usuario procurado
          * @return retorna um ponteiro para o usuario
          */
-        static std::unique_ptr<Usuario> verificarUsuarioNAHLA(const std::string login);
+        static std::shared_ptr<Usuario> verificarUsuarioNAHLA(const std::string login);
 
         /**
          * @brief Alimenta as listas dos Acervos e o que for necessário com o banco de dados

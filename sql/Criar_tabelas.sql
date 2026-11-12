@@ -41,34 +41,61 @@ CREATE TABLE IF NOT EXISTS livros (
 );
 
 
-INSERT OR IGNORE INTO livros (ISBN, titulo, autor, pais, editora, ano, CDD, diretoriocapa) 
+INSERT OR IGNORE INTO livros
+(ISBN, titulo, autor, pais, editora, ano, CDD, diretoriocapa)
 VALUES
- ("9788577807704",
-     "Principios e Praticas de Programacao com C++",
-     "Bjarne Stroustrup",
-     "Brasil",
-     "Bookman",
-     2012,
-     "005.133",
-     "design/imagens/principios_praticas_cpp.png"),
+(
+    '9788577807704',
+    'Principios e Praticas de Programacao com C++',
+    'Bjarne Stroustrup',
+    'Brasil',
+    'Bookman',
+    2012,
+    '005.133',
+    'design/imagens/principios_praticas_cpp.png'
+),
+(
+    '9788577804611',
+    'Um Curso de Geometria Analitica e Algebra Linear',
+    'Reginaldo J. Santos',
+    'Brasil',
+    'Imprensa Universitaria da UFMG',
+    2010,
+    '516.3',
+    'design/imagens/geometria_analitica_algebra_linear.png'
+),
+(
+    '9786586057375',
+    'Engenharia de Software Moderna',
+    'Marco Tulio Valente',
+    'Brasil',
+    'Independente',
+    2020,
+    '005.1',
+    'design/imagens/engenharia_software_moderna.png'
+),
+(
+    '9786586057322',
+    'Engenharia de Software Moderna',
+    'Marco Tulio Valente',
+    'Brasil',
+    'Independente',
+    2020,
+    '005.1',
+    'design/imagens/engenharia_software_moderna.png'
+),
+(
+    '9786586057310',
+    'Codigo Limpo',
+    'Robert C. Martin',
+    'Estados Unidos',
+    'Alta Books',
+    2009,
+    '005.1',
+    'design/imagens/codigo_limpo.png'
+); 
 
-    ("9788577804611",
-     "Um Curso de Geometria Analitica e Algebra Linear",
-     "Reginaldo J. Santos",
-     "Brasil",
-     "Imprensa Universitaria da UFMG",
-     2010,
-     "516.3",
-     "design/imagens/geometria_analitica_algebra_linear.png"),
 
-      ("9786586057375",
-     "Engenharia de Software Moderna",
-     "Marco Tulio Valente",
-     "Brasil",
-     "Independente",
-     2020,
-     "005.1",
-     "design/imagens/engenharia_software_moderna.png");
 
 
 --voce pega o usuario no acervo e acessa a lista dele para guardar o livro com esse isbn, e vice versa

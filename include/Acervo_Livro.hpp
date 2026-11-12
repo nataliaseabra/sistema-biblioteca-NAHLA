@@ -39,8 +39,6 @@ public:
     /** @brief Método para remover um livro da lista */
     /** @param livro Parâmetro para indicação de qual livro deseja remover através do ISBN */
     void RemoverLivroAcervo(std::string ISBN);
-    /** @brief Método para exibir todos os livros do acervo */
-    void ExibirListaAcervo();
     /** @brief Método utilizado para inserir um novo livro para a Lista do Acervo. */
     /** @param livro Parâmetro utilizando um objeto livro desejado a ser incrementado ao acervo */
     void InserirLivroAcervo(Livro &Livro);
@@ -71,7 +69,7 @@ public:
     /** @param ISBN Parâmetro utilizado para indicar qual o ISBN do livro a ter a quantidade dos seus exemplares diminuida */
     /** @param qtd Parâmetro utilizado para indicar a quantidade inteira a ser diminuida do livro desejado*/
     void DiminuirQtdDisponivel(std::string ISBN, int qtd);
-    /** @brief Metódo utilizado para limpar todo o conteúdo presente na lista com forma set */
+    /** @brief Metódo utilizado para limpar todo o conteúdo presente na lista com forma map */
     static void LimparAcervo();
 };
 #endif

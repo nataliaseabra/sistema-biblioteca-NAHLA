@@ -48,7 +48,6 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
             acervo.DiminuirQtdDisponivel(livro.get_ISBN(), 1);
 
             usuario->inserir_livro(livro);
-
             Emprestimo emprestimo {}; 
             emprestimo.usuario = usuario;
             emprestimo.livro = &livro;
@@ -196,7 +195,6 @@ bool Gerenciador_Emprestimo::devolver_emprestimo(Emprestimo& emprestimo, Acervo_
 
         if(emprestimo.livro_inutilizavel == false){ 
             acervo.AcrescentarQtdDisponivel(emprestimo.livro->get_ISBN(), 1);
-
             chamar_proximo_emprestimo(emprestimo, acervo);
         }
         Conexao_bd::atualizarEmprestimo(emprestimo);

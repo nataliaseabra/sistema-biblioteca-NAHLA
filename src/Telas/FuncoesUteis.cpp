@@ -70,7 +70,7 @@ void desenharHeader(Telas* telaAtual){
      GuiEnable();
            opcaodropdown = 0;
          int botaoSelecionado = -1;
-        GuiMessageBox({ajustarConteudoX(250), 180, 300, 160},"Confirmar saida","Deseja realmente sair?","Sim;Nao",&botaoSelecionado);
+        GuiMessageBox({800, 400, 300, 160},"Confirmar saida","Deseja realmente sair?","Sim;Nao",&botaoSelecionado);
     if (botaoSelecionado == 1) {
         opcaodropdown = 0;
         secaoAtual = TeladeFora;

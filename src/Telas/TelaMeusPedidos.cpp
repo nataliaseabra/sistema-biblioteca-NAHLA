@@ -66,8 +66,6 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
     int alturaBotao = 45;//adicionado essa parte
     int posYBotoes = 175;//adicionado essa parte
 
-    GuiSetStyle(DEFAULT, TEXT_SIZE, 14);
-
     // Botão 0: Todos
     if (abaSelecionada == 0) GuiSetState(STATE_PRESSED); else GuiSetState(STATE_NORMAL);
     if (GuiButton((Rectangle){(float)posXConteudo + (0 * (larguraBotao + espacamentoBotoes)), (float)posYBotoes, (float)larguraBotao, (float)alturaBotao}, "Todos")) { abaSelecionada = 0; }

@@ -368,8 +368,8 @@ void Conexao_bd::atualizarLivro(const Livro& livro) {
     sqlite3_bind_int(stmt, 7, livro.get_quantidade_exemplares_total());
     sqlite3_bind_int(stmt, 8, livro.get_quantidade_disponivel());
     sqlite3_bind_double(stmt, 9, livro.get_preco_unitario());
-    sqlite3_bind_text(stmt, 10, livro.get_ISBN().c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 11, livro.get_capa().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 10, livro.get_capa().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 11, livro.get_ISBN().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_step(stmt);
 
     sqlite3_finalize(stmt);
@@ -401,9 +401,9 @@ void Conexao_bd::atualizarUsuario(const Usuario& usuario) {
     sqlite3_bind_int(stmt, 1, usuario.get_id());
     sqlite3_bind_text(stmt, 2, usuario.get_senha().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 3, usuario.get_nome().c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 4, usuario.get_login().c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 5, Conversor_Data::converterDataParaString(usuario.get_data_penalizacao_fim()).c_str(), -1, SQLITE_TRANSIENT);
-
+    sqlite3_bind_text(stmt, 4, Conversor_Data::converterDataParaString(usuario.get_data_penalizacao_fim()).c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 5, usuario.get_login().c_str(), -1, SQLITE_TRANSIENT);
+ 
     sqlite3_step(stmt);
 
     sqlite3_finalize(stmt);
@@ -638,8 +638,8 @@ Livro Conexao_bd::lerLivro(sqlite3_stmt* stmt) {
     );
 }
 
-        Livro livro(titulo, autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total);
-        livro.set_quantidade_disponivel(quantidade_disponivel);
+        Livro livro(titulo, autor, pais, editora, ano, CDD, ISBN, 10);
+        livro.set_quantidade_disponivel(10);
         livro.set_preco_unitario(preco_unitario);
         livro.set_capa(capa);
     return livro;
@@ -675,7 +675,7 @@ void Conexao_bd::carregarLivros(){
     NAHLAbd.fechar();
 }
 
-std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioUFMG(const std::string login){
+std::shared_ptr<Usuario> Conexao_bd::verificarUsuarioUFMG(const std::string login){
     NAHLAbd.abrir();
     sqlite3_stmt* stmt = nullptr;
 
@@ -720,15 +720,15 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioUFMG(const std::string logi
     int idencontrado = sqlite3_column_int(stmt, 1); 
     std::string nomeencontrado = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2)); 
 
-    std::unique_ptr<Usuario> usuarioencontrado(new Usuario(idencontrado,loginencontrado,loginencontrado,nomeencontrado));
+    std::shared_ptr<Usuario> usuarioencontrado(new Usuario(idencontrado,loginencontrado,loginencontrado,nomeencontrado));
     if(idencontrado == 10 || idencontrado == 11 || idencontrado == 14){
-        usuarioencontrado = std::unique_ptr<Usuario>(new Usuario(idencontrado, loginencontrado, loginencontrado, nomeencontrado));
+        usuarioencontrado = std::shared_ptr<Usuario>(new Usuario(idencontrado, loginencontrado, loginencontrado, nomeencontrado));
     }
     else if(idencontrado == 12){
-        usuarioencontrado = std::unique_ptr<Usuario>(new Professor(idencontrado, loginencontrado, loginencontrado, nomeencontrado));
+        usuarioencontrado = std::shared_ptr<Usuario>(new Professor(idencontrado, loginencontrado, loginencontrado, nomeencontrado));
     }
     else if(idencontrado == 13){
-        usuarioencontrado = std::unique_ptr<Usuario>(new Bibliotecario(idencontrado, loginencontrado, loginencontrado, nomeencontrado));
+        usuarioencontrado = std::shared_ptr<Usuario>(new Bibliotecario(idencontrado, loginencontrado, loginencontrado, nomeencontrado));
     }
     sqlite3_finalize(stmt);
     NAHLAbd.fechar();
@@ -743,7 +743,7 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioUFMG(const std::string logi
     }
 }
 
-std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioNAHLA(const std::string login){
+std::shared_ptr<Usuario> Conexao_bd::verificarUsuarioNAHLA(const std::string login){
     NAHLAbd.abrir();
     sqlite3_stmt* stmt = nullptr;
 
@@ -794,15 +794,15 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioNAHLA(const std::string log
            data_penalizacao_fim_existente = Conversor_Data::converterStringParaData(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5)));
         }
          bool conta_ativa_existente = sqlite3_column_int(stmt, 6);
-         std::unique_ptr<Usuario> auxexistente;
+         std::shared_ptr<Usuario> auxexistente;
         if(idexistente == 10 || idexistente == 11 || idexistente == 14){
-            auxexistente = std::unique_ptr<Usuario>(new Usuario(idexistente, loginexistente, senhaexistente, nomeexistente));
+            auxexistente = std::shared_ptr<Usuario>(new Usuario(idexistente, loginexistente, senhaexistente, nomeexistente));
         }
         else if(idexistente == 12){
-            auxexistente = std::unique_ptr<Usuario>(new Professor(idexistente, loginexistente, senhaexistente, nomeexistente));
+            auxexistente = std::shared_ptr<Usuario>(new Professor(idexistente, loginexistente, senhaexistente, nomeexistente));
         }
         else if(idexistente == 13){
-            auxexistente = std::unique_ptr<Usuario>(new Bibliotecario(idexistente, loginexistente, senhaexistente, nomeexistente));
+            auxexistente = std::shared_ptr<Usuario>(new Bibliotecario(idexistente, loginexistente, senhaexistente, nomeexistente));
         }
         
         auxexistente->set_penalizado(penalizadoexistente);
@@ -817,7 +817,7 @@ std::unique_ptr<Usuario> Conexao_bd::verificarUsuarioNAHLA(const std::string log
         std::cerr << "USUARIO NAO ENCONTRADO NO NAHLA!\n";
         sqlite3_finalize(stmt);
         NAHLAbd.fechar();
-        std::unique_ptr<Usuario> aux =  Conexao_bd::verificarUsuarioUFMG(login);
+        std::shared_ptr<Usuario> aux =  Conexao_bd::verificarUsuarioUFMG(login);
         if(aux == nullptr)
             return nullptr;
         else{

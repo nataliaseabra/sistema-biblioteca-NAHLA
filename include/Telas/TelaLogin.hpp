@@ -7,7 +7,7 @@
 
 class TelaLogin{
     private:
-        static std::unique_ptr<Usuario> usuariologado;
+        static std::shared_ptr<Usuario> usuariologado;
         static char login[13];
         static char senha[30];
         static bool editandoMatricula;
@@ -24,6 +24,6 @@ class TelaLogin{
         static void drawLogin(Telas* telaAtual);
         const char* getLogin() const;
         const char* getSenha() const;
-        static const std::unique_ptr<Usuario>& getUsuarioLogado();
+        static std::shared_ptr<Usuario>& getUsuarioLogado();
 };
 #endif

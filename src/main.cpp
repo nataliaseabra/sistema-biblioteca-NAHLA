@@ -61,46 +61,10 @@ int main()
 
     InitWindow(GetScreenWidth(), GetScreenHeight(), "NAHLA");
     SetTargetFPS(60);   
+     GuiSetStyle(DEFAULT, TEXT_SIZE, 14);
 
      // Telas telaAtual = TelaUsuario;
     Telas telaAtual = TelaLogin;
-   std::shared_ptr<Usuario> usuarioTeste =
-    std::make_shared<Usuario>(
-        11,
-        "2026000001",
-        "senha",
-        "Joao"
-    );
-
-// 2. Criar livro de teste
-Livro livroTeste(
-    "Codigo Limpo",
-    "Robert C. Martin",
-    "Estados Unidos",
-    "Alta Books",
-    2009,
-    "005.1",
-    "9788576082675",
-    7
-);
-
-livroTeste.set_capa("design/imagens/codigo_limpo.png");
-
-// 3. Inserir livro no acervo
-acervoLivro.InserirLivroAcervo(livroTeste);
-
-// 4. Registrar emprestimo
-int id = Gerenciador_Emprestimo::pegar_livro_emprestado(
-    usuarioTeste,
-    livroTeste,
-    acervoLivro
-);
-
-// 5. Solicitar devolucao
-if (id > 0) {
-    bool solicitado =
-        Gerenciador_Emprestimo::solicitar_devolucao(id);
-}
     while (!WindowShouldClose())
     {
         BeginDrawing();
