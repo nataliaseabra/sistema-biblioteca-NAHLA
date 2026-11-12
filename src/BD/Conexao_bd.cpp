@@ -1122,7 +1122,6 @@ void Conexao_bd::limparBancoDados() {
 
     sqlite3* conexao = NAHLAbd.getConexao();
 
-    // Inicia uma transação
     sqlite3_exec(conexao, "BEGIN TRANSACTION;", nullptr, nullptr, nullptr);
 
     const char* sql =
