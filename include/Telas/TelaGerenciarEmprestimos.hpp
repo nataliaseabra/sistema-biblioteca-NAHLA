@@ -23,7 +23,6 @@ class TelaGerenciarEmprestimos{
     public:
     static void drawTelaGerenciarEmprestimos(Telas* telaAtual, Bibliotecario* bibliotecario_logado);
     static void drawTelaDevolucoesPendentes(const std::vector<Emprestimo>& devolucoes_pendentes);
-    static void drawTelaBuscarUsuario();
     static void drawTelaConferencia(Bibliotecario* bibliotecario, const std::vector<Emprestimo>& devolucoes_pendentes);
     static void confirmar_devolucao(Bibliotecario* bibliotecario, int id_emprestimo, const std::string& estado_livro);
     static void mostrar_aviso(const std::string& texto, bool erro);

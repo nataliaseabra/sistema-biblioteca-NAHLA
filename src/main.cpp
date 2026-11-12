@@ -130,32 +130,32 @@ if (id > 0) {
      desenharHeader(&telaAtual);
   switch(telaAtual){
             case  TelaLogin:{
-                 GuiUnlock();
-                 DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), WHITE);
+                GuiUnlock();
+                DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), WHITE);
                 TelaLogin::drawLogin(&telaAtual); 
                 GuiLock();                                                           
                 break;
             }
             case TelaUsuario: {//PRIORIDADE
-                 GuiUnlock();
+                GuiUnlock();
                 TelaUsuario::drawTelaUsuario(&telaAtual, acervoLivro);
                 break;
             }
             case TelaProfessor:{
-                 GuiUnlock();
+                GuiUnlock();
                 TelaProfessor::drawTelaProfessor(&telaAtual, acervoLivro);
                 break;
             }
             case TelaBibliotecario: {
-                 GuiUnlock();
+                GuiUnlock();
                 Bibliotecario* bibliotecario_logado = dynamic_cast<Bibliotecario*>(TelaLogin::getUsuarioLogado().get());
                 TelaBibliotecario::drawTelaBibliotecario(&telaAtual, bibliotecario_logado, acervoLivro, acervoPessoas); 
                 break;
             }
             case TelaMeuPerfil:{ ///PRIORIDADE 2
-                 GuiUnlock();
+                GuiUnlock();
                 TelaMeuPerfil::drawTelaMeuPerfil(&telaAtual, &(*(TelaLogin::getUsuarioLogado())));
-                  ClearBackground(RAYWHITE);
+                ClearBackground(RAYWHITE);
                 break;
             }
             case TelaMeusEmprestimos: {
@@ -166,7 +166,7 @@ if (id > 0) {
                 break;
             }
             case TelaPedirLivro: {
-                 GuiUnlock();
+                GuiUnlock();
                 Funcionario_Premium* funcionario = dynamic_cast<Funcionario_Premium*>(TelaLogin::getUsuarioLogado().get());
                 TelaPedirLivro::drawTelaPedirLivro(&telaAtual, funcionario);
                 ClearBackground(RAYWHITE);
@@ -178,7 +178,7 @@ if (id > 0) {
                 break;
             }
             case TelaGerenciarEmprestimos: {
-                 GuiUnlock();
+                GuiUnlock();
                 Bibliotecario* bibliotecario = dynamic_cast<Bibliotecario*>(TelaLogin::getUsuarioLogado().get());
                 TelaGerenciarEmprestimos::drawTelaGerenciarEmprestimos(&telaAtual, bibliotecario);
                 break;
