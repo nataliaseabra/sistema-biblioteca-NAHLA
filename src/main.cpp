@@ -54,6 +54,9 @@ int main()
     Conexao_bd::inicializarBanco();
     Conexao_bd::carregarUsuarios();
     Conexao_bd::carregarLivros();
+
+    Conexao_bd::carregarPedidos();// Linha adicionada por Aline: Carrega os pedidos salvos do banco de dados na inicialização
+
     InitWindow(GetScreenWidth(), GetScreenHeight(), "NAHLA");
     SetTargetFPS(60);   
 

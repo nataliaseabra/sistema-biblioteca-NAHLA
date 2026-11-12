@@ -4,26 +4,29 @@
 #include "FuncoesUteis.hpp"
 #include "Usuario.hpp"
 #include "Funcionario_Premium.hpp" //Buscar dados referente a essa pasta
+#include <vector>
 #include <string>
 #include <ctime>   // Necessária para pegar a data e hora do sistema
 
 
 // Variavel para controlar qual aba de filtro esta ativa (0 = Todos, 1 = Recusado, 2 = Aprovados, 3 = Concluido, 4 = Finalizado)
+// (0 = Todos, 1 = Recusado, 2 = Aprovados, 3 = Concluído, 4 = Finalizado)
 static int abaSelecionada = 0;
 
+
 // Funcao auxiliar para pegar a data atual do computador formatada
-std::string obterDataAtualPedidos() {
-    std::time_t agora = std::time(nullptr);
-    std::tm* tempoLocal = std::localtime(&agora);
+//std::string obterDataAtualPedidos() {
+    //std::time_t agora = std::time(nullptr);
+    //std::tm* tempoLocal = std::localtime(&agora);
 
-    const char* meses[] = { "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez" };
+    //const char* meses[] = { "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez" };
     
-    int dia = tempoLocal->tm_mday;
-    const char* mesStr = meses[tempoLocal->tm_mon];
-    int ano = tempoLocal->tm_year + 1900;
+    //int dia = tempoLocal->tm_mday;
+    //const char* mesStr = meses[tempoLocal->tm_mon];
+    //int ano = tempoLocal->tm_year + 1900;
 
-    return "Pedido em " + std::to_string(dia) + " " + mesStr + " " + std::to_string(ano);
-}
+    //return "Pedido em " + std::to_string(dia) + " " + mesStr + " " + std::to_string(ano);
+
 
 void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_logado) {
     // 1. FUNDO DA TELA BRANCO
@@ -49,7 +52,7 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
 
     // 4. AREA PRINCIPAL DE CONTEUDO
     int posXConteudo = 320;
-    int margemDireita = 40; // Margem de respiro na ponta direita da tela
+    int margemDireita = 40; 
     int larguraDisponivel = GetScreenWidth() - posXConteudo - margemDireita;//adicionado essa parte 
 
     DrawText("Meus pedidos", posXConteudo, 100, 28, BLACK);
@@ -92,6 +95,7 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
     Funcionario_Premium* func = dynamic_cast<Funcionario_Premium*>(usuario_logado);
     
     if (func != nullptr) {
+        // Obtém o vetor de pedidos reais vindos direto da classe Funcionario_Premium
         const std::vector<SolicitacaoCompra>& listaPedidos = func->get_pedidos_realizados();
         int posYCard = 240; 
         int alturaCard = 105; 
@@ -110,40 +114,76 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
                 deveExibir = true;
             } else if (abaSelecionada == 2 && statusPedido == "Aprovado") {
                 deveExibir = true;
-            } else if (abaSelecionada == 3 && statusPedido == "Concluído") {
+            } else if (abaSelecionada == 3 && (statusPedido == "Concluido" || statusPedido == "Concluído" || statusPedido == "concluido")) {
                 deveExibir = true;
-            } else if (abaSelecionada == 4 && statusPedido == "Finalizado") {
+            } else if (abaSelecionada == 4 && (statusPedido == "Finalizado" || statusPedido == "finalizado")) {
                 deveExibir = true;
             }
 
             // Se corresponder à aba selecionada, desenha o card expandido ocupando toda a largura útil
             if (deveExibir) {
-                DrawRectangle(posXConteudo, posYCard, larguraDisponivel, alturaCard, LIGHTGRAY);
+                // Verificam se os campos de justificativa do pedido (o motivo da recusa ou o motivo de não ter sido concluído) contêm algum texto preenchido.
+                bool temMotivoRecusa = !pedido.motivo_pedido_recusado.empty();
+                bool temMotivoNaoConcluido = !pedido.motivo_pedido_nao_concluido.empty();
                 
+                int alturaCard = 105;
+                if (temMotivoRecusa || temMotivoNaoConcluido) {
+                    alturaCard = 135; // Altura maior para acomodar o texto do motivo
+                }
+
+                // Define a cor de fundo do card com base no status para dar um feedback visual melhor
+                Color corCard = LIGHTGRAY;
+
+                if (statusPedido == "Aprovado") {
+                    corCard = (Color){220, 235, 255, 255}; // Azul claro
+                } 
+                else if (statusPedido == "Recusado") {
+                    corCard = (Color){230, 230, 230, 255}; // Cinza um pouco mais escuro/neutro
+                } 
+                else if (statusPedido == "Concluído") {
+                    corCard = (Color){200, 220, 245, 255}; // Um azul um pouco mais destacado para concluído
+                } 
+                else if (statusPedido == "Finalizado") {
+                    corCard = (Color){240, 240, 240, 255}; // Cinza claro padrão
+                }
+                DrawRectangle(posXConteudo, posYCard, larguraDisponivel, alturaCard, corCard);
+                
+                // Título do livro e ID/Número do pedido
                 std::string tituloTexto = std::to_string(contadorExibido + 1) + ". " + pedido.livro.get_titulo();
                 DrawText(tituloTexto.c_str(), posXConteudo + 20, posYCard + 18, 20, BLACK);
                 
+                // Autor do livro
                 std::string autorTexto = "Autor: " + pedido.livro.get_autor();
                 DrawText(autorTexto.c_str(), posXConteudo + 20, posYCard + 48, 16, DARKGRAY);
                 
-                std::string dataTexto = obterDataAtualPedidos(); 
-                DrawText(dataTexto.c_str(), posXConteudo + 20, posYCard + 75, 14, GRAY);
+                // Exibe o status atual do pedido
+                std::string statusTexto = "Status: " + pedido.status;
+                DrawText(statusTexto.c_str(), posXConteudo + 20, posYCard + 75, 14, GRAY);
 
+                // Exibe os motivos caso existam preenchidos no objeto
+                if (temMotivoRecusa) {
+                    std::string motivoTexto = "Motivo da recusa: " + pedido.motivo_pedido_recusado;
+                    DrawText(motivoTexto.c_str(), posXConteudo + 20, posYCard + 95, 14, RED);
+                } 
+                else if (temMotivoNaoConcluido) {
+                    std::string motivoTexto = "Motivo não concluído: " + pedido.motivo_pedido_nao_concluido;
+                    DrawText(motivoTexto.c_str(), posXConteudo + 20, posYCard + 95, 14, DARKORANGE);
+                }
+                
                 posYCard += alturaCard + espacamentoCard;
                 contadorExibido++;
             }
         }
 
-        // Se nenhum pedido foi encontrado para a aba ativa, mostra uma mensagem
+        // Se nenhum pedido foi encontrado para a aba ativa, mostra uma mensagem amigável
         if (contadorExibido == 0) {
             DrawText("Nenhum pedido encontrado nesta categoria.", posXConteudo, 250, 18, GRAY);
         }
 
     } else {
-        //DrawText("Nenhum pedido cadastrado.", posXConteudo, 250, 16, GRAY);
+        DrawText("Usuário não possui permissão de funcionário premium.", posXConteudo, 250, 16, GRAY);
     }
 }
-
     
 
 

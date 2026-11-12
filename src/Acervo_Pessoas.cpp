@@ -1,4 +1,5 @@
 #include "Acervo_Pessoas.hpp"
+#include "Conexao_bd.hpp"
 #include <iostream>
 
 
@@ -32,7 +33,8 @@ Acervo_Pessoas::Acervo_Pessoas(Usuario &usuario) {
         alunos.emplace(login, usuario);
     } else if (id == 14) { // ID padrão para funcionário comum (conforme documentação do projeto)
         funcionarios.emplace(login, usuario);
-    } else {
+    } 
+    else {
        // Adicionado Programação Defensiva / Exceção: Lança erro caso o ID não pertença a nenhuma categoria válida
         throw IDInvalidoException("Erro: ID de usuario desconhecido ou invalido fornecido no construtor."); 
     }
@@ -127,6 +129,8 @@ void Acervo_Pessoas::inserirUsuario(Usuario& usuario){
     else{
         funcionarios.emplace(login, usuario);
     }
+
+    Conexao_bd::inserirUsuario(usuario);
 }
 
 void Acervo_Pessoas::inserirUsuario(Bibliotecario& bibliotecario){
