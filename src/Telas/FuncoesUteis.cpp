@@ -16,7 +16,7 @@ float ajustary(int y){
      return (GetScreenHeight() - y)/2;
 }
 
-int ajustarConteudoX(int larguraElemento) {
+float ajustarConteudoX(int larguraElemento) {
     int larguraDisponivel = GetScreenWidth() - 280;
 
     return 280 + (larguraDisponivel - larguraElemento) / 2;
@@ -33,7 +33,7 @@ void desenharHeader(Telas* telaAtual){
           GuiEnable();
      }
     const int alturaHeader = 70;
-    const int margem = 25;
+//     const int margem = 25;
      DrawRectangle(
         0, 0,
         GetScreenWidth(),
@@ -199,10 +199,9 @@ void desenharMenuBibliotecario(Telas* telaAtual, Acervo_Livro acervoLivro){
     // Título
     DrawText("Menu Principal", 20, 95, 15, GRAY);
 
-     GuiToggleGroup(
-    {20, 130, 240, 55},
+     GuiToggleGroup({20, 130, 240, 55},
 
-    "Inicio\nAcervo\nMeus emprestimos\nMeus Pedidos\nPedir Livro\nGerenciar Emprestimos\nGerenciar Biblioteca",
+    "Inicio\nAcervo\nMeus emprestimos\nMeus Pedidos\nPedir Livro\nGerenciar Emprestimos\nGerenciar Biblioteca\nGerenciar Pedidos",
 
     &opcaoMenu
 );
@@ -244,6 +243,11 @@ void desenharMenuBibliotecario(Telas* telaAtual, Acervo_Livro acervoLivro){
      case 6:
           secaoAtual = SecaoTelaInicial::GerenciarBiblioteca;
           *telaAtual = TelaGerenciarBiblioteca;
+          ClearBackground(RAYWHITE);
+          break;
+     case 7:
+          secaoAtual = SecaoTelaInicial::GerenciarPedidos;
+          *telaAtual = TelaGerenciarPedidos;
           ClearBackground(RAYWHITE);
           break;
      default:

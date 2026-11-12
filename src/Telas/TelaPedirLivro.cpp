@@ -3,6 +3,7 @@
 #include "raylib.h"
 #include "Validador.hpp"
 #include <string>
+#include <cstring>
 
 int TelaPedirLivro::ano = 0;
 int TelaPedirLivro::qtd_total_exemplares = 0;
@@ -35,11 +36,12 @@ bool TelaPedirLivro::confirmou = false;
 double TelaPedirLivro::tempo_inicial = 0.0;
 int TelaPedirLivro::quantidade_livro_pedido_no_acervo = 0;
 bool TelaPedirLivro::pedido_realizado = false;
+bool TelaPedirLivro::pedido_repetido = false;
 
 
 // std::string titulo, std::string autor, std::string pais, std::string editora,
 //      std::string ano_inf, std::string CDD, std::string ISBN, std::string quantidade_pedida_inf, std::string preco_inf
-void TelaPedirLivro::temporizadorMensagens(float tempo_inicial, float tempo_exibir){
+void TelaPedirLivro::temporizadorMensagens(double tempo_inicial, double tempo_exibir){
     if(GetTime() - tempo_inicial >= tempo_exibir){
         exibir_mensagem_erro = false;
     }
@@ -48,17 +50,48 @@ void TelaPedirLivro::temporizadorMensagens(float tempo_inicial, float tempo_exib
     }
 }
 
+//acredito q se chegou aq, o preco seria um doble, a qtd um int, ent posso converter
+// bool TelaPedirLivro::is_pedido_ativo_repetido(Funcionario_Premium* funcionario_logado, std::string ISBN, std::string quantidade, std::string preco){ //ativo seria diferente de confluido, finalizado ou encerrado
+//     // size_t parou1 = 0; //acho q ja tenho e ja convertido tbm ;-;
+//     // double preco_convertido = std::stod(preco, &parou1);
+//     // size_t parou2 = 0;
+//     // double quantidade_convertida = std::stoi();
+//     for(const auto& pedido: funcionario_logado->get_pedidos_realizados()){
+//         if(pedido.status != "Concluido" && pedido.status != "Finalizado"  && pedido.status != "Encerrado"){
+//             if(pedido.livro.get_ISBN() == ISBN && pedido.livro.get_preco_unitario() == preco && pedido.get_)
+//         }
+//     }
+// }
+
+//preciso q consiga pegar algm funcionario premium q fez o pedido la e conferir se ta td ok no pedido dele ne, se n repetiu, como?? 
+bool TelaPedirLivro::is_pedido_ativo_repetido(Funcionario_Premium *funcionario_logado){ //calma, isso seria p conferir no vetor do proprio q logou, o problema vai estar em pedidos ;(
+    for(const auto& pedido: funcionario_logado->get_pedidos_realizados()){
+        if(pedido.status != "Concluido" && pedido.status != "Finalizado"  && pedido.status != "Encerrado"){
+            if((pedido.livro.get_ISBN() == ISBN_digitado) && ((pedido.preco_total/pedido.quantidade) == preco) && (pedido.quantidade == quantidade_pedida)){
+                pedido_repetido = true;
+                mensagem_erro = "Este pedido já existe e está atualmente ativo, solicitação de compra não concluída";
+                exibir_mensagem_erro = true;
+                tempo_inicial = GetTime();
+                return true; //basta ter um q ja pode parar ali msm
+            }
+        }
+    }
+    return false;
+}
+
+void TelaPedirLivro::LimparCampos(){
+    memset(preco_digitado, 0, sizeof(preco_digitado));
+    memset(quantidade_digitada, 0, sizeof(quantidade_digitada));
+    memset(titulo_digitado, 0, sizeof(titulo_digitado));
+    memset(autor_digitado, 0, sizeof(autor_digitado));
+    memset(pais_digitado, 0, sizeof(pais_digitado));
+    memset(editora_digitada, 0, sizeof(editora_digitada));
+    memset(CDD_digitado, 0, sizeof(CDD_digitado));
+    memset(ISBN_digitado, 0, sizeof(ISBN_digitado));
+    memset(ano_digitado, 0, sizeof(ano_digitado));
+}
+
 void TelaPedirLivro::tentarSalvarPedido(Funcionario_Premium* funcionario_logado){
-        size_t parou1 = 0;
-        preco = std::stod(preco_digitado, &parou1);
-
-        size_t parou2 = 0;
-        ano = std::stoi(ano_digitado, &parou2);
-
-        size_t parou3 = 0;
-        quantidade_pedida = std::stoi(quantidade_digitada, &parou3);
-            
-
         if(!Validador::validar_dados(titulo_digitado, autor_digitado, pais_digitado, editora_digitada, ano, CDD_digitado, 
         ISBN_digitado, 0)){
             mensagem_erro = "Dados do livro inválidos, confira se não há campos em branco e se todos os elementos estão corretos";
@@ -100,7 +133,9 @@ void TelaPedirLivro::tentarSalvarPedido(Funcionario_Premium* funcionario_logado)
 
 void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* funcionario_logado){
     if(pedido_realizado){ //se pedido ja tiver sido feito trava td, menos o botao de voltar ;)
-        GuiSetState(STATE_DISABLED);
+        // GuiSetState(STATE_DISABLED);
+        LimparCampos();
+        pedido_realizado = false;
     }
     //o q vai escrever, x, y, tamanho fonte em pixels, cor 
     DrawText("Solicitar compra de um livro", ajustarx(MeasureText("Solicitar compra de um livro", 30)), 35, 30, DARKBLUE); 
@@ -159,6 +194,21 @@ void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* f
             tempo_inicial = GetTime();
             exibir_mensagem_erro = true;
         }
+        else if(!Validador::is_ISBN(ISBN_digitado)){//se n for inteiro quero q fale o erro
+            mensagem_erro = "ISBN invalido, deve conter apenas numeros";
+            tempo_inicial = GetTime();
+            exibir_mensagem_erro = true;
+        }
+        else if(Validador::is_inteiro(autor_digitado)){ //se for inteiro ta errado ;-;
+            mensagem_erro = "Autor invalido, não deve conter apenas numeros";
+            tempo_inicial = GetTime();
+            exibir_mensagem_erro = true;
+        }
+        else if(Validador::is_inteiro(pais_digitado)){
+            mensagem_erro = "País invalido, não deve conter apenas números";
+            tempo_inicial = GetTime();
+            exibir_mensagem_erro = true;
+        }
         else if(!Validador::validar_dados(titulo_digitado, autor_digitado, pais_digitado, editora_digitada, ano, CDD_digitado, 
         ISBN_digitado, 0)){
             mensagem_erro = "Dados inseridos inválidos. Confira se todos os campos foram preenchidos";
@@ -178,40 +228,49 @@ void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* f
                 tempo_inicial = GetTime();
                 exibir_mensagem_erro = true;
             }
-            else{
+            else{ //se tiver td ok ate aq, passou, ent agr confere se ja existe e n ta repetido ali!
+                    size_t parou1 = 0;
+                    preco = std::stod(preco_digitado, &parou1);
+
+                    size_t parou2 = 0;
+                    ano = std::stoi(ano_digitado, &parou2);
+
+                    size_t parou3 = 0;
+                    quantidade_pedida = std::stoi(quantidade_digitada, &parou3);
+                if(is_pedido_ativo_repetido(funcionario_logado)){
+                    pedido_repetido = true;
+                    return; //return ou ent coloco linha d baixo num else?? acho q da no msm???
+                }
                 tentarSalvarPedido(funcionario_logado); 
             }
         } 
     }
     
-    GuiSetState(STATE_NORMAL); //p poder clicar no botao de voltar
+    // GuiSetState(STATE_NORMAL); //p poder clicar no botao de voltar
 
-    if(GuiButton((Rectangle){ajustarx(1000), 760, 200, 40}, "Voltar")){
-         GuiSetState(STATE_NORMAL);
-         pedido_realizado = false;
-        if(funcionario_logado){
+    if(GuiButton((Rectangle){ajustarx(1000), 760, 200, 40}, "Apagar dados")){
+        LimparCampos();
+        // GuiSetState(STATE_NORMAL);
+        // pedido_realizado = false;
+        // if(funcionario_logado){
               
-            if(funcionario_logado->get_id()==12){
-                opcaoMenu = 0;
-                *telaAtual = TelaProfessor;
-            }
-            else if(funcionario_logado->get_id()==13){
-                opcaoMenu = 0;
-                *telaAtual = TelaBibliotecario;
-            }
-        }
-        else{ 
-
-        }
-       // *telaAtual = TelaBibliotecario;
-
+        //     if(funcionario_logado->get_id()==12){
+        //         opcaoMenu = 0;
+        //         *telaAtual = TelaProfessor;
+        //     }
+        //     else if(funcionario_logado->get_id()==13){
+        //         opcaoMenu = 0;
+        //         *telaAtual = TelaBibliotecario;
+        //     }
+        // }
+        // else{
+        //     mensagem_erro = "Funcionario logado invalido"; //acho q nunca vai acontecer ;-;, posso tirar??
+        //     tempo_inicial = GetTime();
+        //     exibir_mensagem_erro = true;
+        // }
     }
 
-    if(mostrar_caixinha_confirmacao){ //mostrar uma mini janelinha ;)
-            // DrawRectangle(0, 0, )
-
-            //retangulo e o nome da tela
-            //x, y, largura, altura
+    if(mostrar_caixinha_confirmacao){ 
         GuiPanel((Rectangle){ajustarx(550), ajustary(380), 550, 380}, NULL);
 
         DrawText("ATENÇÃO", ajustarxModal(ajustarx(550), 550, MeasureText("ATENÇÃO", 25)), 390, 25, RED);
@@ -235,11 +294,12 @@ void TelaPedirLivro::drawTelaPedirLivro(Telas* telaAtual, Funcionario_Premium* f
 
     if(exibir_mensagem_erro){
         if(mensagem_erro == "Pedido realizado com sucesso!"){
+            temporizadorMensagens(tempo_inicial, 4);
             DrawText(mensagem_erro.c_str(), ajustarx(MeasureText(mensagem_erro.c_str(), 25)), 810, 25, DARKGREEN);
         }
         else{
-        temporizadorMensagens(tempo_inicial, 4);
-        DrawText(mensagem_erro.c_str(), ajustarx(MeasureText(mensagem_erro.c_str(), 25)), 810, 25, RED); //p conseguir converter string em algo q raylib consiga ler 
+            temporizadorMensagens(tempo_inicial, 4);
+            DrawText(mensagem_erro.c_str(), ajustarx(MeasureText(mensagem_erro.c_str(), 25)), 810, 25, RED); //p conseguir converter string em algo q raylib consiga ler 
         }
     }
 }

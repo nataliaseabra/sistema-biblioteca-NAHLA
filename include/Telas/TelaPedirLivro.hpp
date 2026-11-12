@@ -44,12 +44,16 @@ class TelaPedirLivro{
     static bool exibir_mensagem_erro;
     static double tempo_inicial;
     static bool pedido_realizado;
+    static bool pedido_repetido;
    
     
     public:
     static void drawTelaPedirLivro(Telas *telaAtual, Funcionario_Premium* funcionario_logado);
     static void tentarSalvarPedido(Funcionario_Premium* funcionario_logado);
-    static void temporizadorMensagens(float tempo_inicial, float tempo_exibir);
+    static void temporizadorMensagens(double tempo_inicial, double tempo_exibir);
+    // static bool is_pedido_ativo_repetido(Funcionario_Premium* funcionario_logado, std::string ISBN, std::string quantidade, std::string preco);
+    static bool is_pedido_ativo_repetido(Funcionario_Premium* funcionario_logado);
+    static void LimparCampos();
 };
 
 #endif

@@ -114,7 +114,7 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
                 deveExibir = true;
             } else if (abaSelecionada == 2 && statusPedido == "Aprovado") {
                 deveExibir = true;
-            } else if (abaSelecionada == 3 && (statusPedido == "Concluido" || statusPedido == "Concluído" || statusPedido == "concluido")) {
+            } else if (abaSelecionada == 3 && statusPedido == "Concluido") {
                 deveExibir = true;
             } else if (abaSelecionada == 4 && (statusPedido == "Finalizado" || statusPedido == "finalizado" || 
                                                statusPedido == "Encerrado" || statusPedido == "encerrado")) {

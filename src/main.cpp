@@ -18,6 +18,8 @@
 #include "../include/Telas/TelaProfessor.hpp"
 #include "../include/Telas/TelaUsuario.hpp"
 #include "../include/Telas/TelaPedirLivro.hpp"
+#include "../include/Telas/TelaGerenciarBiblioteca.hpp"
+#include "../include/Telas/TelaGerenciarPedidos.hpp"
 
 void DrawGrid2D(int espacamento)
 {
@@ -179,6 +181,18 @@ if (id > 0) {
                  GuiUnlock();
                 Bibliotecario* bibliotecario = dynamic_cast<Bibliotecario*>(TelaLogin::getUsuarioLogado().get());
                 TelaGerenciarEmprestimos::drawTelaGerenciarEmprestimos(&telaAtual, bibliotecario);
+                break;
+            }
+            case TelaGerenciarBiblioteca: {
+                GuiUnlock();
+                Bibliotecario* bibliotecario = dynamic_cast<Bibliotecario*>(TelaLogin::getUsuarioLogado().get());
+                TelaGerenciarBiblioteca::drawTelaGerenciarBiblioteca(&telaAtual, bibliotecario, acervoLivro, acervoPessoas);
+                break;
+            }
+            case TelaGerenciarPedidos: {
+                GuiUnlock();
+                Bibliotecario* bibliotecario = dynamic_cast<Bibliotecario*>(TelaLogin::getUsuarioLogado().get());
+                TelaGerenciarPedidos::drawTelaGerenciarPedidos(&telaAtual, bibliotecario, acervoLivro, acervoPessoas);
                 break;
             }
             default: {

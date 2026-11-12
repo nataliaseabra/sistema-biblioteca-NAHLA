@@ -129,6 +129,13 @@ public:
      * @return retorna a string gerada comm a virgula alterada para ponto, se houver alguma, se não tiver, retorna a string original
      */
     static std::string trocar_virgula_pra_ponto(const char* texto);
+
+    /**
+     * @brief Metodo estatico que verifica se o valor digitado e um ISBN(apenas digitos)
+     * @param texto o texto que quer conferir se é um ISBN
+     * @return retorna se o texto é valido para ser um ISBN
+     */
+    static bool is_ISBN(const char* texto);
 };
 
 #endif

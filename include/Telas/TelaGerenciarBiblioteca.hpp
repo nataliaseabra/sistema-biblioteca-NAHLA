@@ -1,3 +1,5 @@
+#ifndef TELAGERENCIARBIBLIOTECA_HPP
+#define TELAGERENCIARBIBLIOTECA_HPP
 #include "Bibliotecario.hpp"
 #include "FuncoesUteis.hpp"
 #include "Acervo_Livro.hpp"
@@ -43,3 +45,5 @@ class TelaGerenciarBiblioteca{
         static void desenhar_buscar_usuario(Bibliotecario* bibliotecario_logado, Acervo_Pessoas& acervoPessoas);
         static void tentar_catalogar(Acervo_Livro& acervoLivro, Bibliotecario* bibliotecario_logado);
 };
+
+#endif

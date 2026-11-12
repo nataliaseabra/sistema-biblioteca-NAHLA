@@ -25,6 +25,7 @@ struct SolicitacaoCompra{
     std::string motivo_pedido_nao_concluido; ///< Motivo de o pedido nao ter sido concluido
     Funcionario_Premium *dono_pedido = nullptr; ///< Dono do pedido
     bool ja_catalogado; ///<Para indicar se o pedido já foi catalogado para não acontecer duas vezes
+    std::string login_dono = "";
 
 /**
  * @brief Construtor de solicitacao compra

@@ -4,6 +4,7 @@
 #include <memory>
 #include <stdexcept>
 #include "Validador.hpp"
+#include "Conexao_bd.hpp"
 
 Livro::Livro(std::string titulo, std::string autor, std::string pais, std::string editora, int ano, std::string CDD, 
     std::string ISBN, int quantidade_exemplares_total, std::string capa, std::string sinopse): titulo(titulo), autor(autor), pais(pais), editora(editora), 
@@ -50,6 +51,7 @@ void Livro::set_quantidade_exemplares_total(int nova_qtd){
             throw std::out_of_range("Erro: Quantidade total menor que a disponivel");
         }
         quantidade_exemplares_total = nova_qtd; //se for ==0, chamar p remover do acervo?? n sei.. //CONFERIR!!
+        Conexao_bd::atualizarLivro(*this);
     }
     else{
         throw std::out_of_range("Erro: Quantidade nao pode ser negativa");
@@ -69,6 +71,7 @@ void Livro::set_quantidade_disponivel(int nova_qtd){
     }
     else{
         quantidade_disponivel = nova_qtd; 
+        Conexao_bd::atualizarLivro(*this);
     }
 }
 
@@ -79,8 +82,10 @@ double Livro::get_preco_unitario() const{
 void Livro::set_preco_unitario(double novo_preco){
     if(novo_preco >= 0){ //acho q n tem livro d graça, ne? ;-;
         preco_unitario = novo_preco;
+        Conexao_bd::atualizarLivro(*this);
     }
     else{
+
         throw std::out_of_range("Erro: Preco informado invalido");
         //teria q indicar erro, como e void n sei como ficaria no qt...
     }
@@ -107,6 +112,7 @@ void Livro::adicionar_usuario_lista_espera(std::shared_ptr<Usuario>& usuario){
         auto it = std::find(lista_espera.begin(), lista_espera.end(), usuario);
         if(it == lista_espera.end()){
             lista_espera.push_back(usuario); //n achou na lista, ent adiciona
+            Conexao_bd::adicionarListaEspera(this->get_ISBN(), usuario->get_login());
         }
         else{
             throw std::runtime_error("Erro: Usuario ja esta na lista de espera");
@@ -129,6 +135,7 @@ void Livro::remover_usuario_lista_espera(std::shared_ptr<Usuario>& usuario){
     auto it = std::find(lista_espera.begin(), lista_espera.end(), usuario);
     if(it != lista_espera.end()){ //usuario tem q n ser nulo e tem q estar na lista, se o find n encontrar
         //ele retorna o ultimo elem dps do ultimo da lista(o end ali)
+        Conexao_bd::removerListaEspera(this->get_ISBN(), usuario->get_login());
         lista_espera.erase(it); 
     }
     else{
@@ -140,8 +147,12 @@ void Livro::remover_usuario_lista_espera(std::shared_ptr<Usuario>& usuario){
 //pegar as mudancas dps no usuario la e colocar o 
 int Livro::atualizar_lista_espera(){ //(remover os fantasmas c contas desativadas)
     for(auto it = lista_espera.begin(); it!=lista_espera.end();){
-        if(*it == nullptr || (*it)->is_ativo() == false){ //p verificar se cada usuario da lista ainda esta ativo ou n, se n 
+        if(*it == nullptr){
+            it = lista_espera.erase(it);
+        }
+        if((*it)->is_ativo() == false){ //p verificar se cada usuario da lista ainda esta ativo ou n, se n 
             //tiverm vai remover da lista de espera
+            Conexao_bd::removerListaEspera(this->get_ISBN(), (*it)->get_login());
             it = lista_espera.erase(it); //vai tirar o usuario da lista la se tiver inativo ou for nullptr
         }  
         else{
@@ -158,6 +169,7 @@ int Livro::atualizar_lista_espera(){ //(remover os fantasmas c contas desativada
         
 void Livro::set_capa(std::string capa){
     this->capa = capa;
+    Conexao_bd::atualizarLivro(*this);
 }
 
 bool Livro::tem_capa(){
@@ -175,4 +187,5 @@ std::string Livro::get_sinopse(){
 
 void Livro::set_sinopse(std::string sinopse){
     this->sinopse = sinopse;
+    Conexao_bd::atualizarLivro(*this);
 }

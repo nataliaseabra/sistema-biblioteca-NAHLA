@@ -1,7 +1,7 @@
 #include "Gerenciador_Pedidos.hpp"
 #include "Validador.hpp"
 #include "Funcionario_Premium.hpp"
-#include "Conexao_bd.hpp" //incluido por Aline para teste
+#include "Conexao_bd.hpp"
 
 int Gerenciador_Pedidos::id_atual = 0;
 std::vector<SolicitacaoCompra> Gerenciador_Pedidos::pedidos_globais;
@@ -30,6 +30,7 @@ int Gerenciador_Pedidos::solicitar_compra_de_livros(Livro& livro, double preco_u
 
     SolicitacaoCompra novo_pedido(livro, qtd_livros_compra, id_atual, preco_unitario); 
     novo_pedido.dono_pedido = dono_pedido;
+    novo_pedido.login_dono = dono_pedido->get_login(); //p garantir persistencia dos dados no BD
     //tem q conseguir verificar se criou td certo 
     // pedidos_realizados.push_back(novo_pedido); //adicionando ao vetor la 
    
@@ -68,6 +69,7 @@ void Gerenciador_Pedidos::gerar_status_pedido(const int id_pedido, std::vector<S
             break;
         }
     }
+    Conexao_bd::atualizarPedido(pedidos_globais[indice_global]);
 }
 
 //c esse novo_status estando limitado, nos vamos decidir as opcoes p bibliotecario poder selecionar(la no qt!!)
@@ -89,6 +91,7 @@ void Gerenciador_Pedidos::atualizar_status_pedido(const int id_pedido, std::stri
     if(pedidos_funcionario[indice_real].status == "Aprovado"){ //o novo_status poderia ser "Concluido" ou "Encerrado"(encerrado seria se desse aprovado mas n chegasse o pedido)
         pedidos_globais[indice_global].status = novo_status;
         pedidos_funcionario[indice_real].status = novo_status;
+        Conexao_bd::atualizarPedido(pedidos_globais[indice_global]);
     }
     else if(pedidos_funcionario[indice_real].status == "Recusado"){
         int opcao = (std::rand()%6); //se add mais desculpas, alterar aq! 
@@ -98,6 +101,7 @@ void Gerenciador_Pedidos::atualizar_status_pedido(const int id_pedido, std::stri
         pedidos_globais[indice_global].status = "Finalizado";
         pedidos_funcionario[indice_real].status = "Finalizado"; //foi recusado, e ai agr finalizaria
         // pedidos_realizados[id_pedido-1].motivo_pedido_recusado = ; //teria q chamar algo p qt ler e armazenar aq
+        Conexao_bd::atualizarPedido(pedidos_globais[indice_global]);
     }
 }
 
@@ -147,22 +151,31 @@ void Gerenciador_Pedidos::concluir_pedido(const int id_pedido, Livro& livro, Ace
         pedidos_funcionario[indice_real].status = "Encerrado"; //deu algm problema e n vai chegar os livros la, se quiser o motivo
         //tem q lembrar d desbilitar botao p usuario mexer nesse pedido dnv qnd for encerrado, vai poder so olhar o status e tals
     }
+    Conexao_bd::atualizarPedido(pedidos_globais[indice_global]);
 }
 
 const std::vector <std::string> Gerenciador_Pedidos::motivos_pedido_recusado = {
-    "Pedido fora do orcamento atual da biblioteca.", "Livro muito desatualizado.", "Livro nao esta mais no catalogo da editora.", 
-    "Livro esgotado e nao passivel de reposicao.", "Livro nao cumpre os requisitos didaticos atuais.", 
-    "O fornecedor selecionado nao emite nota fiscal para orgaos publicos."  
+    "Pedido fora do orçamento atual da biblioteca.", "Livro muito desatualizado.", "Livro não está mais no catálogo da editora.", 
+    "Livro esgotado e não passível de reposiço.", "Livro não cumpre os requisitos didáticos atuais.", 
+    "O fornecedor selecionado não emite nota fiscal para órgaos públicos."  
 };
 
 const std::vector <std::string> Gerenciador_Pedidos::motivos_pedido_nao_concluido = {
-    "Pedido extraviado. Lamentamos, parece que seu pedido nao podera ser entregue, iremos restituir inteiramente o valor do pedido.",
-    "Pedido destruido/inutilizavel. Sentimos muito ao informar que seu pedido nao sera concluido, pois houve um acidente na transportadora e este se encontra inutilizavel. O valor desembolsado sera devolvido em breve.",
-    "Problema logistico na transportadora. Infelizmente, devido a problemas tecnicos nao poderemos entregar seu pedido, este tera seu valor integralmente devolvido em breve.",
-    "Distancia de entrega muito longa. Nao conseguimos entregar o pedido para o endereco informado, o reembolso sera enviado logo.",
-    "Greve ou paralizacao da transportadora. Informamos que a transportadora entrou em greve e nao tem previsao para retomada das atividades, iremos reembolsar o valor do seu pedido em breve."
+    "Pedido extraviado.","Pedido destruido/inutilizavel", "Problema logistico na transportadora.","Distancia de entrega muito longa.",
+    "Greve ou paralizacao da transportadora."
 
 };
+
+
+// const std::vector <std::string> Gerenciador_Pedidos::motivos_pedido_nao_concluido = {
+//     "Pedido extraviado. Lamentamos, parece que seu pedido nao podera ser entregue, iremos restituir inteiramente o valor do pedido.",
+//     "Pedido destruido/inutilizavel. Sentimos muito ao informar que seu pedido nao sera concluido, pois houve um acidente na transportadora e este se encontra inutilizavel. O valor desembolsado sera devolvido em breve.",
+//     "Problema logistico na transportadora. Infelizmente, devido a problemas tecnicos nao poderemos entregar seu pedido, este tera seu valor integralmente devolvido em breve.",
+//     "Distancia de entrega muito longa. Nao conseguimos entregar o pedido para o endereco informado, o reembolso sera enviado logo.",
+//     "Greve ou paralizacao da transportadora. Informamos que a transportadora entrou em greve e nao tem previsao para retomada das atividades, iremos reembolsar o valor do seu pedido em breve."
+
+// };
+
 
 const std::vector<std::string>& Gerenciador_Pedidos::get_motivos_pedido_recusado(){
     return motivos_pedido_recusado;

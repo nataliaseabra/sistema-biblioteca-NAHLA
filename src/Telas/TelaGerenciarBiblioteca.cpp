@@ -7,6 +7,7 @@
 #include "stdexcept"
 #include "TelaLogin.hpp"
 #include "Gerenciador_Pedidos.hpp"
+#include <cstring>
 
 std::string TelaGerenciarBiblioteca::mensagem_erro = "";
 std::string TelaGerenciarBiblioteca::mensagem = "";
@@ -76,6 +77,7 @@ void TelaGerenciarBiblioteca::tentar_catalogar(Acervo_Livro& acervoLivro, Biblio
     }
     if(capa_digitada[0] != '\0' && !FileExists(capa_digitada)){ //capa e opcional, mas se digitar tem q existir
         mensagem_erro = "Caminho da capa errado";
+        memset(capa_digitada, 0, sizeof(capa_digitada)); //p limpar ali o valor
         tempo_inicial = GetTime();
         exibir_mensagem_erro = true;
         return;
@@ -108,6 +110,11 @@ void TelaGerenciarBiblioteca::tentar_catalogar(Acervo_Livro& acervoLivro, Biblio
             tempo_inicial = GetTime();
             exibir_mensagem_erro = true;
         }
+        catch(std::out_of_range &e){
+            mensagem_erro = e.what();
+            tempo_inicial = GetTime();
+            exibir_mensagem_erro = true;
+        }
         return;
     }        
 }
@@ -124,7 +131,7 @@ void TelaGerenciarBiblioteca::desenhar_consultar_estoque(Acervo_Livro& acervoliv
     }
 
     if(GuiButton((Rectangle){x + 540, 200, 160, 40}, "Consultar")){
-        if(isbn_digitado[0] == '\0' || !Validador::is_inteiro(isbn_digitado)){
+        if(!Validador::is_ISBN(isbn_digitado)){
             mensagem_erro = "Digite um ISBN válido (apenas números)";
             tempo_inicial = GetTime();
             exibir_mensagem_erro = true;
@@ -220,10 +227,6 @@ void TelaGerenciarBiblioteca::drawTelaGerenciarBiblioteca(Telas* telaAtual, Bibl
     }
 
     GuiSetState(STATE_NORMAL);
-
-    // if(mostrar_caixinha_catalogar || mostrar_caixinha_estoque || mostrar_caixinha_usuario){
-    //     // DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.45f)); //escurece o fundo
-    // }
 
     if(mostrar_caixinha_catalogar){
         float px = ajustarConteudoX(700);

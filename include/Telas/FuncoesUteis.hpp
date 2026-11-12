@@ -1,5 +1,5 @@
-#ifndef FUNCOESUTEIS
-#define FUNCOESUTEIS
+#ifndef FUNCOESUTEIS_HPP
+#define FUNCOESUTEIS_HPP
 #include "raygui.h"
 #include "raylib.h"
 #include "Acervo_Livro.hpp"
@@ -16,7 +16,8 @@ enum Telas{
     TelaPedirLivro, //tela 7 ; ->natalia tela p pedir livro qnd ele ainda n existe(so disponivel p func premium)
     TelaMeusPedidos, //tela 8 ->aline
     TelaGerenciarEmprestimos, //tela 9 ->leticia
-    TelaGerenciarBiblioteca //tela 10 
+    TelaGerenciarBiblioteca, //tela 10 
+    TelaGerenciarPedidos
 };
 
 enum SecaoTelaInicial {
@@ -28,7 +29,8 @@ enum SecaoTelaInicial {
     GerenciarEmprestimos,
     GerenciarBiblioteca,
     MeuPerfil,
-    TeladeFora
+    TeladeFora,
+    GerenciarPedidos
 };
 extern int opcaodropdown;
 extern bool editandodropdown;
@@ -43,7 +45,7 @@ void desenharMenuProfessor(Telas* telaAtual, Acervo_Livro acervoLivro);
 void desenharMenuBibliotecario(Telas* telaAtual, Acervo_Livro acervoLivro);
 float ajustarx(int x);
 float ajustary(int y);
-int ajustarConteudoX(int larguraElemento);
+float ajustarConteudoX(int larguraElemento);
 float ajustarxModal(int posxModal, int largura_modal, int largura_elemento);
 
 #endif

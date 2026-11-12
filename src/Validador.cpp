@@ -24,10 +24,10 @@ bool Validador::validar_dados(std::string titulo, std::string autor, std::string
     if(!is_texto_valido(titulo)){
         return false;
     }
-    else if(!is_texto_valido(autor)){
+    else if(!is_texto_valido(autor) || (is_inteiro(autor.c_str()))){ //TALVEZ, tem q conferir se vale a pena ;-;
         return false;
     }
-    else if(!is_texto_valido(pais)){
+    else if(!is_texto_valido(pais) || (is_inteiro(pais.c_str()))){
         return false;
     }
     else if(!is_texto_valido(editora)){
@@ -39,7 +39,7 @@ bool Validador::validar_dados(std::string titulo, std::string autor, std::string
     else if(!is_texto_valido(CDD)){ 
         return false;
     }
-    else if(!is_texto_valido(ISBN)){
+    else if(!is_texto_valido(ISBN) || (!is_ISBN(ISBN.c_str()))){
         return false;
     }
     else if(quantidade_exemplares_total < 0){ 
@@ -210,3 +210,15 @@ std::string Validador::trocar_virgula_pra_ponto(const char* texto){
     return str_texto;
 }
 
+//ISBN tava estourando minha funcao anterior ;(, fiz uma q verifica um por vez ;-;
+bool Validador::is_ISBN(const char* texto){
+    if (texto == nullptr || *texto == '\0') return false;
+
+    for (int i = 0; texto[i] != '\0'; i++) {
+        if (!std::isdigit(static_cast<unsigned char>(texto[i]))) {
+            return false;
+        }
+    }
+
+    return true;
+}
