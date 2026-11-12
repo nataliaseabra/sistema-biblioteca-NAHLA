@@ -64,7 +64,7 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
 
             usuario->inserir_historico_emprestimo(emprestimo);
 
-            if (!(lista_espera_livro_livre(livro)) && (usuario == livro.get_lista_espera().front())){//depois que o empréstimo foi feito, caso o usuário tenha vindo na lista de espera, retiramos ele de lá
+            if(!(lista_espera_livro_livre(livro)) && (usuario == livro.get_lista_espera().front())){//depois que o empréstimo foi feito, caso o usuário tenha vindo na lista de espera, retiramos ele de lá
                 livro.remover_usuario_lista_espera(usuario);
 
                 std::vector<std::string>& lista = reservas[usuario->get_login()];
@@ -73,6 +73,7 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
                     lista.erase(it);
                 }
             }
+            Conexao_bd::InserirEmprestimo(emprestimo);
             return emprestimo.id_emprestimo;
         }
     }else{
@@ -90,7 +91,6 @@ int Gerenciador_Emprestimo::pegar_livro_emprestado(std::shared_ptr<Usuario>& usu
 }
 
 void Gerenciador_Emprestimo::adicionar_emprestimos(Emprestimo& emprestimo){
-    Conexao_bd::InserirEmprestimo(emprestimo);
     emprestimos.emplace(emprestimo.id_emprestimo, emprestimo);
 }
 
@@ -114,7 +114,7 @@ void Gerenciador_Emprestimo::entrar_lista_espera(std::shared_ptr<Usuario>& usuar
     }
     if(permitir_emprestimo(usuario)){
         livro.adicionar_usuario_lista_espera(usuario);
-
+        Conexao_bd::adicionarListaEspera(livro.get_ISBN(), usuario->get_login());
         adicionar_reservas(usuario, livro);
 
     }else{
@@ -138,6 +138,7 @@ void Gerenciador_Emprestimo::sair_lista_espera(std::shared_ptr<Usuario>& usuario
         }
     }
     if(encontrado){
+        Conexao_bd::removerListaEspera(livro.get_ISBN(), usuario->get_login());
         livro.remover_usuario_lista_espera(usuario);
         std::vector<std::string>& lista = reservas[usuario->get_login()];
         auto it = std::find(lista.begin(), lista.end(), livro.get_ISBN());
