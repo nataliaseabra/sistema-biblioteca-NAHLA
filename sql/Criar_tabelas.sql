@@ -89,6 +89,7 @@ CREATE TABLE IF NOT EXISTS emprestimos (
     data_devolucao_real TEXT,
     ativo INTEGER NOT NULL DEFAULT 1,
     livro_danificado INTEGER NOT NULL DEFAULT 0,
+    devolucao_solicitada INTEGER NOT NULL DEFAULT 0,
 
     FOREIGN KEY (usuario_login) REFERENCES usuariosNAHLA(login),
     FOREIGN KEY (livro_isbn) REFERENCES livros(isbn)

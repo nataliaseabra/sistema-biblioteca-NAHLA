@@ -425,6 +425,7 @@ void Conexao_bd::atualizarEmprestimo(const Emprestimo& emprestimo) {
         "data_devolucao_real = ?, "
         "ativo = ?, "
         "livro_danificado = ? "
+        "devolucao_solicitada = ?"
         "WHERE id = ?;";
 
     sqlite3_prepare_v2(
@@ -485,6 +486,8 @@ void Conexao_bd::atualizarEmprestimo(const Emprestimo& emprestimo) {
     sqlite3_bind_int(stmt, 7, emprestimo.livro_danificado ? 1 : 0);
 
     sqlite3_bind_int(stmt, 8, emprestimo.id_emprestimo);
+
+    sqlite3_bind_int(stmt, 8, emprestimo.devolucao_solicitada ? 1 : 0);
 
     sqlite3_step(stmt);
 
@@ -938,7 +941,7 @@ void Conexao_bd::carregarEmprestimos(){
 
     const char* sql =
         "SELECT emprestimos.id_emprestimo, emprestimos.usuario_login, usuarios.id, emprestimos.livro_isbn, emprestimos.data_emprestimo, emprestimos.data_devolucao, "
-        "emprestimos.data_devolucao_real, emprestimos.ativo, emprestimos.livro_danificado"
+        "emprestimos.data_devolucao_real, emprestimos.ativo, emprestimos.livro_danificado, emprestimos.devolucao_solicitada"
         "FROM emprestimos "
         "INNER JOIN usuarios "
         "ON emprestimos.usuario_login = usuarios.login;";
@@ -972,6 +975,7 @@ void Conexao_bd::carregarEmprestimos(){
 
         bool ativo = sqlite3_column_int(stmt, 7);
         bool livro_danificado = sqlite3_column_int(stmt, 8);
+        bool devolucao_solicitada = sqlite3_column_int(stmt, 8);
 
         Usuario* usuario = acervoPessoas.buscarUsuario(login, id_usuario);
 
@@ -1000,6 +1004,7 @@ void Conexao_bd::carregarEmprestimos(){
 
         emprestimo->ativo = ativo;
         emprestimo->livro_danificado = livro_danificado;
+        emprestimo->devolucao_solicitada = devolucao_solicitada;
 
         
         Gerenciador_Emprestimo::adicionar_emprestimos(*emprestimo);
