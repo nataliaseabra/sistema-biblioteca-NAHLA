@@ -857,18 +857,21 @@ void Conexao_bd::carregarListaEspera() {
 
         int id = sqlite3_column_int(stmt, 2);
 
-        const Livro* livro = acervoLivro.BuscarLivro(ISBN);
-        
-        if (livro == nullptr) {
+        auto it = acervoLivro.getListaAcervoLivro().find(ISBN);
+
+        if (it == acervoLivro.getListaAcervoLivro().end()){
             continue;
         }
+        
+        Livro livro = it->second;
 
         Usuario* usuario = acervoPessoas.buscarUsuario(login, id);
 
-        usuario -> inserir_livro(*livro);
+        usuario -> inserir_livro(livro);
 
         std::shared_ptr<Usuario> usuario_ptr(usuario, [](Usuario*) {});
-        Gerenciador_Emprestimo::adicionar_reservas(usuario_ptr, *livro);
+        Gerenciador_Emprestimo::adicionar_reservas(usuario_ptr, livro);
+        livro.get_lista_espera_modificavel().push_back(usuario_ptr);
     }
 
     sqlite3_finalize(stmt);

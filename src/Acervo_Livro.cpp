@@ -19,7 +19,7 @@ Acervo_Livro::Acervo_Livro(Livro &livro)
     }
 }
 
-const std::map<std::string, Livro> &Acervo_Livro::getListaAcervoLivro() const
+std::map<std::string, Livro> &Acervo_Livro::getListaAcervoLivro() const
 {
     return Acervo_Livro::ListaAcervoLivros;
 }
