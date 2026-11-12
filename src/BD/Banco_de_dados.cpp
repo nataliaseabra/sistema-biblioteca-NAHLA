@@ -4,9 +4,21 @@
 #include <iostream>
 
 
-Banco_de_dados::Banco_de_dados() {
+Banco_de_dados::Banco_de_dados(int banco) {
+    if (banco == 1){
+        this->caminho = "dados/banco_dados.db";
+    } else if (banco == 2){
+        this->caminho = "dados/banco_dados_teste.db";
+    }
 }
 
+void Banco_de_dados::mudarBanco(int banco) {
+    if (banco == 1){
+        this->caminho = "dados/banco_dados.db";
+    } else if (banco == 2){
+        this->caminho = "dados/banco_dados_teste.db";
+    }
+}
 void Banco_de_dados::abrir(){
     sqlite3_open(caminho.c_str(), &conexao);
 

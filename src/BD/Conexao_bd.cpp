@@ -4,7 +4,15 @@
 #include <memory>
 #include "Gerenciador_Emprestimo.hpp"
 
-Banco_de_dados Conexao_bd::NAHLAbd;
+Banco_de_dados Conexao_bd::NAHLAbd(1);
+
+void Conexao_bd::usarBancoPadrao(){
+    NAHLAbd.mudarBanco(1);
+}
+
+void Conexao_bd::usarBancoTeste(){
+    NAHLAbd.mudarBanco(2);
+}
 
 void Conexao_bd::inicializarBanco(){
 
@@ -1107,4 +1115,46 @@ void Conexao_bd::alimentarListas(){
     carregarEmprestimos();
     carregarListaEspera();
     carregarPedidos();
+}
+
+void Conexao_bd::limparBancoDados() {
+    NAHLAbd.abrir();
+
+    sqlite3* conexao = NAHLAbd.getConexao();
+
+    // Inicia uma transação
+    sqlite3_exec(conexao, "BEGIN TRANSACTION;", nullptr, nullptr, nullptr);
+
+    const char* sql =
+        "DELETE FROM emEspera;"
+        "DELETE FROM emprestimos;"
+        "DELETE FROM pedidos;"
+        "DELETE FROM livros;"
+        "DELETE FROM usuarios;";
+
+    char* erro = nullptr;
+
+    int resultado = sqlite3_exec(
+        conexao,
+        sql,
+        nullptr,
+        nullptr,
+        &erro
+    );
+
+    if (resultado == SQLITE_OK) {
+        sqlite3_exec(conexao, "COMMIT;", nullptr, nullptr, nullptr);
+    }
+    else {
+        sqlite3_exec(conexao, "ROLLBACK;", nullptr, nullptr, nullptr);
+
+        std::string mensagem = erro ? erro : "Erro ao limpar banco de dados";
+
+        sqlite3_free(erro);
+        NAHLAbd.fechar();
+
+        throw std::runtime_error(mensagem);
+    }
+
+    NAHLAbd.fechar();
 }

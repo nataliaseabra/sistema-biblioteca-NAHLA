@@ -14,6 +14,11 @@ class Conexao_bd{
         static Banco_de_dados NAHLAbd; ///< Representa o banco de dados, todas as informações serão contidas
 
     public:
+
+        static void usarBancoPadrao();
+
+        static void usarBancoTeste();
+
         /**
          * @brief Insere um livro na tabela SQL apropriada
          * @param livro livro que deseja inserir
@@ -134,6 +139,8 @@ class Conexao_bd{
          * @brief Responsável por carregar todos os pedidos do banco de dados para o sistema
          */
         static void carregarPedidos(); 
+
+        static void limparBancoDados();
 
 };
 #endif

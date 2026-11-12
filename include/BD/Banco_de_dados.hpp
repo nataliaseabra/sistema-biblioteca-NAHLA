@@ -23,7 +23,13 @@ class Banco_de_dados {
          /**
          * @brief Metodo construtor do banco de dados.
          */
-        Banco_de_dados(); 
+        Banco_de_dados(int banco); 
+
+        /**
+         * @brief Determina qual banco será usado
+         * @param banco 1 representa o banco de dados padrão e 2 representa o banco de dados de teste
+         */
+        void mudarBanco(int banco);
 
          /**
          * @brief Metodo para abrir a conexao.
