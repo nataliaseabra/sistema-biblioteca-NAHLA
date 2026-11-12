@@ -27,6 +27,7 @@ void Usuario::set_senha(std::string senha){
         throw std::invalid_argument("senha invalida");
     } else {
         this -> senha = senha;
+        Conexao_bd::atualizarUsuario(*this);
     }
 }
 
