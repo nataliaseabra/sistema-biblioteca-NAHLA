@@ -116,7 +116,8 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
                 deveExibir = true;
             } else if (abaSelecionada == 3 && (statusPedido == "Concluido" || statusPedido == "Concluído" || statusPedido == "concluido")) {
                 deveExibir = true;
-            } else if (abaSelecionada == 4 && (statusPedido == "Finalizado" || statusPedido == "finalizado")) {
+            } else if (abaSelecionada == 4 && (statusPedido == "Finalizado" || statusPedido == "finalizado" || 
+                                               statusPedido == "Encerrado" || statusPedido == "encerrado")) {
                 deveExibir = true;
             }
 
@@ -131,21 +132,13 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
                     alturaCard = 135; // Altura maior para acomodar o texto do motivo
                 }
 
-                // Define a cor de fundo do card com base no status para dar um feedback visual melhor
-                Color corCard = LIGHTGRAY;
-
-                if (statusPedido == "Aprovado") {
-                    corCard = (Color){220, 235, 255, 255}; // Azul claro
-                } 
-                else if (statusPedido == "Recusado") {
-                    corCard = (Color){230, 230, 230, 255}; // Cinza um pouco mais escuro/neutro
-                } 
-                else if (statusPedido == "Concluído") {
-                    corCard = (Color){200, 220, 245, 255}; // Um azul um pouco mais destacado para concluído
-                } 
-                else if (statusPedido == "Finalizado") {
-                    corCard = (Color){240, 240, 240, 255}; // Cinza claro padrão
+                // Define a cor de fundo do card: Azul claro para Aprovados/Concluídos e LIGHTGRAY para os demais
+                Color corCard = LIGHTGRAY; 
+                if (statusPedido == "Aprovado" || statusPedido == "aprovado" || 
+                    statusPedido == "Concluído" || statusPedido == "Concluido" || statusPedido == "concluido") {
+                    corCard = (Color){220, 235, 255, 255}; // Azul claro padrão do NAHLA
                 }
+
                 DrawRectangle(posXConteudo, posYCard, larguraDisponivel, alturaCard, corCard);
                 
                 // Título do livro e ID/Número do pedido
@@ -167,9 +160,9 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
                 } 
                 else if (temMotivoNaoConcluido) {
                     std::string motivoTexto = "Motivo não concluído: " + pedido.motivo_pedido_nao_concluido;
-                    DrawText(motivoTexto.c_str(), posXConteudo + 20, posYCard + 95, 14, DARKORANGE);
+                    DrawText(motivoTexto.c_str(), posXConteudo + 20, posYCard + 95, 14, ORANGE);
                 }
-                
+
                 posYCard += alturaCard + espacamentoCard;
                 contadorExibido++;
             }

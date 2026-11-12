@@ -1,6 +1,7 @@
 #include "Gerenciador_Pedidos.hpp"
 #include "Validador.hpp"
 #include "Funcionario_Premium.hpp"
+#include "Conexao_bd.hpp" //incluido por Aline para teste
 
 int Gerenciador_Pedidos::id_atual = 0;
 std::vector<SolicitacaoCompra> Gerenciador_Pedidos::pedidos_globais;
@@ -34,6 +35,8 @@ int Gerenciador_Pedidos::solicitar_compra_de_livros(Livro& livro, double preco_u
    
     pedidos_globais.push_back(novo_pedido);
     pedidos_funcionario.push_back(novo_pedido);
+
+    Conexao_bd::inserirPedido(novo_pedido); //adicionado essa linha por Aline para teste
 
     return id_atual; //pegar la no qt p facilitar e coloca numa variavel idpedido p chamar mais rapido
 }
