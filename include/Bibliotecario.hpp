@@ -98,6 +98,10 @@ class Bibliotecario: public Funcionario_Premium{
          */
         void livro_danificado(std::string isbn, Usuario& usuario, Acervo_Livro& acervo, std::string estado_livro, Emprestimo& emprestimo);
 
+        /**
+         * @brief Metodo para formatar os dados do bibliotecario para possibilitar a exibicao
+         * @return retorna os dados do bibliotecario formatados para impressao
+         */
         std::string exibir_dados() override;
 };
 

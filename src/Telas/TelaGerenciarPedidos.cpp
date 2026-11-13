@@ -16,26 +16,11 @@ std::string TelaGerenciarPedidos::titulo_pedido_selecionado = "";
 int TelaGerenciarPedidos::opcao_novo_status = 0; 
 
 
-void TelaGerenciarPedidos::sincronizar_dono(const SolicitacaoCompra& global){ //pra conseguir manter o vetor do dono atualizado
-    if(global.dono_pedido == nullptr){
-        return;
-    }
-    for(auto& p : global.dono_pedido->set_pedidos_realizados()){
-        if(p.id_pedido == global.id_pedido){
-            p.status = global.status;
-            p.motivo_pedido_recusado = global.motivo_pedido_recusado;
-            p.motivo_pedido_nao_concluido = global.motivo_pedido_nao_concluido;
-            p.ja_catalogado = global.ja_catalogado;
-        }
-    }
-}
-
 void TelaGerenciarPedidos::tentar_gerar_status(SolicitacaoCompra& pedido){
     std::vector<SolicitacaoCompra>& pedidos_globais = Gerenciador_Pedidos::get_pedidos_globais_modificavel();
     try{
         Gerenciador_Pedidos::gerar_status_pedido(pedido.id_pedido, pedidos_globais);
         int indice = Gerenciador_Pedidos::obter_indice_pelo_id(pedido.id_pedido, pedidos_globais);
-        sincronizar_dono(pedidos_globais[indice]);
         mensagem = "Status do pedido gerado";
         exibir_mensagem = true;
         tempo_inicial = GetTime();
@@ -57,26 +42,24 @@ void TelaGerenciarPedidos::tentar_atualizar_status(int id_pedido, std::string no
     int indice = Gerenciador_Pedidos::obter_indice_pelo_id(id_pedido, pedidos_globais);
     if(indice == -1){
         mensagem_erro = "Pedido não encontrado";
-        exibir_mensagem = true;
-        tempo_inicial = GetTime();
-        return;
-    }
-    Funcionario_Premium* dono_pedido = pedidos_globais[indice].dono_pedido;
-    if(dono_pedido == nullptr){
-        mensagem_erro = "Dono do pedido inválido";
         exibir_mensagem_erro = true;
         tempo_inicial = GetTime();
         return;
     }
+    // Funcionario_Premium* dono_pedido = pedidos_globais[indice].dono_pedido;
+    // if(dono_pedido == nullptr){
+    //     mensagem_erro = "Dono do pedido inválido";
+    //     exibir_mensagem_erro = true;
+    //     tempo_inicial = GetTime();
+    //     return;
+    // }
     try{
         Gerenciador_Pedidos::atualizar_status_pedido(id_pedido, novo_status, pedidos_globais);
 
-        if(novo_status == "Encerrado"){ //tenho q concluir d uma vez pq nunca vao chegar no catalogar e
-            // ainda preciso do motivo ali do pedido n ter sido concluido
+        if(novo_status == "Encerrado"){ 
             Livro livro = pedidos_globais[indice].livro;
-            bibliotecario_logado->concluir_pedido(id_pedido, pedidos_globais[indice].livro, acervoLivro, pedidos_globais);
+            bibliotecario_logado->concluir_pedido(id_pedido, livro, acervoLivro, pedidos_globais);
         }
-        sincronizar_dono(pedidos_globais[indice]);
         mensagem = "Pedido atualizado";
         tempo_inicial = GetTime();
         exibir_mensagem = true;
@@ -112,11 +95,8 @@ void TelaGerenciarPedidos::desenhar_pedidos(std::string status, Acervo_Livro& ac
         DrawText(TextFormat("%d. %s", pedido.id_pedido, pedido.livro.get_titulo().c_str()), x + 20, y + 12, 22, DARKGRAY);
         DrawText(TextFormat("Autor: %s", pedido.livro.get_autor().c_str()), x + 20, y + 45, 18, DARKGRAY);
         
-        std::string nome_dono_pedido = "";
-        if(pedido.dono_pedido != nullptr){
-            nome_dono_pedido = pedido.dono_pedido->get_nome();
-        } 
-        DrawText(TextFormat("Quantidade: %d   |   Dono do pedido: %s", pedido.quantidade, nome_dono_pedido.c_str()), x + 20, y + 72, 16, DARKGRAY);
+        
+        DrawText(TextFormat("Quantidade: %d   |   Dono do pedido: %s", pedido.quantidade, pedido.login_dono.c_str()), x + 20, y + 72, 16, DARKGRAY);
 
         float bx = x + largura - 10;
         float by = y + (altura - 40) / 2;

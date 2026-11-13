@@ -8,7 +8,7 @@
 class TelaGerenciarBiblioteca{
     private:
         static std::string mensagem_erro;
-        static std::string mensagem; //vai ser verdinha p confirmar q deu certo ;)
+        static std::string mensagem; 
         static bool exibir_mensagem_erro;
         static bool exibir_mensagem; 
         static double tempo_inicial;
@@ -38,12 +38,25 @@ class TelaGerenciarBiblioteca{
         static std::string login_usuario_encontrado;
         static std::string nome_usuario_encontrado;
 
+        static char isbn_remover[14];
+        static char qtd_remover_digitada[5];
+        static bool editando_isbn_remover;
+        static bool editando_qtd_remover;
+        static bool mostrar_caixinha_remover;
+        static bool remover_completo; 
+        static std::string titulo_remover;
+        static int quantidade_remover;
+        static int qtd_a_remover;
+
+
     public:
         static void drawTelaGerenciarBiblioteca(Telas* telaAtual, Bibliotecario* bibliotecario_logado, Acervo_Livro& acervoLivro, Acervo_Pessoas& acervoPessoas);
         static void desenhar_catalogar(Acervo_Livro& acervoLivro, Bibliotecario* bibliotecario_logado);
         static void desenhar_consultar_estoque(Acervo_Livro& acervolivro, Bibliotecario* bibliotecario_logado);
         static void desenhar_buscar_usuario(Bibliotecario* bibliotecario_logado, Acervo_Pessoas& acervoPessoas);
         static void tentar_catalogar(Acervo_Livro& acervoLivro, Bibliotecario* bibliotecario_logado);
+        static void desenhar_remover(Acervo_Livro& acervoLivro);
+        static void tentar_remover(Acervo_Livro& acervoLivro, Bibliotecario* bibliotecario_logado);
 };
 
 #endif

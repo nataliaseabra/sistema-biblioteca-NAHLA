@@ -18,9 +18,6 @@ class TelaGerenciarPedidos{
         static std::string titulo_pedido_selecionado;
         static int opcao_novo_status; 
     public:
-        //aq eu n vou precisar dos d pendente nem dos concluidos, pq tem o de pedir livro q gera os pendentes e o de 
-        //catalogar la q acaba c os concluidos 
-        static void sincronizar_dono(const SolicitacaoCompra& global);
         static void drawTelaGerenciarPedidos(Telas* telaAtual, Bibliotecario* bibliotecario, Acervo_Livro& acerevoLivro, Acervo_Pessoas& acervoPessoas);
         static void tentar_gerar_status(SolicitacaoCompra& pedido);
         static void tentar_atualizar_status(int id_pedido, std::string novo_status, Bibliotecario* bibliotecario_logado, Acervo_Livro& acervoLivro);

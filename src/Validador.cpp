@@ -16,9 +16,6 @@ bool Validador::is_texto_valido(const std::string& str){
 }
 
 //validador dados livro
-
-
-
 bool Validador::validar_dados(std::string titulo, std::string autor, std::string pais, std::string editora, int ano, 
     std::string CDD, std::string ISBN, int quantidade_exemplares_total){ 
     if(!is_texto_valido(titulo)){
@@ -49,18 +46,11 @@ bool Validador::validar_dados(std::string titulo, std::string autor, std::string
 }
 
 
-//n precisa indicar q e static aq, n sabia kk(deu erro)
-//tem tamanho fixo p verificar tbm ou n?
-//msm d cima, n sei, google falou q acho q livros antigos tem 10 e novos 13,  mas n sei como tratar isso
-//acho q o livro q bibliotecario for adicionar no acervo tem q ter ao
-// menos 1 exemplar ne
-//passou em td? ent agr libera p chamar o construtor de livro e criar o objeto livro msm(no qt la)
-
 //validar dados dos Usuarios
 bool Validador::validar_dados(int id, std::string login, std::string senha, std::string nome){
-    if((id < 10) || (id > 14)){ //p cada um especifico la acho q tem q conferir na propria classe, ou ent ja fixar o id direto pq
-        return false; //vai ter q informar msm p usuario o q e cada um no id, ou ent o id pode contar talvez a qtd de usuarios do
-    }                   //sistema, e cada um teria um proprio? ?
+    if((id < 10) || (id > 14)){ 
+        return false;
+    }                   
     else if(!is_texto_valido(login)){
         return false;
     }
@@ -70,11 +60,11 @@ bool Validador::validar_dados(int id, std::string login, std::string senha, std:
     else if(!is_texto_valido(nome)){
         return false;
     }
-    return true; //pode criar o Usuario
+    return true; 
 }
 
 //validar dados de solicitacao compra
-bool Validador::validar_dados(Livro& livro, double preco_unitario, int quantidade){ //, int idpedido(acho q n existe ainda, como valida, genio?)
+bool Validador::validar_dados(Livro& livro, double preco_unitario, int quantidade){ 
     std::string titulo = livro.get_titulo();
     std::string autor = livro.get_autor();
     std::string pais = livro.get_pais();
@@ -83,23 +73,18 @@ bool Validador::validar_dados(Livro& livro, double preco_unitario, int quantidad
     std::string CDD = livro.get_CDD();
     std::string ISBN = livro.get_ISBN();
     int quantidade_exemplares_total = livro.get_quantidade_exemplares_total();
-    // double preco_total;
     
     if(Validador::validar_dados(titulo, autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total) == false){
-        return false; //se o livro for falso, n sei se isso realmente precisa, pq p criar o livro la ja vou chamar o conferir 
-        //dados livro antes msm
+        return false; 
     }
-    else if(quantidade <= 0){ //
+    else if(quantidade <= 0){ 
         return false;
     }
-    // else if(idpedido < 0){ //@qnd chamar tem q passar pedidos_realizados.size(), n deixar p usuario pq vai errar
-    //     return false;
-    // }
     else if(preco_unitario < 0){
         return false;
     }
 
-    livro.set_preco_unitario(preco_unitario); //vai alterar o preco unitario do livro
+    livro.set_preco_unitario(preco_unitario); 
     return true;
 }
 
@@ -113,7 +98,7 @@ bool Validador::is_id_pedido_valido(int id_pedido, const std::vector <Solicitaca
     }
     else{
         for(size_t i = 0; i < pedidos_funcionario.size(); i++){
-            if(id_pedido == pedidos_funcionario[i].id_pedido){ //percorre o vetor dos pedidos do funcionario e ve se existe la
+            if(id_pedido == pedidos_funcionario[i].id_pedido){ 
                 pedido_existe = true;
             }
         }
@@ -172,8 +157,8 @@ bool Validador::checar_usuario_ainda_penalizado(Usuario& usuario){
 
 bool Validador::is_inteiro(const char* texto){
     try {
-        std::string str_text = texto; //converte so p eu poder usar os negocinhos d conversao da string ;)
-        size_t parou; //onde o stoi parou de ler(se tiver algo q n e inteiro ele vai so ate nele)
+        std::string str_text = texto; 
+        size_t parou; 
 
         std::stoi(str_text, &parou); 
 
@@ -189,7 +174,7 @@ bool Validador::is_double(const char* texto){
         std::string str_texto = texto;
         size_t parou;
 
-        std::stod(str_texto, &parou); //tenta converter o double
+        std::stod(str_texto, &parou); 
 
         return parou == str_texto.size();
     }
@@ -210,7 +195,6 @@ std::string Validador::trocar_virgula_pra_ponto(const char* texto){
     return str_texto;
 }
 
-//ISBN tava estourando minha funcao anterior ;(, fiz uma q verifica um por vez ;-;
 bool Validador::is_ISBN(const char* texto){
     if (texto == nullptr || *texto == '\0') return false;
 

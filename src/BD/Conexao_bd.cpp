@@ -375,6 +375,7 @@ void Conexao_bd::atualizarLivro(const Livro& livro) {
     sqlite3_bind_text(stmt, 10, livro.get_capa().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 11, livro.get_sinopse().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 12, livro.get_ISBN().c_str(), -1, SQLITE_TRANSIENT);
+
     sqlite3_step(stmt);
 
     sqlite3_finalize(stmt);
@@ -637,19 +638,22 @@ Livro Conexao_bd::lerLivro(sqlite3_stmt* stmt) {
         int quantidade_disponivel = sqlite3_column_int(stmt, 8);
         double preco_unitario = sqlite3_column_double(stmt, 9);
         std::string capa = "";
+        std::string sinopse = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.";
         if (sqlite3_column_type(stmt, 10) != SQLITE_NULL) {
             capa = reinterpret_cast<const char*>(
             sqlite3_column_text(stmt, 10)
         );
-        std::string sinopse = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 11));
-}
-
+        }
+         if (sqlite3_column_type(stmt, 11) != SQLITE_NULL) {
+            sinopse = reinterpret_cast<const char*>(
+            sqlite3_column_text(stmt, 11)
+        );
+    }
         Livro livro(titulo, autor, pais, editora, ano, CDD, ISBN, 10);
         livro.set_quantidade_disponivel(10);
         livro.set_preco_unitario(preco_unitario);
         livro.set_capa(capa);
-        livro.set_quantidade_exemplares_total(quantidade_exemplares_total);
-        livro.set_quantidade_disponivel(quantidade_disponivel);
+        livro.set_sinopse(sinopse);
     return livro;
 }
 

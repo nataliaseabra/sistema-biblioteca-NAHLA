@@ -162,6 +162,7 @@ void desenharMenuProfessor(Telas* telaAtual, Acervo_Livro acervoLivro){
           secaoAtual = SecaoTelaInicial::Acervo;
           TelaUsuario::desenharAcervo(telaAtual, acervoLivro );
           *telaAtual = TelaUsuario;
+          ClearBackground(RAYWHITE);
           break;  
      case 2: 
           secaoAtual = SecaoTelaInicial::MeusEmprestimos;

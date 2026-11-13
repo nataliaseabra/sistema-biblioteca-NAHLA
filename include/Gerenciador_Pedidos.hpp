@@ -122,6 +122,12 @@ class Gerenciador_Pedidos{
          * @brief Metodo para adicionar um pedido diretamente ao vetor de pedidos globais
          */
         static void adicionar_pedido_vetor(SolicitacaoCompra& pedido);
+
+
+        /**
+         * @brief Metodo para carregar os pedidos do funcionario tomando como base o vetor de pedidos geral do gerenciador de pedidos
+         */
+        static void carregar_pedidos_do_funcionario(Funcionario_Premium& funcionario);
 };
 
 

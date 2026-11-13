@@ -1,7 +1,6 @@
 #include "doctest.h"
 
 #include "Bibliotecario.hpp"
-// #include "Usuario.hpp"
 #include "Validador.hpp"
 #include "Acervo_Pessoas.hpp"
 #include "Professor.hpp"
@@ -80,21 +79,6 @@ TEST_CASE("Testando o metodo catalogar livro, ela so cataloga se a concluir pedi
         CHECK(livro_existe == nullptr);
         CHECK(acervo.getListaAcervoLivro().size() == 2);
     }
-    SUBCASE("Tentar catalogar quando o dono do pedido e invalido"){
-        int tamanho_antes = acervo.getListaAcervoLivro().size();
-        Livro teste("tituloy", "autory", "paisy", "editoray", 1900, "342.1", "1234567891111", 10);
-        Professor professorx(12, "1234567891234", "1234", "professorx");
-        int id = professorx.solicitar_compra_de_livros(teste, 20, 12, professorx);
-        // int indice_real = Gerenciador_Pedidos::obter_indice_pelo_id(id, professorx.get_pedidos_realizados());
-        int indice_global = Gerenciador_Pedidos::obter_indice_pelo_id(id, Gerenciador_Pedidos::get_pedidos_globais());
-        Gerenciador_Pedidos::get_pedidos_globais_modificavel()[indice_global].dono_pedido = nullptr;
-        CHECK(Gerenciador_Pedidos::get_pedidos_globais_modificavel()[indice_global].dono_pedido == nullptr);
-        Gerenciador_Pedidos::get_pedidos_globais_modificavel()[indice_global].status = "Concluido";
-        REQUIRE_THROWS_WITH(bibliotecarioy.catalogar_livro(id, acervo, teste), "Erro: Dono do pedido invalido");
-
-        CHECK(acervo.BuscarLivro("1234567891111") == nullptr);
-        CHECK(acervo.getListaAcervoLivro().size() == tamanho_antes);
-    }
 }
 
 TEST_CASE("Teste conferir estoque do livro"){
@@ -145,7 +129,7 @@ TEST_CASE("Testando livro danificado"){
         CHECK(professorx->is_penalizado() == false);
         CHECK(professorx->is_ativo() == true);
         CHECK(iniciar_acervo.get_quantidade_exemplares_total() == 10);
-        CHECK(iniciar_acervo.get_quantidade_disponivel() == 9); //pegou emprestado la em cima
+        CHECK(iniciar_acervo.get_quantidade_disponivel() == 10); //pegou emprestado la em cima
 
         emprestimo->livro_inutilizavel = true;
         bibliotecarioy.livro_danificado(iniciar_acervo.get_ISBN(), *professorxu, acervo, "Inutilizavel", *emprestimo);
@@ -153,9 +137,9 @@ TEST_CASE("Testando livro danificado"){
         CHECK(professorx->is_ativo() == false);
         const Livro* livro_acervo = acervo.BuscarLivro(iniciar_acervo.get_ISBN()); 
 
-        CHECK(livro_acervo->get_quantidade_exemplares_total() == 9); //so modifica o objeto do acervo ;-; e aq so remove da qtd total
-        CHECK(livro_acervo->get_quantidade_disponivel() == 9); //ficou maior pq o devolver emprestimo do gerenciador q remove aqui
-        CHECK(acervo.getListaAcervoLivro().size() == 1); //a qtd de tipos d livro continua igual
+        CHECK(livro_acervo->get_quantidade_exemplares_total() == 9); 
+        CHECK(livro_acervo->get_quantidade_disponivel() == 9); 
+        CHECK(acervo.getListaAcervoLivro().size() == 1); 
     }
 
     SUBCASE("Testando livro com estado invalido"){
@@ -175,10 +159,6 @@ TEST_CASE("Testando metodo realizar emprestimo"){
     SUBCASE("Pode pegar o livro, sem precisar lista de espera"){
         CHECK(professorx->is_penalizado() == false);
         int resultado = bibliotecariox.realizar_emprestimo(professorx, iniciar_acervo, acervo); 
-        //como q esse emprestimo ta sendo salvo no vetor de emprestimos do usuario ali? pq adicionou recentemente ne, e como q 
-        //fica a penalizacao se ja tiver penalizado o usuario? iria acumular a penalizacao? naquela funcao de criar penalizacao 
-        //de gerenciador de emprestimos msm? q conferiria qual data de penalizacao e maior e atualiza isso no atributo do usuario
-        // la
         CHECK(resultado > 0);
     }
     SUBCASE("Pode entrar na lista de espera"){

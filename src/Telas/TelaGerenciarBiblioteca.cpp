@@ -7,6 +7,7 @@
 #include "stdexcept"
 #include "TelaLogin.hpp"
 #include "Gerenciador_Pedidos.hpp"
+#include "Conexao_bd.hpp"
 #include <cstring>
 
 std::string TelaGerenciarBiblioteca::mensagem_erro = "";
@@ -36,6 +37,15 @@ int TelaGerenciarBiblioteca::id_usuario_encontrado = 0;
 std::string TelaGerenciarBiblioteca::login_usuario_encontrado = "";
 std::string TelaGerenciarBiblioteca::nome_usuario_encontrado = "";
 std::string TelaGerenciarBiblioteca::nome = "";
+char TelaGerenciarBiblioteca::isbn_remover[14] = "";
+char TelaGerenciarBiblioteca::qtd_remover_digitada[5] = "";
+bool TelaGerenciarBiblioteca::editando_isbn_remover = false;
+bool TelaGerenciarBiblioteca::editando_qtd_remover = false;
+bool TelaGerenciarBiblioteca::mostrar_caixinha_remover = false;
+bool TelaGerenciarBiblioteca::remover_completo = false;
+std::string TelaGerenciarBiblioteca::titulo_remover = "";
+int TelaGerenciarBiblioteca::quantidade_remover = 0;
+int TelaGerenciarBiblioteca::qtd_a_remover = 0;
 
 void TelaGerenciarBiblioteca::desenhar_catalogar(Acervo_Livro& acervoLivro, Bibliotecario* bibliotecario_logado){
     DrawText("Pedidos prontos para catalogar", ajustarConteudoX(MeasureText("Pedidos prontos para catalogar", 25)), 130, 25, DARKBLUE);
@@ -197,6 +207,114 @@ void TelaGerenciarBiblioteca::desenhar_buscar_usuario(Bibliotecario* bibliotecar
 }
 
 
+void TelaGerenciarBiblioteca::desenhar_remover(Acervo_Livro& acervoLivro){
+    if(mostrar_caixinha_catalogar || mostrar_caixinha_estoque || mostrar_caixinha_usuario || mostrar_caixinha_remover){
+        GuiSetState(STATE_DISABLED);
+    }
+    float x = ajustarConteudoX(700);
+
+    DrawText("Digite o ISBN do livro:", x, 160, 22, DARKGRAY);
+    if(GuiTextBox((Rectangle){x, 195, 520, 40}, isbn_remover, sizeof(isbn_remover), editando_isbn_remover)){
+        editando_isbn_remover = !editando_isbn_remover;
+    }
+
+    DrawText("Quantidade a remover (so para remover quantidade):", x, 255, 22, DARKGRAY);
+    if(GuiTextBox((Rectangle){x, 290, 200, 40}, qtd_remover_digitada, sizeof(qtd_remover_digitada), editando_qtd_remover)){
+        editando_qtd_remover = !editando_qtd_remover;
+    }
+
+    bool clicou_qtd = GuiButton((Rectangle){x, 360, 250, 40}, "Remover quantidade");
+    bool clicou_completo = GuiButton((Rectangle){x + 270, 360, 250, 40}, "Remover livro completo");
+
+    if(!clicou_qtd && !clicou_completo){
+        return;
+    }
+
+    if(!Validador::is_ISBN(isbn_remover)){ 
+        mensagem_erro = "Digite um ISBN válido (apenas números)";
+        tempo_inicial = GetTime();
+        exibir_mensagem_erro = true;
+        return;
+    }
+    const Livro* livro = acervoLivro.BuscarLivro(isbn_remover);
+    if(livro == nullptr){
+        mensagem_erro = "Livro não encontrado no acervo";
+        tempo_inicial = GetTime();
+        exibir_mensagem_erro = true;
+        return;
+    }
+
+    if(clicou_qtd){
+        if(!Validador::is_inteiro(qtd_remover_digitada) || std::atoi(qtd_remover_digitada) <= 0){
+            mensagem_erro = "Digite uma quantidade inteira maior que zero";
+            tempo_inicial = GetTime();
+            exibir_mensagem_erro = true;
+            return;
+        }
+        qtd_a_remover = std::atoi(qtd_remover_digitada);
+        if(qtd_a_remover > livro->get_quantidade_disponivel()){
+            mensagem_erro = "Só dá para remover exemplares disponíveis (há emprestados)";
+            tempo_inicial = GetTime();
+            exibir_mensagem_erro = true;
+            return;
+        }
+    }
+
+    titulo_remover = livro->get_titulo(); 
+    quantidade_remover = livro->get_quantidade_exemplares_total();
+    remover_completo = clicou_completo;
+    editando_isbn_remover = false;
+    editando_qtd_remover = false;
+    mostrar_caixinha_remover = true; 
+}
+
+void TelaGerenciarBiblioteca::tentar_remover(Acervo_Livro& acervoLivro, Bibliotecario* bibliotecario_logado){
+    if(bibliotecario_logado == nullptr){
+        return;
+    }
+    try{
+        const Livro* existe = acervoLivro.BuscarLivro(isbn_remover);
+        if(existe == nullptr){
+            throw std::invalid_argument("Livro nao encontrado no acervo");
+        }
+        Livro copia = *existe; 
+        bool completo = remover_completo || (qtd_a_remover == copia.get_quantidade_exemplares_total());
+
+        if(completo){
+            if(copia.get_quantidade_disponivel() != copia.get_quantidade_exemplares_total()){
+                throw std::runtime_error("Ha exemplares emprestados, nao e possivel remover o livro");
+            }
+            if(copia.atualizar_lista_espera() > 0){ 
+                throw std::runtime_error("Ha usuarios na lista de espera deste livro, nao e possivel remover");
+            }
+            acervoLivro.DiminuirQtdExemplares(isbn_remover, copia.get_quantidade_exemplares_total()); 
+            Conexao_bd::removerlivro(copia);
+            mensagem = "Livro removido do acervo";
+        }
+        else{
+            if(qtd_a_remover > copia.get_quantidade_disponivel()){
+                throw std::runtime_error("So e possivel remover exemplares disponiveis");
+            }
+            acervoLivro.DiminuirQtdDisponivel(isbn_remover, qtd_a_remover); 
+            acervoLivro.DiminuirQtdExemplares(isbn_remover, qtd_a_remover);
+            acervoLivro.DiminuirQtdTotal(qtd_a_remover); 
+            mensagem = "Exemplares removidos do acervo";
+        }
+        tempo_inicial = GetTime();
+        exibir_mensagem = true;
+        memset(isbn_remover, 0, sizeof(isbn_remover));
+        memset(qtd_remover_digitada, 0, sizeof(qtd_remover_digitada));
+    }
+    catch(std::exception &e){ //invalid_argument, runtime_error e out_of_range
+        mensagem_erro = e.what();
+        tempo_inicial = GetTime();
+        exibir_mensagem_erro = true;
+    }
+    mostrar_caixinha_remover = false;
+}
+
+
+
 void TelaGerenciarBiblioteca::drawTelaGerenciarBiblioteca(Telas* telaAtual, Bibliotecario* bibliotecario_logado, 
     Acervo_Livro& acervoLivro, Acervo_Pessoas& acervoPessoas){
     if(mostrar_caixinha_catalogar || mostrar_caixinha_estoque || mostrar_caixinha_usuario){ //c alguma caixinha aberta trava resto 
@@ -204,23 +322,26 @@ void TelaGerenciarBiblioteca::drawTelaGerenciarBiblioteca(Telas* telaAtual, Bibl
     }
 
     desenharMenuBibliotecario(telaAtual, acervoLivro);
-    if(opcaoMenu != 6){ //saiu dessa tela, conferir se desativou msm ;-;
+    if(opcaoMenu != 6){ 
         GuiSetState(STATE_NORMAL);
         return;
     }
 
-    // {posX, posY, largura_cada_botao, altura}//500, 95, 300, 45
-    GuiToggleGroup((Rectangle){280, 70, 545, 45}, "Catalogar;Consultar estoque;Buscar Usuario", &opcao_botao);//testar 1570(380)
-//;Concluir                            //410 tava bom ja 
+
+    GuiToggleGroup((Rectangle){280, 70, 410, 45}, "Catalogar;Consultar estoque;Buscar Usuario;Remover Livro", &opcao_botao);
+    // GuiToggleGroup((Rectangle){280, 70, 350, 45}, "Catalogar;Consultar estoque;Buscar Usuario;Remover do acervo", &opcao_botao);
     switch(opcao_botao){
-        case 0: //catalogar
+        case 0: 
             desenhar_catalogar(acervoLivro, bibliotecario_logado);
             break;
         case 1: 
             desenhar_consultar_estoque(acervoLivro, bibliotecario_logado);
             break;
         case 2:
-            desenhar_buscar_usuario(bibliotecario_logado, acervoPessoas); //aq n vai precisar do acervolivro, acho
+            desenhar_buscar_usuario(bibliotecario_logado, acervoPessoas); 
+            break;
+        case 3:
+            desenhar_remover(acervoLivro);
             break;
         default:
             break;
@@ -278,6 +399,28 @@ void TelaGerenciarBiblioteca::drawTelaGerenciarBiblioteca(Telas* telaAtual, Bibl
 
         if(GuiButton((Rectangle){px + 340, py + 230, 150, 40}, "Fechar")){
             mostrar_caixinha_usuario = false;
+        }
+    }
+    else if(mostrar_caixinha_remover){
+        float px = ajustarConteudoX(520);
+        float py = ajustary(300);
+
+        GuiPanel((Rectangle){px, py, 520, 300}, NULL);
+        DrawText("Remover do acervo", ajustarxModal(px, 520, MeasureText("Remover do acervo", 25)), py + 20, 25, DARKBLUE);
+        DrawText(titulo_remover.c_str(), px + 30, py + 80, 22, DARKGRAY);
+        if(remover_completo){
+            DrawText(TextFormat("Serão removidos todos os %d exemplares.", quantidade_remover), px + 30, py + 130, 18, DARKGRAY);
+        }
+        else{
+            DrawText(TextFormat("Serão removidos %d de %d exemplares.", qtd_a_remover, quantidade_remover), px + 30, py + 130, 18, DARKGRAY);
+        }
+        DrawText("Essa ação não pode ser desfeita.", px + 30, py + 160, 18, DARKGRAY);
+
+        if(GuiButton((Rectangle){px + 170, py + 230, 150, 40}, "Cancelar")){
+            mostrar_caixinha_remover = false;
+        }
+        if(GuiButton((Rectangle){px + 340, py + 230, 150, 40}, "Confirmar")){
+            tentar_remover(acervoLivro, bibliotecario_logado);
         }
     }
 
