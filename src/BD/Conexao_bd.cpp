@@ -648,6 +648,8 @@ Livro Conexao_bd::lerLivro(sqlite3_stmt* stmt) {
         livro.set_quantidade_disponivel(10);
         livro.set_preco_unitario(preco_unitario);
         livro.set_capa(capa);
+        livro.set_quantidade_exemplares_total(quantidade_exemplares_total);
+        livro.set_quantidade_disponivel(quantidade_disponivel);
     return livro;
 }
 

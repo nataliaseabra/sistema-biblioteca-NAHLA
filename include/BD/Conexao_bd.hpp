@@ -1,3 +1,7 @@
+/**
+ * @file Conexao_bd.hpp.
+ * @brief Responsável pelo BD.
+ */
 #ifndef CONEXAO_BD_HPP
 #define CONEXAO_BD_HPP
 
