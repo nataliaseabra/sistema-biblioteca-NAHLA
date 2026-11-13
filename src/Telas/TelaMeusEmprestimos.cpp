@@ -244,7 +244,7 @@ void TelaMeusEmprestimos::drawTelaMeusEmprestimos(Telas* telaAtual, Usuario* usu
         GuiLock();
     }
 
-    GuiToggleGroup(Rectangle{(float)coluna_titulo, 125, 200, 53}, "EMPRESTIMOS ATIVOS;DEVOLUÇÕES;RESERVAS;HISTÓRICO DE EMPRÉSTIMOS", &aba_atual);
+    GuiToggleGroup(Rectangle{(float)coluna_titulo, 125, 220, 50}, "EMPRESTIMOS ATIVOS;DEVOLUÇÕES;RESERVAS;HISTÓRICO DE EMPRÉSTIMOS", &aba_atual);
 
     switch(aba_atual){
         case 0:
