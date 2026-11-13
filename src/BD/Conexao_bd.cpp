@@ -28,8 +28,8 @@ void Conexao_bd::inserirlivro(const Livro& livro){
     NAHLAbd.abrir();
 
     const char* sql =
-        "INSERT INTO livros (autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total, titulo, diretoriocapa) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);";
+        "INSERT INTO livros (autor, pais, editora, ano, CDD, ISBN, quantidade_exemplares_total, titulo, diretoriocapa, sinopse) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
 
 
     sqlite3_stmt* comando = nullptr;
@@ -82,6 +82,9 @@ void Conexao_bd::inserirlivro(const Livro& livro){
 
     sqlite3_bind_text(
         comando, 9, livro.get_capa().c_str(), -1, SQLITE_TRANSIENT
+    );
+    sqlite3_bind_text(
+        comando, 10, livro.get_sinopse().c_str(), -1, SQLITE_TRANSIENT
     );
 
 
@@ -349,6 +352,7 @@ void Conexao_bd::atualizarLivro(const Livro& livro) {
         "quantidade_disponivel = ?, "
         "preco_unitario = ?, "
         "diretoriocapa = ? "
+        "sinopse = ?"
         "WHERE ISBN = ?;";
 
     sqlite3_prepare_v2(
@@ -369,7 +373,8 @@ void Conexao_bd::atualizarLivro(const Livro& livro) {
     sqlite3_bind_int(stmt, 8, livro.get_quantidade_disponivel());
     sqlite3_bind_double(stmt, 9, livro.get_preco_unitario());
     sqlite3_bind_text(stmt, 10, livro.get_capa().c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 11, livro.get_ISBN().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 11, livro.get_sinopse().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 12, livro.get_ISBN().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_step(stmt);
 
     sqlite3_finalize(stmt);
@@ -633,9 +638,10 @@ Livro Conexao_bd::lerLivro(sqlite3_stmt* stmt) {
         double preco_unitario = sqlite3_column_double(stmt, 9);
         std::string capa = "";
         if (sqlite3_column_type(stmt, 10) != SQLITE_NULL) {
-        capa = reinterpret_cast<const char*>(
-        sqlite3_column_text(stmt, 10)
-    );
+            capa = reinterpret_cast<const char*>(
+            sqlite3_column_text(stmt, 10)
+        );
+        std::string sinopse = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 11));
 }
 
         Livro livro(titulo, autor, pais, editora, ano, CDD, ISBN, 10);

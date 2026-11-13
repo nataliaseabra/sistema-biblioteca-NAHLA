@@ -175,7 +175,7 @@ class Livro{
          * @brief Metodo para obter a sinopse do livro
          * @return retorna a sinopse do livro
          */
-        std::string get_sinopse();
+        std::string get_sinopse() const;
 
         /**
          * @brief Metodo para atualizar a sinopse do livro

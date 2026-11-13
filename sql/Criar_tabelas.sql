@@ -37,7 +37,8 @@ CREATE TABLE IF NOT EXISTS livros (
     quantidade_exemplares_total INTEGER DEFAULT 0,
     quantidade_disponivel INTEGER DEFAULT 0,
     preco_unitario REAL DEFAULT 0,
-    diretoriocapa TEXT
+    diretoriocapa TEXT,
+    sinopse TEXT
 );
 
 
