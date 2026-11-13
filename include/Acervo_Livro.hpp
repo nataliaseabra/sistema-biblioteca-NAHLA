@@ -22,7 +22,7 @@ private:
 public:
     /** @brief Função get para acesso da Lista com forma map de AcervoLivros **/
     /** @return Retorna uma cópia da lista para visualização **/
-    std::map<std::string, Livro> &getListaAcervoLivro() const;
+    std::map<std::string, Livro> &getListaAcervoLivro();
 
     /** @brief Função get para acesso da quantidade de exemplares totais dentro do acervo */
     /** @return Retorna um inteiro representando a quantidade para visualização */

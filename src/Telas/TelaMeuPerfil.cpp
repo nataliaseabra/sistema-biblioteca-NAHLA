@@ -130,12 +130,17 @@ void TelaMeuPerfil::drawTelaMeuPerfil(Telas* telaAtual, Usuario* usuario_logado)
 
 
         // Desenha o retângulo cinza ajustado ao tamanho do texto
-        DrawRectangle(posXConteudo, 240, larguraRetangulo, alturaRetangulo, LIGHTGRAY);
+        
+        DrawRectangle(posXConteudo, posYInfo, larguraRetangulo, alturaRetangulo, LIGHTGRAY);
+        DrawText(mensagemVazio.c_str(), posXConteudo + 20, posYInfo + (alturaRetangulo - tamanhoTexto) / 2, tamanhoTexto, GRAY);
+       
+        posYUltimoElemento = posYInfo + alturaRetangulo;
+
+        //DrawRectangle(posXConteudo, 240, larguraRetangulo, alturaRetangulo, LIGHTGRAY);
 
         // Desenha o texto centralizado verticalmente dentro do novo retângulo
-        DrawText(mensagemVazio.c_str(), posXConteudo + 20, 240 + (alturaRetangulo - tamanhoTexto) / 2, tamanhoTexto, GRAY);
-       
-        posYUltimoElemento = 240 + alturaRetangulo; // Atualiza a posição para o botão "Voltar" respeitar o novo tamanho
+        //DrawText(mensagemVazio.c_str(), posXConteudo + 20, 240 + (alturaRetangulo - tamanhoTexto) / 2, tamanhoTexto, GRAY);
+        //posYUltimoElemento = 240 + alturaRetangulo; // Atualiza a posição para o botão "Voltar" respeitar o novo tamanho
 
     } else {
         int posYCard = 240;
