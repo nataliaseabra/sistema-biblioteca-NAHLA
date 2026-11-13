@@ -978,4 +978,21 @@ TEST_CASE("Testando a função que calcula a data de devolução de um emprésti
         CHECK(duracao);
     }
 }
+
+TEST_CASE("Testando a função que retorna a quantidade de empréstimos ativos de usuário"){
+    Gerenciador_Emprestimo::limpar_dados_emprestimos();
+    Livro l1("Titulo1", "Autor1", "Pais1", "Editora1", 2026, "CDD1", "ISBN1", 7);
+    Acervo_Livro acervo(l1);
+    std::shared_ptr<Usuario> u1 = nullptr;
+    std::shared_ptr<Usuario> a1 = std::make_shared<Usuario> (11, "2026000001", "senha", "Joao");
+    std::shared_ptr<Usuario> a2 = std::make_shared<Usuario> (10, "2026000001", "senha", "Maria");
+    SUBCASE("O usuário realiza um empréstimo e depois o devolve"){
+        int id = Gerenciador_Emprestimo::pegar_livro_emprestado(a1, l1, acervo);
+        Emprestimo* emprestimo = Gerenciador_Emprestimo::buscar_emprestimo(id);
+
+        CHECK(Gerenciador_Emprestimo::emprestimos_ativos_usuario(a1->get_login()) == 1);
+        CHECK(Gerenciador_Emprestimo::devolver_emprestimo(*emprestimo, acervo));
+        CHECK(Gerenciador_Emprestimo::emprestimos_ativos_usuario(a1->get_login()) == 0);
+    }
+}
 #endif

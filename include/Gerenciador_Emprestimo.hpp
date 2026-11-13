@@ -236,6 +236,13 @@ class Gerenciador_Emprestimo{
      * Apaga todos os empréstimos da lista de empréstimos, apaga as reservas da lista de reservas e reinicia o id para zero.
      */
     static void limpar_dados_emprestimos();
+
+     /**
+     * @brief Função que retorna a quantidade de empréstimos ativos de um usuário.
+     * @param login O login do usuário cuja quantidade de empréstimos vigentes deseja-se saber.
+     * @return A quantidade de empréstimos daquele usuário.
+     */
+    static int emprestimos_ativos_usuario(const std::string login);
 };
 
 #endif
