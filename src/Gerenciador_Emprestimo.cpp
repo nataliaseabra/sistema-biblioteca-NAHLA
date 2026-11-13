@@ -25,12 +25,12 @@ bool Gerenciador_Emprestimo::permitir_emprestimo(std::shared_ptr<Usuario>& usuar
         return false;
     }else{ 
         if((usuario->get_id() == 10) || (usuario->get_id() == 12) || (usuario->get_id() == 13)){
-            if((emprestimos_ativos_usuario(usuario->get_login()) <= 7)){
+            if((emprestimos_ativos_usuario(usuario->get_login()) < 7)){
                 return true;
             }
             return false;
         }else if((usuario->get_id() == 11) || (usuario->get_id() == 14)){
-            if(emprestimos_ativos_usuario(usuario->get_login()) <= 5){
+            if(emprestimos_ativos_usuario(usuario->get_login()) < 5){
                 return true;
             }
             return false;
