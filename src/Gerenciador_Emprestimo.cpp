@@ -25,12 +25,12 @@ bool Gerenciador_Emprestimo::permitir_emprestimo(std::shared_ptr<Usuario>& usuar
         return false;
     }else{ 
         if((usuario->get_id() == 10) || (usuario->get_id() == 12) || (usuario->get_id() == 13)){
-            if((emprestimos_ativos_usuario(usuario->get_login()) < 7)){
+            if((emprestimos_ativos_usuario(usuario->get_login()) <= 7)){
                 return true;
             }
             return false;
         }else if((usuario->get_id() == 11) || (usuario->get_id() == 14)){
-            if(emprestimos_ativos_usuario(usuario->get_login()) < 5){
+            if(emprestimos_ativos_usuario(usuario->get_login()) <= 5){
                 return true;
             }
             return false;
@@ -294,7 +294,7 @@ void Gerenciador_Emprestimo::criar_penalizacao(Usuario& usuario, Emprestimo& emp
     }
 }
 
-std::vector<Emprestimo> Gerenciador_Emprestimo::emprestimos_do_usuario(const std::string& login){
+std::vector<Emprestimo> Gerenciador_Emprestimo::emprestimos_totais_usuario(const std::string& login){
     std::vector<Emprestimo> versao_final;
     for(const auto& it : emprestimos){
         const Emprestimo& emprestimo = it.second;

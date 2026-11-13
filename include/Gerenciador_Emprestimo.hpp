@@ -199,7 +199,7 @@ class Gerenciador_Emprestimo{
     * @param login Login do usuário que está usando o sistema.
     * @return As cópias dos empréstimos atualizados desse usuário.
     */
-    static std::vector<Emprestimo> emprestimos_do_usuario(const std::string& login);
+    static std::vector<Emprestimo> emprestimos_totais_usuario(const std::string& login);
 
     /**
      * @brief Função que auxilia na implementação das telas, por meio da obtenção 

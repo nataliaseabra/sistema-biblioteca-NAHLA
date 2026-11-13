@@ -237,7 +237,7 @@ void TelaMeusEmprestimos::drawTelaMeusEmprestimos(Telas* telaAtual, Usuario* usu
                  coluna_titulo, 180, 18, RED);
     }
 
-    std::vector<Emprestimo> emprestimos = Gerenciador_Emprestimo::emprestimos_do_usuario(usuario_logado->get_login());
+    std::vector<Emprestimo> emprestimos = Gerenciador_Emprestimo::emprestimos_totais_usuario(usuario_logado->get_login());
     std::vector<std::string> reservas = Gerenciador_Emprestimo::reservas_do_usuario(usuario_logado->get_login());
 
     if(confirmando_renovacao || confirmando_devolucao){
