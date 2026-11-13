@@ -5,6 +5,8 @@
 #include "FuncoesUteis.hpp"
 #include "Conexao_bd.hpp"
 #include "Acervo_Pessoas.hpp"
+#include "Gerenciador_Pedidos.hpp"
+#include "Funcionario_Premium.hpp"
 #include <cctype>
 #include <cstring>
 #include <utility>
@@ -35,6 +37,7 @@ bool TelaLogin::ValidarMatricula(){
 }
 
 void TelaLogin::drawLogin(Telas* telaAtual){
+     GuiEnable();
     DrawText(
             "NAHLA - LOGIN",
             ajustarx(MeasureText("NAHLA - LOGIN", 30)), //Calcula o espaçamento do texto 
@@ -115,16 +118,13 @@ void TelaLogin::drawLogin(Telas* telaAtual){
                         if(auxUsuario->is_ativo()){
                             Acervo_Pessoas acervoaux(*auxUsuario);
                             usuariologado = std::move(auxUsuario);
+                            // Funcionario_Premium* func = dynamic_cast<Funcionario_Premium*>(usuariologado.get());
+                            // if(func != nullptr){
+                            //     Gerenciador_Pedidos::carregar_pedidos_do_funcionario(*func);
+                            // }
                             secaoAtual = Inicio;
                             opcaoMenu = 0;
-                            if(usuariologado->get_id() == 10 || usuariologado->get_id() == 11 || usuariologado->get_id() == 14)
-                                 
                                 *telaAtual = TelaMeusPedidos;
-                                //*telaAtual = TelaUsuario;
-                            else if(usuariologado->get_id() == 12)
-                                *telaAtual = TelaProfessor;
-                            else if(usuariologado->get_id() == 13)
-                                *telaAtual = TelaBibliotecario;
                         }else{
                             MensagemContaDesativada = true;
                             tempoInicial = GetTime();    

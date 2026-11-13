@@ -22,9 +22,9 @@ INSERT OR IGNORE INTO usuariosUFMG (login, id, nome)
 VALUES
     ('2026046789',10, 'Usuario 0'),
     ('2025046789',11, 'Usuario 1'),
-    ('2024046789',12, 'Usuario 2'),
-    ('2023046789',13, 'Usuario 3'),
-    ('2022046789',14, 'Usuario 4');
+    ('202404678901',12, 'Usuario 2'),
+    ('202304678902',13, 'Usuario 3'),
+    ('202204678903',14, 'Usuario 4');
 
 CREATE TABLE IF NOT EXISTS livros (
     ISBN TEXT PRIMARY KEY,
@@ -67,16 +67,6 @@ VALUES
 ),
 (
     '9786586057375',
-    'Engenharia de Software Moderna',
-    'Marco Tulio Valente',
-    'Brasil',
-    'Independente',
-    2020,
-    '005.1',
-    'design/imagens/engenharia_software_moderna.png'
-),
-(
-    '9786586057322',
     'Engenharia de Software Moderna',
     'Marco Tulio Valente',
     'Brasil',

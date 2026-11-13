@@ -165,8 +165,7 @@ bool Livro::tem_capa(){
         return true;
     }
 }
-
-std::string Livro::get_sinopse() const {
+std::string Livro::get_sinopse() const{
     return sinopse;
 }
 

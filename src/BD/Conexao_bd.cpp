@@ -654,6 +654,7 @@ Livro Conexao_bd::lerLivro(sqlite3_stmt* stmt) {
         livro.set_preco_unitario(preco_unitario);
         livro.set_capa(capa);
         livro.set_sinopse(sinopse);
+        
     return livro;
 }
 

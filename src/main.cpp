@@ -8,14 +8,11 @@
 #include "Conexao_bd.hpp"
 #include "Funcionario_Premium.hpp"
 #include "../include/Telas/FuncoesUteis.hpp"
-#include "../include/Telas/TelaBibliotecario.hpp"
 #include "../include/Telas/TelaGerenciarEmprestimos.hpp"
-#include "../include/Telas/TelaLivroEspecifico.hpp"
 #include "../include/Telas/TelaLogin.hpp"
 #include "../include/Telas/TelaMeuPerfil.hpp"
 #include "../include/Telas/TelaMeusEmprestimos.hpp"
 #include "../include/Telas/TelaMeusPedidos.hpp"
-#include "../include/Telas/TelaProfessor.hpp"
 #include "../include/Telas/TelaUsuario.hpp"
 #include "../include/Telas/TelaPedirLivro.hpp"
 #include "../include/Telas/TelaGerenciarBiblioteca.hpp"
@@ -103,17 +100,6 @@ int main()
             case TelaUsuario: {//PRIORIDADE
                 GuiUnlock();
                 TelaUsuario::drawTelaUsuario(&telaAtual, acervoLivro);
-                break;
-            }
-            case TelaProfessor:{
-                GuiUnlock();
-                TelaProfessor::drawTelaProfessor(&telaAtual, acervoLivro);
-                break;
-            }
-            case TelaBibliotecario: {
-                GuiUnlock();
-                Bibliotecario* bibliotecario_logado = dynamic_cast<Bibliotecario*>(TelaLogin::getUsuarioLogado().get());
-                TelaBibliotecario::drawTelaBibliotecario(&telaAtual, bibliotecario_logado, acervoLivro, acervoPessoas); 
                 break;
             }
             case TelaMeuPerfil:{ ///PRIORIDADE 2

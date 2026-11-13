@@ -9,7 +9,8 @@
 #include "TelaMeusPedidos.hpp"
 #include "TelaGerenciarEmprestimos.hpp"
 #include "Validador.hpp"
-#include "TelaLivroEspecifico.hpp"
+#include "Gerenciador_Emprestimo.hpp"
+
 bool TelaUsuario::exibir = true;
 char TelaUsuario::textoBusca[128] = "";
 bool TelaUsuario::editandoBusca = false;
@@ -22,6 +23,7 @@ bool TelaUsuario::abrirOutraTela = false;
 bool TelaUsuario::exibircapaselecionada;
 Texture2D TelaUsuario::capaselecionada;
 double TelaUsuario::tempoclique = 0.0;
+bool TelaUsuario::EstoqueMax = false;
 bool TelaUsuario::validarISBN(){
     if (ISBNdigitado[0] == '\0')
     return false;
@@ -39,6 +41,7 @@ bool TelaUsuario::validarISBN(){
 }
 
 void TelaUsuario::desenharInicio(Telas* telaAtual) {
+    
     int largura = GetScreenWidth() - 280;
     int x = 280 + 50;
     int y = 110;
@@ -156,6 +159,7 @@ Livro* TelaUsuario::livroselecionado = nullptr;
 Texture2D TelaUsuario::capa;
 bool TelaUsuario::mouseSobreLivro = false;
 void TelaUsuario::desenharAcervo(Telas* telaAtual,Acervo_Livro& acervoLivro ){
+    GuiSetStyle(DEFAULT, TEXT_WRAP_MODE, TEXT_WRAP_WORD);
     if(abrirOutraTela || exibirconfirmacao || exibirconfirmacaoemprestimo || exibirconfirmacaoespera){
         GuiDisable();
     }else{
@@ -243,9 +247,6 @@ void TelaUsuario::desenharAcervo(Telas* telaAtual,Acervo_Livro& acervoLivro ){
         }
 
     }
-
-   
-
     if(editandoBusca && ISBNdigitado[0] != '\0'){
         buscafoieditada = true;
         i = 0;
@@ -436,20 +437,83 @@ void TelaUsuario::exibirLivroSelecionado(Livro* livroselecionado, Acervo_Livro& 
         );
         DrawText(
             livroselecionado->get_titulo().c_str(),
-            x + 270, y + 85, 24, BLACK
+            630, 325, 24, BLACK
         );
         DrawText(
+            "Autor: ",
+            x + 270, y + 65, 24, BLACK
+        );
+        DrawText(
+            livroselecionado->get_autor().c_str(),
+            x + 360, y + 65, 24, BLACK
+        );
+         DrawText(
+            "ISBN: ",
+            x + 270, y + 155, 24, BLACK
+        );
+        DrawText(
+            livroselecionado->get_ISBN().c_str(),
+            x + 360, y + 155, 24, BLACK
+        );
+        DrawText(
+            "Editora: ",
+            x + 270, y + 205, 24, BLACK
+        );
+        std::string editora;
+            if (livroselecionado->get_editora().size() > 25) {
+                editora = livroselecionado->get_editora().substr(0, 22) + "...";
+            }else{
+                editora = livroselecionado->get_editora();
+            }
+        DrawText(
+            editora.c_str(),
+            x + 370, y + 205, 24, BLACK
+        );
+         DrawText(
+            "Ano: ",
+            x + 270, y + 255, 24, BLACK
+        );
+          DrawText(
+                TextFormat("%d",livroselecionado->get_ano()),
+                x + 360, y + 255, 24, BLACK
+            );
+            DrawText(
+            "CDD: ",
+            x + 270, y + 305, 24, BLACK
+        );
+         DrawText(
+            livroselecionado->get_CDD().c_str(),
+            x + 370, y + 305, 24, BLACK
+        );
+        DrawText(
+            "País: ",
+            x + 270, y + 355, 24, BLACK
+        );
+         DrawText(
+            livroselecionado->get_pais().c_str(),
+            x + 370, y + 355, 24, BLACK
+        );
+         DrawText(
+            "Sinopse: ",
+            1400, 330, 24, BLACK
+        );
+        GuiLabel(
+        {1300, 170, 350, 400},
+        livroselecionado->get_sinopse().c_str()
+        );
+          
+        DrawText(
             "Quantidade Disponivel: "
-            ,x + 270, y + 115, 24, BLACK);  
+            ,x + 270, y + 105, 24, BLACK);  
         if(livroselecionado->get_quantidade_disponivel()>0){
             DrawText(
                 TextFormat("%d",livroselecionado->get_quantidade_disponivel()),
-                1150, y + 115, 24, GREEN
+                1150, y + 105, 24, GREEN
             );
         }else{
             DrawText(
                 TextFormat("%d",livroselecionado->get_quantidade_disponivel()),
-                1150, y + 115, 24, RED
+                1150, y + 105, 24, RED
             );
         }
 
@@ -468,26 +532,46 @@ void TelaUsuario::exibirLivroSelecionado(Livro* livroselecionado, Acervo_Livro& 
         }
 
         else {
-            DrawText("Falha ao carregar", x + 65, y + 200, 12, RED);
+            DrawText("Falha ao carregar", x + 65, y + 250, 12, RED);
         }
 
-        if(livroselecionado->get_quantidade_disponivel() <= 0)
+        if(livroselecionado->get_quantidade_disponivel() <= 0 && !EstoqueMax)
         GuiEnable();
         else
         GuiDisable();
         if(GuiButton(
-            {(float)(x + 670), (float)(y + 315), 380, 50},
+            {(float)(x + 670), (float)(y + 410), 380, 50},
             "Entrar na Lista de espera"
         )){
             exibirconfirmacaoespera = true;
         }
 
-        if(livroselecionado->get_quantidade_disponivel() > 0)
-        GuiEnable();
-        else
-        GuiDisable();
+        
+        if(livroselecionado->get_quantidade_disponivel() > 0){
+
+        if((TelaLogin::getUsuarioLogado()->get_id() == 10) || (TelaLogin::getUsuarioLogado()->get_id() == 12) || (TelaLogin::getUsuarioLogado()->get_id() == 13)){
+            if((Gerenciador_Emprestimo::emprestimos_ativos_usuario(TelaLogin::getUsuarioLogado()->get_login()) < 7)){
+                GuiEnable();
+                EstoqueMax = false;
+            }
+            else {
+                GuiDisable();
+                EstoqueMax = true;
+            }
+          
+        }else if((TelaLogin::getUsuarioLogado()->get_id() == 11) || (TelaLogin::getUsuarioLogado()->get_id() == 14)){
+            if(Gerenciador_Emprestimo::emprestimos_ativos_usuario(TelaLogin::getUsuarioLogado()->get_login()) < 5){
+                GuiEnable();
+                EstoqueMax = false;
+            }
+            else{ 
+                GuiDisable();
+                EstoqueMax = true;
+            }
+        }
+        }
         if(GuiButton(
-            {(float)(x + 270), (float)(y + 315), 380, 50},
+            {(float)(x + 270), (float)(y + 410), 380, 50},
             "Pegar livro emprestado"
         )){
             exibirconfirmacaoemprestimo = true;
@@ -503,8 +587,6 @@ void TelaUsuario::exibirLivroSelecionado(Livro* livroselecionado, Acervo_Livro& 
             MensagemEmprestimoLivro = false;
             MensagemEntrarListaEspera = false;
         }
-
-    }
 
     if(exibirconfirmacaoemprestimo){
         int botaoSelecionado = -1;
@@ -555,7 +637,6 @@ void TelaUsuario::exibirLivroSelecionado(Livro* livroselecionado, Acervo_Livro& 
         GuiDisable();
 
     }
-
     GuiEnable();
     if(EmprestimoSolicitado){
         MensagemEmprestimoLivro = true;
@@ -565,6 +646,15 @@ void TelaUsuario::exibirLivroSelecionado(Livro* livroselecionado, Acervo_Livro& 
         }
     }
 
+    if(EstoqueMax){
+        ExibirMensagemErro = false;
+        MensagemEmprestimoLivro = false;
+        MensagemEntrarListaEspera = false;
+        DrawText(
+        "Limite de empréstimos alcançados!",
+        700, 750, 24, RED
+    );
+}
      if(ListadeEsperaSolicitada){
         MensagemEntrarListaEspera = true;
         if (GetTime() - tempoInicial >= 2.0) {
@@ -592,18 +682,19 @@ void TelaUsuario::exibirLivroSelecionado(Livro* livroselecionado, Acervo_Livro& 
     if (MensagemEmprestimoLivro) {
         DrawText(
         "Empréstimo realizado com sucesso!",
-        700, 700, 24, GREEN
+        700, 750, 24, GREEN
     );
     }
 
     if(MensagemEntrarListaEspera){
          DrawText(
         "Entrada na lista de espera bem sucedida!",
-        700, 700, 24, GREEN
+        700, 750, 24, GREEN
     );
     }
 
-   
+  
+}
 }
 
 void TelaUsuario::drawTelaUsuario(Telas* telaAtual, Acervo_Livro& acervoLivro){

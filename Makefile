@@ -57,7 +57,7 @@ build:
 # ===========================
 # OBJETOS TELAS 
 # =========================== 
-OBJETOS_SCREEN = $(BUILD_DIR)/TelaGerenciarPedidos.o $(BUILD_DIR)/TelaGerenciarBiblioteca.o $(BUILD_DIR)/FuncoesUteis.o $(BUILD_DIR)/TelaBibliotecario.o  $(BUILD_DIR)/TelaGerenciarEmprestimos.o $(BUILD_DIR)/TelaLivroEspecifico.o $(BUILD_DIR)/TelaLogin.o $(BUILD_DIR)/TelaMeuPerfil.o $(BUILD_DIR)/TelaMeusEmprestimos.o $(BUILD_DIR)/TelaMeusPedidos.o $(BUILD_DIR)/TelaProfessor.o $(BUILD_DIR)/TelaUsuario.o $(BUILD_DIR)/TelaPedirLivro.o
+OBJETOS_SCREEN = $(BUILD_DIR)/TelaGerenciarPedidos.o $(BUILD_DIR)/TelaGerenciarBiblioteca.o $(BUILD_DIR)/FuncoesUteis.o  $(BUILD_DIR)/TelaGerenciarEmprestimos.o $(BUILD_DIR)/TelaLogin.o $(BUILD_DIR)/TelaMeuPerfil.o $(BUILD_DIR)/TelaMeusEmprestimos.o $(BUILD_DIR)/TelaMeusPedidos.o  $(BUILD_DIR)/TelaUsuario.o $(BUILD_DIR)/TelaPedirLivro.o
 
 $(BUILD_DIR)/TelaGerenciarPedidos.o: $(SCREEN_DIR)/TelaGerenciarPedidos.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaGerenciarPedidos.cpp -o $(BUILD_DIR)/TelaGerenciarPedidos.o
@@ -68,14 +68,8 @@ $(BUILD_DIR)/TelaGerenciarBiblioteca.o: $(SCREEN_DIR)/TelaGerenciarBiblioteca.cp
 $(BUILD_DIR)/FuncoesUteis.o: $(SCREEN_DIR)/FuncoesUteis.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/FuncoesUteis.cpp -o $(BUILD_DIR)/FuncoesUteis.o
 
-$(BUILD_DIR)/TelaBibliotecario.o: $(SCREEN_DIR)/TelaBibliotecario.cpp 
-	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaBibliotecario.cpp -o $(BUILD_DIR)/TelaBibliotecario.o
-
 $(BUILD_DIR)/TelaGerenciarEmprestimos.o: $(SCREEN_DIR)/TelaGerenciarEmprestimos.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaGerenciarEmprestimos.cpp -o $(BUILD_DIR)/TelaGerenciarEmprestimos.o
-
-$(BUILD_DIR)/TelaLivroEspecifico.o: $(SCREEN_DIR)/TelaLivroEspecifico.cpp 
-	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaLivroEspecifico.cpp -o $(BUILD_DIR)/TelaLivroEspecifico.o
 
 $(BUILD_DIR)/TelaLogin.o: $(SCREEN_DIR)/TelaLogin.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaLogin.cpp -o $(BUILD_DIR)/TelaLogin.o
@@ -88,9 +82,6 @@ $(BUILD_DIR)/TelaMeusEmprestimos.o: $(SCREEN_DIR)/TelaMeusEmprestimos.cpp
 
 $(BUILD_DIR)/TelaMeusPedidos.o: $(SCREEN_DIR)/TelaMeusPedidos.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaMeusPedidos.cpp -o $(BUILD_DIR)/TelaMeusPedidos.o
-
-$(BUILD_DIR)/TelaProfessor.o: $(SCREEN_DIR)/TelaProfessor.cpp 
-	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaProfessor.cpp -o $(BUILD_DIR)/TelaProfessor.o
 
 $(BUILD_DIR)/TelaUsuario.o: $(SCREEN_DIR)/TelaUsuario.cpp 
 	$(CXX) $(CXXFLAGS) $(DFLAGS) -c $(SCREEN_DIR)/TelaUsuario.cpp -o $(BUILD_DIR)/TelaUsuario.o

@@ -42,6 +42,7 @@ class TelaUsuario{
         static bool ExibirMensagemErro;
         static std::string TextoMsgErro;
         static bool mouseSobreLivro;
+        static bool EstoqueMax;
 
         public:
         static bool getabrirOutraTela();
