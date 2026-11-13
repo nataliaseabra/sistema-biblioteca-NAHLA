@@ -115,7 +115,7 @@ void TelaMeuPerfil::drawTelaMeuPerfil(Telas* telaAtual, Usuario* usuario_logado)
     // Obtém a lista de empréstimos diretamente do objeto usuario_logado
     std::list<Emprestimo> historico = usuario_logado->get_historico_emprestimos();
 
-    //int posYUltimoElemento = 240;//adicionado essa linha, utilizada para que o botão "voltar" saiba onde deve ser desenhado
+    int posYUltimoElemento = 240;//adicionado essa linha, utilizada para que o botão "voltar" saiba onde deve ser desenhado
 
     if (historico.empty()) {
         std::string mensagemVazio = "Nenhum emprestimo registrado no historico.";
