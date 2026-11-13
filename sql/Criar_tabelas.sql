@@ -41,7 +41,6 @@ CREATE TABLE IF NOT EXISTS livros (
     sinopse TEXT
 );
 
-
 INSERT OR IGNORE INTO livros
 (ISBN, titulo, autor, pais, editora, ano, CDD, diretoriocapa)
 VALUES
@@ -84,8 +83,27 @@ VALUES
     2009,
     '005.1',
     'design/imagens/codigo_limpo.png'
-); 
-
+),
+(
+    '9788577260362',
+    'Matematica Discreta e suas Aplicacoes',
+    'Kenneth H. Rosen',
+    'Brasil',
+    'McGraw-Hill',
+    2009,
+    '511.1',
+    'design/imagens/matematica_discreta.png'
+),
+(
+    '9786555584011',
+    'Calculo: Volume 1',
+    'James Stewart; Daniel Clegg; Saleem Watson',
+    'Brasil',
+    'Cengage Learning',
+    2021,
+    '515',
+    'design/imagens/calculus.png'
+);
 
 
 
