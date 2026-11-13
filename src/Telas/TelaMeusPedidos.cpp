@@ -55,16 +55,18 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
     int margemDireita = 40; 
     int larguraDisponivel = GetScreenWidth() - posXConteudo - margemDireita;//adicionado essa parte 
 
-    DrawText("Meus pedidos", posXConteudo, 100, 28, BLACK);
+    DrawText("Meus pedidos", posXConteudo, 100, 28, DARKBLUE);
     DrawText("Acompanhe o status das suas solicitacoes de livros", posXConteudo, 140, 14, GRAY);
 
-    // ABAS DE FILTRO (Distribuídas uniformemente preenchendo o espaço à direita)
+    // ABAS DE FILTRO 
 
-    int qtdBotoes = 5;//adicionado essa parte
-    int espacamentoBotoes = 12;//adicionado essa parte
+    int qtdBotoes = 5;
+    int espacamentoBotoes = 12;
     int larguraBotao = (larguraDisponivel - (espacamentoBotoes * (qtdBotoes - 1))) / qtdBotoes;
-    int alturaBotao = 45;//adicionado essa parte
-    int posYBotoes = 175;//adicionado essa parte
+    int alturaBotao = 45;
+    int posYBotoes = 175;
+
+    GuiSetStyle(DEFAULT, TEXT_SIZE, 14);
 
     // Botão 0: Todos
     if (abaSelecionada == 0) GuiSetState(STATE_PRESSED); else GuiSetState(STATE_NORMAL);
@@ -112,7 +114,7 @@ void TelaMeusPedidos::drawTelaMeusPedidos(Telas* telaAtual, Usuario* usuario_log
                 deveExibir = true;
             } else if (abaSelecionada == 2 && statusPedido == "Aprovado") {
                 deveExibir = true;
-            } else if (abaSelecionada == 3 && statusPedido == "Concluido") {
+            } else if (abaSelecionada == 3 && (statusPedido == "Concluido" || statusPedido == "Concluído" || statusPedido == "concluido")) {
                 deveExibir = true;
             } else if (abaSelecionada == 4 && (statusPedido == "Finalizado" || statusPedido == "finalizado" || 
                                                statusPedido == "Encerrado" || statusPedido == "encerrado")) {

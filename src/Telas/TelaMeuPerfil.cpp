@@ -1,10 +1,24 @@
 #include "TelaMeuPerfil.hpp"
 #include "Usuario.hpp"
 #include <string>
+#include <chrono>
+#include <ctime>
 #include "raygui.h"
 #include "raylib.h"
 #include "FuncoesUteis.hpp"
 
+// Função auxiliar interna 
+static std::string formatarData(const std::chrono::system_clock::time_point& timePoint) {
+    std::time_t tempoT = std::chrono::system_clock::to_time_t(timePoint);
+    std::tm* tmLocal = std::localtime(&tempoT);
+    
+    if (tmLocal == nullptr) return "Data desconhecida";
+
+    char buffer[80];
+    // Formata como DD/MM/AAAA
+    std::strftime(buffer, sizeof(buffer), "%d/%m/%Y", tmLocal);
+    return std::string(buffer);
+}
 void TelaMeuPerfil::drawTelaMeuPerfil(Telas* telaAtual, Usuario* usuario_logado) {
     // 1. FUNDO DA TELA BRANCO
     ClearBackground(WHITE);
@@ -38,13 +52,13 @@ void TelaMeuPerfil::drawTelaMeuPerfil(Telas* telaAtual, Usuario* usuario_logado)
     //}
     //GuiSetState(STATE_NORMAL);
 
-    // 4. AREA PRINCIPAL DE CONTEUDO (Ajustada para acompanhar o novo menu de 300px + respiro)
+    // 4. AREA PRINCIPAL DE CONTEUDO (Ajustada)
     int posXConteudo = 340; 
     int margemDireita = 40; 
     int larguraDisponivel = GetScreenWidth() - posXConteudo - margemDireita;
 
-    // Títulos principais com tamanhos bem maiores
-    DrawText("Meu Perfil", posXConteudo, 95, 38, BLACK);
+    // Títulos principais com DARKBLUE
+    DrawText("Meu Perfil", posXConteudo, 95, 38, DARKBLUE);
     DrawText("Gerencie suas informações pessoais e histórico", posXConteudo, 142, 18, GRAY);
 
     // Verificação de segurança 
@@ -56,13 +70,52 @@ void TelaMeuPerfil::drawTelaMeuPerfil(Telas* telaAtual, Usuario* usuario_logado)
         return;
     }
 
+    // --- SEÇÃO DE INFORMAÇÕES DO USUÁRIO ---
+    int posYInfo = 180;
+    DrawText("Informações Pessoais", posXConteudo, posYInfo, 22, BLACK);
+    posYInfo += 30;
+
+    // Coleta dos dados usando os métodos corretos do Usuario.hpp
+    std::string nomeUsuario = "Nome: " + usuario_logado->get_nome();
+    std::string idUsuario = "ID: " + std::to_string(usuario_logado->get_id());
+    std::string loginUsuario = "Login: " + usuario_logado->get_login();
+    std::string senhaCensurada = "Senha: ********";
+
+    // Verificando penalização com is_penalizado()
+    bool penalizado = usuario_logado->is_penalizado(); 
+    std::string statusPenalizacao = "Penalizado: " + std::string(penalizado ? "Sim" : "Não");
+
+    DrawText(nomeUsuario.c_str(), posXConteudo, posYInfo, 18, DARKGRAY);
+    posYInfo += 25;
+    DrawText(idUsuario.c_str(), posXConteudo, posYInfo, 18, DARKGRAY);
+    posYInfo += 25;
+    DrawText(loginUsuario.c_str(), posXConteudo, posYInfo, 18, DARKGRAY);
+    posYInfo += 25;
+    DrawText(senhaCensurada.c_str(), posXConteudo, posYInfo, 18, DARKGRAY);
+    posYInfo += 25;
+    
+    Color corPenalizacao = penalizado ? RED : DARKGRAY;
+    DrawText(statusPenalizacao.c_str(), posXConteudo, posYInfo, 18, corPenalizacao);
+    posYInfo += 25;
+
+    if (penalizado) {
+        // Obtém o objeto Data (std::chrono::system_clock::time_point) e formata para string
+        Data fimPenal = usuario_logado->get_data_penalizacao_fim();
+        std::string fimPenalizacao = "Fim da penalizacao: " + formatarData(fimPenal); 
+        
+        DrawText(fimPenalizacao.c_str(), posXConteudo, posYInfo, 18, RED);
+        posYInfo += 25;
+    }
+
+    posYInfo += 15; // Espaçamento extra antes do histórico
+
     // 5. SEÇÃO HISTÓRICO DE EMPRÉSTIMO
     DrawText("Histórico de Empréstimos", posXConteudo, 195, 26, BLACK);
 
     // Obtém a lista de empréstimos diretamente do objeto usuario_logado
     std::list<Emprestimo> historico = usuario_logado->get_historico_emprestimos();
 
-    int posYUltimoElemento = 240;//adicionado essa linha, utilizada para que o botão "voltar" saiba onde deve ser desenhado
+    //int posYUltimoElemento = 240;//adicionado essa linha, utilizada para que o botão "voltar" saiba onde deve ser desenhado
 
     if (historico.empty()) {
         std::string mensagemVazio = "Nenhum emprestimo registrado no historico.";
