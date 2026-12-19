@@ -1,0 +1,12 @@
+Coisas q fiz/vou ter q alterar ainda
+
+Removi os txt das matriculas
+Alterei os cartoes Crc para a versao atualizada
+Adicionei a pasta dados no gitignore
+Criei uma pasta docs p ficar com os arquivos html e alterei no doxyfile para nao gerar os arquivos latex mais
+
+Corrigir os user stories tbm
+Atualizar o README
+Vou procurar o q de fato precisaria manter de html da pasta ali, n precisa disso td, ctz
+Tenho q alterar os testes para q passem dnv.
+Fazer o design das telas bater no quesito aparencia
