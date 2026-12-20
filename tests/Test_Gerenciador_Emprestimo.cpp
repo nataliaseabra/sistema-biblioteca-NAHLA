@@ -1,6 +1,3 @@
-#ifndef TEST_GERENCIADOR_EMPRESTIMO_H
-#define TEST_GERENCIADOR_EMPRESTIMO_H
-
 #include <vector>
 #include <stdexcept>
 #include "doctest.h"
@@ -842,12 +839,12 @@ TEST_CASE("Testando a função que armazena os empréstimos do usuário"){
     Acervo_Livro acervo(l1);
 
     SUBCASE("É inserido um usuário que não possui empréstimos"){
-        CHECK(Gerenciador_Emprestimo::emprestimos_do_usuario(a1->get_login()).empty());
+        CHECK(Gerenciador_Emprestimo::emprestimos_totais_usuario(a1->get_login()).empty());
     }
     SUBCASE("É inserido o login de um usuário que possui empréstimos no sistema"){
         int id = Gerenciador_Emprestimo::pegar_livro_emprestado(a1,l1,acervo);
         Emprestimo* emprestimo = Gerenciador_Emprestimo::buscar_emprestimo(id);
-        std::vector<Emprestimo> lista = Gerenciador_Emprestimo::emprestimos_do_usuario(emprestimo->usuario->get_login());
+        std::vector<Emprestimo> lista = Gerenciador_Emprestimo::emprestimos_totais_usuario(emprestimo->usuario->get_login());
         CHECK(static_cast<int>(lista.size()) == 1);
     }
 }
@@ -995,4 +992,3 @@ TEST_CASE("Testando a função que retorna a quantidade de empréstimos ativos d
         CHECK(Gerenciador_Emprestimo::emprestimos_ativos_usuario(a1->get_login()) == 0);
     }
 }
-#endif

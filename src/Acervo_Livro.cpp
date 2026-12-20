@@ -14,7 +14,7 @@ Acervo_Livro::Acervo_Livro(Livro &livro)
 {
 
     auto resultado = Acervo_Livro::ListaAcervoLivros.insert({livro.get_ISBN(), livro});
-    if (resultado.second == true)
+    if (resultado.second == true) //pra conferir se o livro foi realmente adicionado(evitar caso de insercao dupla)
     {
         Acervo_Livro::QuantidadeExemplaresAcervo += livro.get_quantidade_exemplares_total();
     }

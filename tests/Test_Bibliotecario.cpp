@@ -185,23 +185,24 @@ TEST_CASE("Testando metodo realizar emprestimo"){
 
 TEST_CASE("Testando metodo devolver livro"){
     Acervo_Livro::LimparAcervo();
-    std::shared_ptr <Usuario> professorx = std::make_shared<Professor>(12, "1234567891234", "1234", "professorx");
+    Gerenciador_Emprestimo::limpar_dados_emprestimos();
+    std::shared_ptr <Usuario> professora = std::make_shared<Professor>(12, "1234567891234", "1234", "professorx");
     Bibliotecario bibliotecariox(13, "1234567891234", "1234", "bibliotecariox");
     Livro iniciar_acervo("tituloy", "autory", "paisy", "editoray", 1900, "342.1", "1234567891234", 10);
     Acervo_Livro acervo(iniciar_acervo);
     SUBCASE("Pode devolver o emprestimo"){
-        int id = bibliotecariox.realizar_emprestimo(professorx, iniciar_acervo, acervo);
+        int id = bibliotecariox.realizar_emprestimo(professora, iniciar_acervo, acervo);
         Emprestimo* e = Gerenciador_Emprestimo::buscar_emprestimo(id);
         CHECK(e->ativo == true);
-        bibliotecariox.devolver_emprestimo(professorx, acervo, "Regular", *e);
+        bibliotecariox.devolver_emprestimo(professora, acervo, "Regular", *e);
         CHECK(e->ativo == false);
     }
     SUBCASE("Nao conseguir devolver o emprestimo mais de uma vez(invalido)"){
-        int id = bibliotecariox.realizar_emprestimo(professorx, iniciar_acervo, acervo);
+        int id = bibliotecariox.realizar_emprestimo(professora, iniciar_acervo, acervo);
         Emprestimo* e = Gerenciador_Emprestimo::buscar_emprestimo(id);
-        bibliotecariox.devolver_emprestimo(professorx, acervo, "Regular", *e);
+        bibliotecariox.devolver_emprestimo(professora, acervo, "Regular", *e);
         CHECK(e->ativo == false);
-        REQUIRE_THROWS_WITH(bibliotecariox.devolver_emprestimo(professorx, acervo, "Regular", *e), "Erro: Emprestimo invalido");
+        REQUIRE_THROWS_WITH(bibliotecariox.devolver_emprestimo(professora, acervo, "Regular", *e), "Erro: Emprestimo invalido");
     }
     // SUBCASE("Devolucao quando o livro e danificado"){} //TENHO Q FAZER AINDA !!!!!!!
 }
@@ -229,4 +230,3 @@ TEST_CASE("Testando buscar usuario sistema"){
 // TEST_CASE("Testando salvar registro livro"){} //falta implementacao, precisa de banco d dados, se e q vamos usar ainda
 
 // TEST_CASE("Testando devolver emprestimo"){} 
-
