@@ -68,18 +68,6 @@ public:
     Acervo_Pessoas(Usuario &usuario);
 
     /**
-     * @brief Imprime as informações detalhadas de um professor.
-     * @param professor Referência para o objeto Professor.
-     */
-    void imprimirProfessor(Professor &professor);
-
-    /**
-     * @brief Imprime as informações detalhadas de um bibliotecário.
-     * @param bibliotecario Referência para o objeto Bibliotecario.
-     */
-    void imprimirBibliotecario(Bibliotecario &bibliotecario);
-
-    /**
      * @brief Insere um novo usuário no mapa correspondente com base no seu identificador (ID).
      * @param usuario Objeto representando o usuário.
      */
